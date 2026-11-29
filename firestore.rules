@@ -1,0 +1,99 @@
+// Paste this into Firebase → Firestore Database → Rules, then Publish.
+// Put YOUR Google email (lower case) in isAdmin() in the Firebase console.
+// You do not need to put your email in the GitHub copy.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'YOUR_EMAIL@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function member(uid) {
+      return get(/databases/$(database)/documents/members/$(uid)).data;
+    }
+
+    function isActive() {
+      return signedIn() && member(request.auth.uid).status == 'active';
+    }
+
+    function validName(n) { return n is string && n.size() >= 1 && n.size() <= 30; }
+
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // The app reads this only to find out whether to show the admin button.
+    match /adminCheck/{id} {
+      allow get: if isAdmin();
+    }
+
+    match /members/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin() || isActive());
+
+      // Anyone can ask to join. Only the admin starts as active.
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'status'])
+        && validName(request.resource.data.name)
+        && (request.resource.data.status == 'pending'
+            || (isAdmin() && request.resource.data.status == 'active'));
+
+      // The admin approves, removes and restores (but cannot remove themselves).
+      // Everyone else can only change their own name.
+      allow update: if
+        (isAdmin() && changed().hasOnly(['status'])
+          && request.resource.data.status in ['active', 'removed']
+          && (request.auth.uid != uid || request.resource.data.status == 'active'))
+        || (signedIn() && request.auth.uid == uid && resource.data.status != 'removed'
+          && changed().hasOnly(['name'])
+          && validName(request.resource.data.name));
+
+      // Rejecting a join request.
+      allow delete: if isAdmin() && resource.data.status == 'pending';
+    }
+
+    // Email addresses, visible to the admin only.
+    match /contacts/{uid} {
+      allow read: if isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email'])
+        && request.resource.data.email == request.auth.token.email;
+    }
+
+    // One record is between exactly two people, and only they can read it.
+    // amount is in cents; positive means "other" owes "author".
+    match /entries/{id} {
+      allow read: if isActive() && request.auth.uid in resource.data.parties;
+
+      allow create: if isActive()
+        && request.resource.data.keys().hasOnly(
+             ['author', 'other', 'parties', 'type', 'note', 'amount', 'at'])
+        && request.resource.data.author == request.auth.uid
+        && request.resource.data.other != request.auth.uid
+        && request.resource.data.parties
+             == [request.resource.data.author, request.resource.data.other]
+        && request.resource.data.type in ['debt', 'meal', 'settle']
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 200
+        && request.resource.data.amount is int
+        && request.resource.data.amount != 0
+        && request.resource.data.amount >= -10000000000
+        && request.resource.data.amount <= 10000000000
+        && request.resource.data.at == request.time
+        && (member(request.resource.data.other).status == 'active'
+            || (request.resource.data.type == 'settle'
+                && member(request.resource.data.other).status == 'removed'));
+
+      // Records are never edited or deleted. Either person may cancel one once.
+      allow update: if isActive()
+        && request.auth.uid in resource.data.parties
+        && !('cancelledBy' in resource.data)
+        && changed().hasOnly(['cancelledBy'])
+        && request.resource.data.cancelledBy == request.auth.uid;
+    }
+  }
+}
