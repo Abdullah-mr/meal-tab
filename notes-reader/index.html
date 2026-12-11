@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>Notes Reader – English &amp; Tamil</title>
 <meta name="claude:search" content="A study helper that reads notes aloud. You upload photos of English or Tamil notes (or paste text), it turns them into text, then speaks them in English and Tamil and can explain them in simpler words. Warm, large-text layout that works on a phone. Similar to a read-aloud or text-to-speech study app.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600&display=swap">
@@ -23,7 +24,7 @@ main{max-width:760px;margin:0 auto;padding:12px 18px 60px;display:grid;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .card h2{margin:0 0 4px;font-size:1.1rem}
 .sub{margin:0 0 12px;color:var(--mute);font-size:.93rem}
-.drop{border:2px dashed var(--line);border-radius:14px;padding:22px 14px;text-align:center;background:var(--soft);cursor:pointer;transition:border-color .15s}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px 14px;text-align:center;background:var(--soft);cursor:pointer;transition:border-color .15s}
 .drop.over,.drop:focus-visible{border-color:var(--accent);outline:none}
 .drop strong{display:block;font-size:1.05rem}
 .drop span{color:var(--mute);font-size:.9rem}
@@ -52,11 +53,11 @@ select{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--l
   <section class="card" aria-labelledby="s1">
     <h2 id="s1">1 · Add your notes</h2>
     <p class="sub">Take a photo, upload a picture or a .txt file, or paste text below.</p>
-    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose files">
+    <label class="drop" id="drop" for="file" tabindex="0">
       <strong>Tap to choose photos or files</strong>
       <span>or drop them here</span>
-    </div>
-    <input id="file" type="file" accept="image/*,.txt,.md,text/plain" multiple class="hidden">
+    </label>
+    <input id="file" type="file" accept="image/*,.txt,.md,text/plain" multiple style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
     <div class="thumbs" id="thumbs"></div>
     <div class="row">
       <button class="btn primary hidden" id="ocr">Get text from photos</button>
@@ -129,8 +130,7 @@ function renderThumbs(){
     b.onclick=()=>{URL.revokeObjectURL(it.url);items=items.filter(x=>x!==it);renderThumbs()};
     d.append(im,b); box.append(d);
   });
-  $('#ocr').classList.toggle('hidden',!items.length||!sample);
-  if(items.length&&!sample) setStatus(ocrStatus,'Photo reading is not available here. Type, paste or upload a .txt file instead.',true);
+  $('#ocr').classList.toggle('hidden',!items.length);
 }
 async function addFiles(list){
   for(const f of list){
@@ -142,7 +142,6 @@ async function addFiles(list){
   renderThumbs();
 }
 const drop=$('#drop'), fileIn=$('#file');
-drop.onclick=()=>fileIn.click();
 drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileIn.click()}};
 fileIn.onchange=()=>{addFiles([...fileIn.files]);fileIn.value=''};
 ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
@@ -160,22 +159,44 @@ async function shrink(file){
   }catch(e){return file}
 }
 const OCR_PROMPT='This is a photo of a student\'s study notes. They may be handwritten or printed, in English, Tamil, or both. Transcribe ALL the text exactly as written, in natural reading order. Keep Tamil in Tamil script and English in English. Do not translate, summarize or correct. Put a blank line between paragraphs. Output only the transcription, nothing else.';
+/* Built-in reader (Tesseract) works anywhere with internet; Claude is used first when available */
+let tessWorker=null;
+async function tessOcr(blob,label){
+  if(!window.Tesseract){
+    await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.append(s)});
+  }
+  if(!tessWorker){
+    tessWorker=await Tesseract.createWorker('eng+tam',1,{logger:m=>{
+      if(m.status==='recognizing text')setStatus(ocrStatus,label+': reading… '+Math.round(m.progress*100)+'%');
+      else setStatus(ocrStatus,label+': getting ready (first time can take a minute)…');
+    }});
+  }
+  const r=await tessWorker.recognize(blob);
+  return (r.data.text||'').trim();
+}
 $('#ocr').onclick=async()=>{
-  if(!sample||!items.length)return;
-  const btn=$('#ocr'); btn.disabled=true; let ok=0;
+  if(!items.length)return;
+  const btn=$('#ocr'); btn.disabled=true; let ok=0; const n=items.length;
   try{
-    for(let i=0;i<items.length;i++){
-      setStatus(ocrStatus,'Reading photo '+(i+1)+' of '+items.length+'…');
+    for(let i=0;i<n;i++){
+      const label='Photo '+(i+1)+' of '+n;
+      setStatus(ocrStatus,label+': reading…');
       const blob=await shrink(items[i].file);
-      const r=await sample(OCR_PROMPT,{images:[blob],modelTier:'default'});
-      const t=(r.text||'').replace(/^```[a-z]*\n?|```$/g,'').trim();
-      if(t){const n=$('#notes');n.value=(n.value?n.value.trim()+'\n\n':'')+t;ok++;saveNotes()}
+      let t='';
+      if(sample&&canImages){
+        try{const r=await sample(OCR_PROMPT,{images:[blob],modelTier:'default'});t=(r.text||'').replace(/^```[a-z]*\n?|```$/g,'').trim()}catch(e){t=''}
+      }
+      if(!t)t=await tessOcr(blob,label);
+      if(t){const ta=$('#notes');ta.value=(ta.value?ta.value.trim()+'\n\n':'')+t;ok++;saveNotes()}
     }
-    setStatus(ocrStatus,ok?'Done. Check the text below and fix anything that looks wrong, then press Read aloud.':'I could not find any text in the photo. Try a clearer, well-lit picture.',!ok);
+    setStatus(ocrStatus,ok?'Done. Check the text below and fix anything that looks wrong, then press Read aloud.':'I could not find any text in the photo. Try a clearer, well-lit picture, or type the text.',!ok);
     if(ok){items.forEach(it=>URL.revokeObjectURL(it.url));items=[];renderThumbs()}
   }catch(e){
-    setStatus(ocrStatus,e&&e.code==='rate_limited'?'Too many requests. Wait a minute and try again.':e&&e.code==='not_granted'?'Photo reading was turned off.':'Something went wrong reading the photo. Please try again.',true);
-  }finally{btn.disabled=false}
+    setStatus(ocrStatus,'Could not read the photo. Check your internet connection and try again, or type or paste the text.',true);
+  }finally{
+    btn.disabled=false;
+    if(tessWorker){try{await tessWorker.terminate()}catch(_){}tessWorker=null}
+  }
 };
 
 /* ---------- text -> lines ---------- */
@@ -230,6 +251,8 @@ function stopAll(){
   run++;
   try{tts&&tts.stop()}catch(e){}
   try{synth&&synth.cancel()}catch(e){}
+  try{curAudio&&curAudio.pause()}catch(e){}
+  usingAudio=false;
   setState('idle');
 }
 function pickVoice(lang){
@@ -237,22 +260,46 @@ function pickVoice(lang){
   const vs=synth.getVoices(); const p=lang.slice(0,2).toLowerCase();
   return vs.find(v=>v.lang.toLowerCase().replace('_','-').startsWith(lang.toLowerCase()))||vs.find(v=>v.lang.toLowerCase().startsWith(p))||null;
 }
-function speakDevice(from,my){
-  let i=from;
-  const next=()=>{
-    if(my!==run)return;
-    if(i>=lines.length){setState('idle');return}
-    const l=lines[i], u=new SpeechSynthesisUtterance(l.text);
-    u.lang=l.lang==='ta'?'ta-IN':'en-US'; u.rate=rate;
-    const v=pickVoice(u.lang); if(v)u.voice=v;
-    else if(l.lang==='ta')setStatus(playStatus,'This device has no Tamil voice installed. Choose “Claude voice” above, or add a Tamil voice in your device language settings.',true);
-    const idx=i;
-    u.onstart=()=>{if(my===run)highlight(idx)};
-    u.onend=()=>{if(my===run){i++;next()}};
-    u.onerror=()=>{if(my===run){i++;next()}};
-    synth.speak(u);
-  };
-  next();
+let curAudio=null, usingAudio=false;
+function chunkText(t,n){
+  const out=[];let cur='';
+  t.split(/\s+/).forEach(w=>{if((cur+' '+w).trim().length>n){if(cur)out.push(cur);cur=w}else cur=(cur+' '+w).trim()});
+  if(cur)out.push(cur);return out;
+}
+/* Online Tamil voice, used only when the device has no Tamil voice */
+function googleSpeak(text,my){
+  return new Promise(resolve=>{
+    const parts=chunkText(text,160); let k=0;
+    const step=()=>{
+      if(my!==run||k>=parts.length){resolve(true);return}
+      const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ta&q='+encodeURIComponent(parts[k]));
+      a.playbackRate=rate; curAudio=a;
+      a.onended=()=>{k++;step()};
+      a.onerror=()=>resolve(false);
+      a.play().catch(()=>resolve(false));
+    };
+    step();
+  });
+}
+async function speakDevice(from,my){
+  for(let i=from;i<lines.length&&my===run;i++){
+    const l=lines[i]; highlight(i);
+    const code=l.lang==='ta'?'ta-IN':'en-US';
+    const v=pickVoice(code);
+    if(l.lang==='ta'&&!v){
+      usingAudio=true; const ok=await googleSpeak(l.text,my); usingAudio=false;
+      if(!ok&&my===run){
+        setStatus(playStatus,'No Tamil voice is available. Add one in your phone settings (Language → Text-to-speech → Google → Tamil), or check your internet connection.',true);
+        setState('idle');return;
+      }
+    }else if(synth){
+      await new Promise(res=>{
+        const u=new SpeechSynthesisUtterance(l.text); u.lang=code; u.rate=rate; if(v)u.voice=v;
+        u.onend=res; u.onerror=res; synth.speak(u);
+      });
+    }
+  }
+  if(my===run)setState('idle');
 }
 async function play(from){
   from=(typeof from==='number')?from:0;
@@ -268,19 +315,22 @@ async function play(from){
       if(e&&e.code==='not_granted'){tts=null;$('#voiceRow').classList.add('hidden');voiceMode='device';setStatus(playStatus,'Claude voice is turned off. Switched to your device’s voice. Press Read aloud again.',true)}
       else if(e&&e.code==='rate_limited')setStatus(playStatus,'Please wait a moment and try again.',true);
       else if(e&&e.code==='busy')setStatus(playStatus,'The microphone is busy. Try again in a moment.',true);
-      else setStatus(playStatus,'Could not play the voice. Try “This device’s voice”.',true);
+      else{
+        voiceMode='device'; $('#voice').value='device';
+        setStatus(playStatus,'Claude voice could not play this, so I switched to the device voice.',true);
+        stopAll(); const my2=run; setState('playing'); speakDevice(from,my2);
+      }
     }
-  }else if(synth){speakDevice(from,my)}
-  else{setState('idle');setStatus(playStatus,'This browser cannot read aloud.',true)}
+  }else{speakDevice(from,my)}
 }
 $('#play').onclick=()=>play(0);
 $('#stop').onclick=()=>stopAll();
 $('#pause').onclick=()=>{
   if(state==='playing'){
-    if(tts&&voiceMode==='claude')tts.pause();else if(synth)synth.pause();
+    if(tts&&voiceMode==='claude')tts.pause();else if(usingAudio&&curAudio)curAudio.pause();else if(synth)synth.pause();
     setState('paused');
   }else if(state==='paused'){
-    if(tts&&voiceMode==='claude')tts.resume();else if(synth)synth.resume();
+    if(tts&&voiceMode==='claude')tts.resume();else if(usingAudio&&curAudio)curAudio.play().catch(()=>{});else if(synth)synth.resume();
     setState('playing');
   }
 };
@@ -337,8 +387,6 @@ if(window.claude&&claude.use){
     if(!s)return; sample=s;
     try{const lim=await s.limits(); canImages=!!(lim&&lim.images)}catch(e){canImages=false}
     $('#explainCard').classList.remove('hidden');
-    if(!canImages)sample=null,$('#explainCard').classList.add('hidden');
-    renderThumbs();
   }).catch(()=>{});
 }
 })();
