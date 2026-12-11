@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes Reader – English &amp; Tamil</title>
+<meta name="claude:search" content="A study helper that reads notes aloud. You upload photos of English or Tamil notes (or paste text), it turns them into text, then speaks them in English and Tamil and can explain them in simpler words. Warm, large-text layout that works on a phone. Similar to a read-aloud or text-to-speech study app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600&display=swap">
+<style>
+:root{--bg:#faf6ef;--card:#fffdf8;--ink:#2a2622;--mute:#6f675d;--line:#e6dccb;--accent:#c2561f;--accent-ink:#fff;--soft:#f3e7d4;--hl:#ffe3a3}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1916;--card:#26221e;--ink:#f1ebe2;--mute:#a79d90;--line:#3a342d;--accent:#e8814a;--accent-ink:#1c1916;--soft:#322c25;--hl:#5a4515}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans Tamil",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:760px;margin:0 auto;padding:28px 18px 8px}
+h1{margin:0;font-size:1.7rem;letter-spacing:-.01em}
+header p{margin:6px 0 0;color:var(--mute)}
+main{max-width:760px;margin:0 auto;padding:12px 18px 60px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 4px;font-size:1.1rem}
+.sub{margin:0 0 12px;color:var(--mute);font-size:.93rem}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px 14px;text-align:center;background:var(--soft);cursor:pointer;transition:border-color .15s}
+.drop.over,.drop:focus-visible{border-color:var(--accent);outline:none}
+.drop strong{display:block;font-size:1.05rem}
+.drop span{color:var(--mute);font-size:.9rem}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.thumb{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+textarea{width:100%;min-height:150px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button.btn{font:inherit;font-weight:600;padding:11px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:46px}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+button.btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+select{font:inherit;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.status{margin:10px 0 0;min-height:1.4em;color:var(--mute);font-size:.93rem}
+.status.err{color:#b3261e}
+@media (prefers-color-scheme:dark){.status.err{color:#ff8a80}}
+.hidden{display:none!important}
+</style>
+<header>
+  <h1>Notes Reader</h1>
+  <p>Add your English or Tamil notes and listen to them. படிக்க வேண்டியதைக் கேளுங்கள்.</p>
+</header>
+<main>
+  <section class="card" aria-labelledby="s1">
+    <h2 id="s1">1 · Add your notes</h2>
+    <p class="sub">Take a photo, upload a picture or a .txt file, or paste text below.</p>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose files">
+      <strong>Tap to choose photos or files</strong>
+      <span>or drop them here</span>
+    </div>
+    <input id="file" type="file" accept="image/*,.txt,.md,text/plain" multiple class="hidden">
+    <div class="thumbs" id="thumbs"></div>
+    <div class="row">
+      <button class="btn primary hidden" id="ocr">Get text from photos</button>
+    </div>
+    <p class="status" id="ocrStatus" aria-live="polite"></p>
+    <textarea id="notes" placeholder="Your notes will appear here. You can also type or paste, and fix any mistakes before listening." aria-label="Notes text"></textarea>
+  </section>
+
+  <section class="card" aria-labelledby="s2">
+    <h2 id="s2">2 · Listen</h2>
+    <p class="sub">Tap any sentence to start from there.</p>
+    <div class="tabs row" style="margin-top:0">
+      <button class="btn primary" id="tabNotes" aria-pressed="true">My notes</button>
+      <button class="btn hidden" id="tabExplain" aria-pressed="false">Explanation</button>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="play">▶ Read aloud</button>
+      <button class="btn" id="pause" disabled>⏸ Pause</button>
+      <button class="btn" id="stop" disabled>■ Stop</button>
+    </div>
+    <div class="row">
+      <label for="rate">Speed</label>
+      <input id="rate" type="range" min="0.7" max="1.3" step="0.05" value="0.9" style="flex:1;min-width:120px">
+      <span id="rateOut">0.9×</span>
+    </div>
+    <div class="row hidden" id="voiceRow">
+      <label for="voice">Voice</label>
+      <select id="voice"><option value="claude">Claude voice</option><option value="device">This device’s voice</option></select>
+    </div>
+    <p class="status" id="playStatus" aria-live="polite"></p>
+    <div id="reader" class="reader" lang="und"></div>
+  </section>
+
+  <section class="card hidden" id="explainCard" aria-labelledby="s3">
+    <h2 id="s3">Not clear? Get it explained</h2>
+    <p class="sub">Claude rewrites your notes in simple words, then you can listen to that version.</p>
+    <div class="row" style="margin-top:0">
+      <label for="elang">Explain in</label>
+      <select id="elang"><option value="English">English</option><option value="Tamil">தமிழ் (Tamil)</option><option value="English first, then Tamil">English + Tamil</option></select>
+      <button class="btn primary" id="explain">💡 Explain simply</button>
+    </div>
+    <p class="status" id="exStatus" aria-live="polite"></p>
+  </section>
+</main>
+<style>
+.reader{margin-top:8px;display:grid;gap:6px}
+.ln{padding:10px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;font-size:1.08rem;line-height:1.7}
+.ln:hover{background:var(--soft)}
+.ln.on{background:var(--hl);border-color:var(--accent)}
+.ln:focus-visible{outline:3px solid var(--accent)}
+.empty{color:var(--mute);padding:8px 2px;font-size:.95rem}
+</style>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+let items=[], lines=[], view='notes', explainText='';
+let tts=null, sample=null, canImages=false, voiceMode='device', run=0, base=0, state='idle', rate=0.9;
+const synth=('speechSynthesis' in window)?window.speechSynthesis:null;
+
+function setStatus(el,msg,err){el.textContent=msg||'';el.classList.toggle('err',!!err)}
+const ocrStatus=$('#ocrStatus'), playStatus=$('#playStatus'), exStatus=$('#exStatus');
+
+/* ---------- adding files ---------- */
+function renderThumbs(){
+  const box=$('#thumbs'); box.textContent='';
+  items.forEach(it=>{
+    const d=document.createElement('div'); d.className='thumb';
+    const im=document.createElement('img'); im.src=it.url; im.alt='Notes photo';
+    const b=document.createElement('button'); b.type='button'; b.textContent='×'; b.setAttribute('aria-label','Remove photo');
+    b.onclick=()=>{URL.revokeObjectURL(it.url);items=items.filter(x=>x!==it);renderThumbs()};
+    d.append(im,b); box.append(d);
+  });
+  $('#ocr').classList.toggle('hidden',!items.length||!sample);
+  if(items.length&&!sample) setStatus(ocrStatus,'Photo reading is not available here. Type, paste or upload a .txt file instead.',true);
+}
+async function addFiles(list){
+  for(const f of list){
+    if(f.type.startsWith('image/')){items.push({file:f,url:URL.createObjectURL(f)})}
+    else if(/\.(txt|md)$/i.test(f.name)||f.type==='text/plain'){
+      try{const t=await f.text();const n=$('#notes');n.value=(n.value?n.value.trim()+'\n\n':'')+t.trim();saveNotes()}catch(e){setStatus(ocrStatus,'Could not read '+f.name,true)}
+    } else setStatus(ocrStatus,'“'+f.name+'” is not supported. Use a photo or a .txt file.',true);
+  }
+  renderThumbs();
+}
+const drop=$('#drop'), fileIn=$('#file');
+drop.onclick=()=>fileIn.click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fileIn.click()}};
+fileIn.onchange=()=>{addFiles([...fileIn.files]);fileIn.value=''};
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+
+/* ---------- photos -> text (Claude) ---------- */
+async function shrink(file){
+  try{
+    const bmp=await createImageBitmap(file);
+    const s=Math.min(1,1800/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas'); c.width=Math.round(bmp.width*s); c.height=Math.round(bmp.height*s);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',0.88));
+  }catch(e){return file}
+}
+const OCR_PROMPT='This is a photo of a student\'s study notes. They may be handwritten or printed, in English, Tamil, or both. Transcribe ALL the text exactly as written, in natural reading order. Keep Tamil in Tamil script and English in English. Do not translate, summarize or correct. Put a blank line between paragraphs. Output only the transcription, nothing else.';
+$('#ocr').onclick=async()=>{
+  if(!sample||!items.length)return;
+  const btn=$('#ocr'); btn.disabled=true; let ok=0;
+  try{
+    for(let i=0;i<items.length;i++){
+      setStatus(ocrStatus,'Reading photo '+(i+1)+' of '+items.length+'…');
+      const blob=await shrink(items[i].file);
+      const r=await sample(OCR_PROMPT,{images:[blob],modelTier:'default'});
+      const t=(r.text||'').replace(/^```[a-z]*\n?|```$/g,'').trim();
+      if(t){const n=$('#notes');n.value=(n.value?n.value.trim()+'\n\n':'')+t;ok++;saveNotes()}
+    }
+    setStatus(ocrStatus,ok?'Done. Check the text below and fix anything that looks wrong, then press Read aloud.':'I could not find any text in the photo. Try a clearer, well-lit picture.',!ok);
+    if(ok){items.forEach(it=>URL.revokeObjectURL(it.url));items=[];renderThumbs()}
+  }catch(e){
+    setStatus(ocrStatus,e&&e.code==='rate_limited'?'Too many requests. Wait a minute and try again.':e&&e.code==='not_granted'?'Photo reading was turned off.':'Something went wrong reading the photo. Please try again.',true);
+  }finally{btn.disabled=false}
+};
+
+/* ---------- text -> lines ---------- */
+function langOf(s){
+  const ta=(s.match(/[஀-௿]/g)||[]).length, en=(s.match(/[A-Za-z]/g)||[]).length;
+  return ta>en?'ta':'en';
+}
+function splitLines(text){
+  const out=[];
+  text.split(/\n+/).forEach(par=>{
+    par=par.trim(); if(!par)return;
+    const sents=par.match(/[^.!?।]+[.!?।]*\s*/g)||[par];
+    let cur=null;
+    sents.forEach(s=>{
+      const t=s.trim(); if(!t||!/[A-Za-z஀-௿0-9]/.test(t))return;
+      const l=langOf(t);
+      if(cur&&cur.lang===l&&(cur.text.length+t.length)<400){cur.text+=' '+t}
+      else{cur={text:t,lang:l};out.push(cur)}
+    });
+  });
+  return out.flatMap(l=>{
+    if(l.text.length<=1800)return [l];
+    const parts=[];for(let i=0;i<l.text.length;i+=1800)parts.push({text:l.text.slice(i,i+1800),lang:l.lang});return parts;
+  });
+}
+function sourceText(){return view==='explain'?explainText:$('#notes').value}
+function renderReader(){
+  const box=$('#reader'); box.textContent='';
+  if(!lines.length){const p=document.createElement('p');p.className='empty';p.textContent='Nothing to show yet. Add notes above, then press Read aloud.';box.append(p);return}
+  lines.forEach((l,i)=>{
+    const d=document.createElement('div'); d.className='ln'; d.id='ln'+i; d.tabIndex=0; d.setAttribute('role','button');
+    d.lang=l.lang==='ta'?'ta':'en'; d.textContent=l.text;
+    d.onclick=()=>play(i); d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play(i)}};
+    box.append(d);
+  });
+}
+function highlight(i){
+  document.querySelectorAll('.ln.on').forEach(n=>n.classList.remove('on'));
+  const n=document.getElementById('ln'+i); if(n){n.classList.add('on');n.scrollIntoView({block:'nearest',behavior:'smooth'})}
+}
+function buildReader(){lines=splitLines(sourceText());renderReader()}
+
+/* ---------- speaking ---------- */
+function setState(s){
+  state=s;
+  $('#pause').disabled=!(s==='playing'||s==='paused'); $('#stop').disabled=s==='idle';
+  $('#pause').textContent=s==='paused'?'▶ Resume':'⏸ Pause';
+  $('#play').textContent=s==='idle'?'▶ Read aloud':'↻ Start again';
+  if(s==='idle')document.querySelectorAll('.ln.on').forEach(n=>n.classList.remove('on'));
+}
+function stopAll(){
+  run++;
+  try{tts&&tts.stop()}catch(e){}
+  try{synth&&synth.cancel()}catch(e){}
+  setState('idle');
+}
+function pickVoice(lang){
+  if(!synth)return null;
+  const vs=synth.getVoices(); const p=lang.slice(0,2).toLowerCase();
+  return vs.find(v=>v.lang.toLowerCase().replace('_','-').startsWith(lang.toLowerCase()))||vs.find(v=>v.lang.toLowerCase().startsWith(p))||null;
+}
+function speakDevice(from,my){
+  let i=from;
+  const next=()=>{
+    if(my!==run)return;
+    if(i>=lines.length){setState('idle');return}
+    const l=lines[i], u=new SpeechSynthesisUtterance(l.text);
+    u.lang=l.lang==='ta'?'ta-IN':'en-US'; u.rate=rate;
+    const v=pickVoice(u.lang); if(v)u.voice=v;
+    else if(l.lang==='ta')setStatus(playStatus,'This device has no Tamil voice installed. Choose “Claude voice” above, or add a Tamil voice in your device language settings.',true);
+    const idx=i;
+    u.onstart=()=>{if(my===run)highlight(idx)};
+    u.onend=()=>{if(my===run){i++;next()}};
+    u.onerror=()=>{if(my===run){i++;next()}};
+    synth.speak(u);
+  };
+  next();
+}
+async function play(from){
+  from=(typeof from==='number')?from:0;
+  if(from===0||!lines.length)buildReader();
+  if(!lines.length){setStatus(playStatus,'Add some notes first.',true);return}
+  stopAll(); const my=run; base=from; setStatus(playStatus,''); setState('playing');
+  if(tts&&voiceMode==='claude'){
+    const q=lines.slice(from).map((l,k)=>({text:l.text,language:l.lang,rate:rate,id:String(from+k)}));
+    try{await tts.speak(q); if(my===run)setState('idle')}
+    catch(e){
+      if(my!==run)return;
+      setState('idle');
+      if(e&&e.code==='not_granted'){tts=null;$('#voiceRow').classList.add('hidden');voiceMode='device';setStatus(playStatus,'Claude voice is turned off. Switched to your device’s voice. Press Read aloud again.',true)}
+      else if(e&&e.code==='rate_limited')setStatus(playStatus,'Please wait a moment and try again.',true);
+      else if(e&&e.code==='busy')setStatus(playStatus,'The microphone is busy. Try again in a moment.',true);
+      else setStatus(playStatus,'Could not play the voice. Try “This device’s voice”.',true);
+    }
+  }else if(synth){speakDevice(from,my)}
+  else{setState('idle');setStatus(playStatus,'This browser cannot read aloud.',true)}
+}
+$('#play').onclick=()=>play(0);
+$('#stop').onclick=()=>stopAll();
+$('#pause').onclick=()=>{
+  if(state==='playing'){
+    if(tts&&voiceMode==='claude')tts.pause();else if(synth)synth.pause();
+    setState('paused');
+  }else if(state==='paused'){
+    if(tts&&voiceMode==='claude')tts.resume();else if(synth)synth.resume();
+    setState('playing');
+  }
+};
+$('#rate').oninput=e=>{rate=+e.target.value;$('#rateOut').textContent=rate.toFixed(2).replace(/0$/,'')+'×';try{tts&&tts.setRate&&tts.setRate(rate)}catch(_){}};
+$('#voice').onchange=e=>{voiceMode=e.target.value;stopAll()};
+if(synth)synth.onvoiceschanged=()=>{};
+
+/* ---------- tabs + explain ---------- */
+function setView(v){
+  view=v; stopAll();
+  $('#tabNotes').classList.toggle('primary',v==='notes'); $('#tabExplain').classList.toggle('primary',v==='explain');
+  $('#tabNotes').setAttribute('aria-pressed',v==='notes'); $('#tabExplain').setAttribute('aria-pressed',v==='explain');
+  buildReader();
+}
+$('#tabNotes').onclick=()=>setView('notes');
+$('#tabExplain').onclick=()=>setView('explain');
+$('#explain').onclick=async()=>{
+  const src=$('#notes').value.trim();
+  if(!sample)return;
+  if(!src){setStatus(exStatus,'Add some notes first.',true);return}
+  const btn=$('#explain'); btn.disabled=true; setStatus(exStatus,'Writing a simple explanation…');
+  const lang=$('#elang').value;
+  const prompt='You are a patient, friendly tutor. Below are a student\'s study notes (English and/or Tamil). Explain them simply so the student really understands: short sentences, everyday words, a small example where it helps. Write the explanation in: '+lang+'. Keep technical terms in English (add the Tamil meaning in brackets if writing Tamil). Plain text only, for reading aloud: no markdown, no asterisks, no bullet symbols, no headings. Short paragraphs separated by blank lines.\n\nNOTES:\n'+src.slice(0,12000);
+  try{
+    const r=await sample(prompt,{modelTier:'default'});
+    explainText=(r.text||'').replace(/[*#_`>]/g,'').replace(/^\s*[-•]\s+/gm,'').trim();
+    if(!explainText)throw new Error('empty');
+    $('#tabExplain').classList.remove('hidden'); setView('explain'); setStatus(exStatus,'Ready. Press Read aloud to listen to the explanation.');
+  }catch(e){
+    setStatus(exStatus,e&&e.code==='rate_limited'?'Too many requests. Wait a minute and try again.':'Could not make the explanation. Please try again.',true);
+  }finally{btn.disabled=false}
+};
+
+/* ---------- remember notes on this device ---------- */
+function saveNotes(){try{localStorage.setItem('notesreader.text',$('#notes').value)}catch(e){}}
+$('#notes').addEventListener('input',saveNotes);
+try{const t=localStorage.getItem('notesreader.text');if(t)$('#notes').value=t}catch(e){}
+
+/* ---------- optional Claude capabilities ---------- */
+renderReader();
+if(synth)voiceMode='device';else voiceMode='claude';
+if(window.claude&&claude.use){
+  claude.use('tts').then(t=>{
+    if(!t)return; tts=t; voiceMode='claude'; $('#voice').value='claude';
+    if(synth)$('#voiceRow').classList.remove('hidden');
+    t.onLine(({line,id})=>{if(state!=='idle')highlight(id!=null?+id:base+line)});
+    t.onState(({state:s,reason})=>{
+      if(voiceMode!=='claude')return;
+      if(s==='speaking')setState('playing'); else if(s==='paused')setState('paused');
+      else if(s==='idle'&&(reason==='completed'||reason==='viewer_stopped'||reason==='time_limit'))setState('idle');
+    });
+  }).catch(()=>{});
+  claude.use('sample').then(async s=>{
+    if(!s)return; sample=s;
+    try{const lim=await s.limits(); canImages=!!(lim&&lim.images)}catch(e){canImages=false}
+    $('#explainCard').classList.remove('hidden');
+    if(!canImages)sample=null,$('#explainCard').classList.add('hidden');
+    renderThumbs();
+  }).catch(()=>{});
+}
+})();
+</script>
+</body>
+</html>
