@@ -14,11 +14,13 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
   // ---------- labels (UI only; medical content stays in content.js) ----------
-  var L = {
-    en: { home: "Home", journey: "Journey", learn: "Learn", profile: "Profile", greet: "Good day", week: "Week", toGo: "weeks to go", trimester: ["1st trimester", "2nd trimester", "3rd trimester"], unwell: "Feeling unwell?", unwellSub: "Check your symptoms · Free for everyone", nextClinic: "Next clinic", noClinic: "Add your next clinic date", seeWeek: "See this week →", premium: "Premium" },
-    si: { home: "මුල් පිටුව", journey: "ගමන", learn: "ඉගෙනුම", profile: "පැතිකඩ", greet: "සුභ දවසක්", week: "සතිය", toGo: "සති ඉතිරියි", trimester: ["පළමු ත්‍රෛමාසිකය", "දෙවන ත්‍රෛමාසිකය", "තෙවන ත්‍රෛමාසිකය"], unwell: "අසනීප ද?", unwellSub: "රෝග ලක්ෂණ පරීක්ෂා කරන්න · නොමිලේ", nextClinic: "ඊළඟ සායනය", noClinic: "ඊළඟ සායන දිනය එක් කරන්න", seeWeek: "මෙම සතිය බලන්න →", premium: "Premium" }
-  };
-  function t(k) { return (L[state.lang] || L.en)[k]; }
+  var I = window.I18N, L = I.L;
+  function t(k) { var d = L[state.lang] || L.en; return d[k] != null ? d[k] : L.en[k]; }
+  function help(key) { var h = I.HELP[key]; if (!h) return ""; var txt = h[state.lang] || h.en;
+    return '<button type="button" class="helpbtn" data-help="' + key + '" aria-expanded="false" aria-controls="h-' + key + '">' + icon("q", 18) + "<span>" + t("help") + "</span></button>" +
+      '<div class="helptext" id="h-' + key + '" hidden>' + esc(txt) + "</div>"; }
+  function langPicker() { return '<div class="langs" role="group" aria-label="Language">' + I.langs.map(function (l) {
+    return '<button type="button" class="langbtn" data-act="lang" data-v="' + l[0] + '" aria-pressed="' + (state.lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div>"; }
 
   // ---------- helpers ----------
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -47,12 +49,13 @@
     run: '<circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 8M12 13l3 8M8 10h8"/>', pill: '<rect x="7" y="2" width="10" height="20" rx="5"/><path d="M7 12h10"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
     baby: '<circle cx="12" cy="8" r="5"/><path d="M5 21a7 7 0 0 1 14 0"/>', phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
-    check: '<path d="M20 6 9 17l-5-5"/>', book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>', alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'
+    check: '<path d="M20 6 9 17l-5-5"/>', q: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>', alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'
   };
   function icon(n, size, cls) { return '<svg class="' + (cls || "ic") + '" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
   function header(title, backTo, extra) {
     return '<header class="bar">' + (backTo ? '<a class="round" href="#' + backTo + '" aria-label="Back">' + icon("back", 20) + "</a>" : "") + "<h1>" + title + "</h1>" + (extra || "") + "</header>";
   }
+  function note() { var n = t("contentNote"); return n ? '<p class="langnote">' + n + "</p>" : ""; }
   function locked(title) {
     return '<a class="card lockcard" href="#premium">' + icon("lock", 22) + '<div><p class="b">' + esc(title) + '</p><p class="muted">Unlock full access for LKR 999 · one time</p></div></a>';
   }
@@ -62,17 +65,18 @@
 
   views.onboarding = function () {
     return '<div class="pad stack">' +
-      '<div class="hero"><p class="logo">Amma <span>අම්මා</span></p><p>Your guide from planning a baby to life with your newborn.</p></div>' +
+      '<div class="hero"><p class="logo">Amma <span>අම්මා · அம்மா</span></p><p>' + t("tagline") + "</p></div>" +
+      '<div class="field"><p>' + t("chooseLang") + " · භාෂාව · மொழி</p>" + langPicker() + "</div>" +
       '<form id="ob" class="stack">' +
-      '<label class="field">Your name<input name="name" required autocomplete="given-name" value="' + esc(state.name) + '"></label>' +
-      '<fieldset class="field"><legend>Where are you now?</legend>' +
-      radio("stage", "planning", "Planning a pregnancy") + radio("stage", "pregnant", "Pregnant") + radio("stage", "postpartum", "I have had my baby") + "</fieldset>" +
-      '<div id="pregFields" class="stack" hidden><fieldset class="field"><legend>Which date do you know?</legend>' +
-      radio("dateType", "lmp", "First day of my last period") + radio("dateType", "edd", "My due date (EDD)") + "</fieldset>" +
-      '<label class="field">Date<input type="date" name="date" value="' + esc(state.date) + '"></label></div>' +
-      '<label id="dobField" class="field" hidden>Baby\'s date of birth<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label>' +
-      '<p id="obmsg" class="redtext" hidden>Please choose where you are now.</p><button class="btn primary" type="submit">Continue</button>' +
-      '<p class="muted small">Your details stay on this phone. This app is for awareness and does not replace your clinic.</p>' +
+      '<label class="field">' + t("yourName") + '<input name="name" required autocomplete="given-name" value="' + esc(state.name) + '"></label>' +
+      '<fieldset class="field"><legend>' + t("whereNow") + "</legend>" + help("stage") +
+      radio("stage", "planning", t("planning")) + radio("stage", "pregnant", t("pregnant")) + radio("stage", "postpartum", t("postpartum")) + "</fieldset>" +
+      '<div id="pregFields" class="stack" hidden><fieldset class="field"><legend>' + t("whichDate") + "</legend>" +
+      radio("dateType", "lmp", t("lmp")) + help("lmp") + radio("dateType", "edd", t("edd")) + help("edd") + "</fieldset>" +
+      '<label class="field">' + t("date") + '<input type="date" name="date" value="' + esc(state.date) + '"></label></div>' +
+      '<div id="dobField" class="field" hidden><label class="field">' + t("babyDob") + '<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label>' + help("babyDob") + "</div>" +
+      '<p id="obmsg" class="redtext" hidden>' + t("chooseStage") + '</p><button class="btn primary" type="submit">' + t("cont") + "</button>" +
+      '<p class="muted small">' + t("privacy") + "</p>" +
       "</form></div>";
   };
   function radio(name, val, label) {
@@ -92,9 +96,9 @@
       h += '<a class="weekcard" href="#week/' + Math.max(4, p.week) + '">' +
         '<div class="row between"><span class="tag">' + t("trimester")[p.tri] + '</span><span class="soft">' + toGo + " " + t("toGo") + "</span></div>" +
         '<p class="wk">' + t("week") + " " + p.week + ' <small>+' + p.dayOfWeek + "d</small></p>" +
-        (C.sizes[p.week] ? "<p>Your baby is about the size of " + C.sizes[p.week] + ".</p>" : "<p>Your pregnancy is just beginning.</p>") +
+        (state.lang === "en" ? (C.sizes[p.week] ? "<p>Your baby is about the size of " + C.sizes[p.week] + ".</p>" : "<p>Your pregnancy is just beginning.</p>") : "") +
         '<div class="prog"><div style="width:' + pct + '%"></div></div>' +
-        '<p class="soft">Due date: ' + fmt(p.edd) + "</p><p class=\"b\">" + t("seeWeek") + "</p></a>";
+        '<p class="soft">' + t("dueDate") + ": " + fmt(p.edd) + "</p><p class=\"b\">" + t("seeWeek") + "</p></a>";
     } else if (state.stage === "pregnant") {
       h += '<a class="card" href="#profile"><p class="b">Add your dates</p><p class="muted">Enter your last period or due date to see your week.</p></a>';
     } else if (state.stage === "planning") {
@@ -106,25 +110,23 @@
 
     var cd = parseDate(state.clinicDate);
     h += '<a class="card row" href="#profile"><span class="iconbox orange">' + icon("cal") + "</span><div>" +
-      (cd && cd >= today() ? '<p class="b">' + t("nextClinic") + ": " + fmt(cd) + '</p><p class="muted">' + esc(state.clinicPlace || "Clinic") + " · Bring your pregnancy record</p>" : '<p class="b">' + t("noClinic") + '</p><p class="muted">We will show it here</p>') + "</div></a>";
+      (cd && cd >= today() ? '<p class="b">' + t("nextClinic") + ": " + fmt(cd) + '</p><p class="muted">' + esc(state.clinicPlace || "Clinic") + " · " + t("bringRecord") + "</p>" : '<p class="b">' + t("noClinic") + '</p><p class="muted">' + t("clinicSub") + "</p>") + "</div></a>";
 
     h += '<a class="card row danger" href="#symptoms">' + icon("warn", 24) + '<div class="grow"><p class="b">' + t("unwell") + "</p><p>" + t("unwellSub") + "</p></div><span aria-hidden=\"true\">›</span></a>";
 
+    var T = t("tiles");
     h += '<div class="grid2">' +
-      tile("#journey", "clock", "My journey", "Week by week") +
-      tile("#learn/scans", "scan", "Scans & tests", "What each one means") +
-      tile("#learn/exercises", "run", "Safe exercises", "By trimester") +
-      tile("#learn/tablets", "pill", "My tablets", "Why and how to take") +
-      (state.stage === "pregnant" && p && p.week >= 28 ? tile("#kicks", "heart", "Kick counter", "Know baby's pattern") : tile("#learn/complications", "alert", "Complications", "Explained simply")) +
-      tile("#learn/postpartum", "baby", "After birth", "You and your baby") +
+      tile("#journey", "clock", T[0]) + tile("#learn/scans", "scan", T[1]) + tile("#learn/exercises", "run", T[2]) + tile("#learn/tablets", "pill", T[3]) +
+      (state.stage === "pregnant" && p && p.week >= 28 ? tile("#kicks", "heart", T[4]) : tile("#learn/complications", "alert", T[5])) +
+      tile("#learn/postpartum", "baby", T[6]) +
       "</div></div>";
     return h;
   };
-  function tile(href, ic, title, sub) { return '<a class="card tile" href="' + href + '">' + icon(ic, 24, "ic teal") + '<p class="b">' + title + '</p><p class="muted small">' + sub + "</p></a>"; }
+  function tile(href, ic, x) { var title = esc(x[0]), sub = esc(x[1]); return '<a class="card tile" href="' + href + '">' + icon(ic, 24, "ic teal") + '<p class="b">' + title + '</p><p class="muted small">' + sub + "</p></a>"; }
 
   views.journey = function () {
     var p = preg(), cur = p ? p.week : -1;
-    var h = header(t("journey")) + '<div class="pad stack"><a class="card" href="#learn/prepregnancy"><p class="b">Before pregnancy</p><p class="muted">Preparing your body</p></a>';
+    var h = header(t("journey")) + '<div class="pad stack">' + note() + '<a class="card" href="#learn/prepregnancy"><p class="b">Before pregnancy</p><p class="muted">Preparing your body</p></a>';
     C.weeks.forEach(function (r) {
       var on = cur >= r.from && cur <= r.to;
       h += '<a class="card' + (on ? " current" : "") + '" href="#week/' + r.from + '"><p class="b">Weeks ' + r.from + "–" + r.to + (on ? " · You are here" : "") + '</p><p class="muted">' + esc(r.todo) + "</p></a>";
@@ -138,7 +140,7 @@
     var chips = "";
     for (var i = Math.max(4, w - 2); i <= Math.min(42, w + 2); i++) chips += '<a class="chip' + (i === w ? " on" : "") + '" href="#week/' + i + '">' + i + "</a>";
     return header(t("week") + " " + w, "journey", '<span class="muted">සති ' + w + "</span>") +
-      '<div class="pad stack"><nav class="chips" aria-label="Choose week">' + chips + "</nav>" +
+      '<div class="pad stack">' + note() + '<nav class="chips" aria-label="Choose week">' + chips + "</nav>" +
       (C.sizes[w] ? '<section class="card"><h2 class="cap">Your baby</h2><p>About the size of ' + C.sizes[w] + ". " + esc(info.baby) + "</p></section>" : "") +
       '<section class="card"><h2 class="cap">Your body, simply explained</h2><p>' + esc(info.body) + "</p></section>" +
       '<section class="card note"><h2 class="cap">To do now</h2><p>' + esc(info.todo) + "</p></section>" +
@@ -159,7 +161,7 @@
 
   views.learn = function (arg) {
     if (arg && SECTIONS[arg]) return section(arg);
-    var h = header(t("learn")) + '<div class="pad stack">';
+    var h = header(t("learn")) + '<div class="pad stack">' + note();
     Object.keys(SECTIONS).forEach(function (k) {
       var s = SECTIONS[k], open = s.free || state.premium;
       h += '<a class="card row" href="#learn/' + k + '">' + icon(open ? "book" : "lock", 22, "ic teal") + '<div class="grow"><p class="b">' + s.title + '</p></div>' + (s.free ? '<span class="pill free">FREE</span>' : open ? "" : '<span class="pill">' + t("premium") + "</span>") + "</a>";
@@ -169,7 +171,7 @@
   };
 
   function section(k) {
-    var s = SECTIONS[k], h = header(s.title, "learn") + '<div class="pad stack">';
+    var s = SECTIONS[k], h = header(s.title, "learn") + '<div class="pad stack">' + note();
     var items = [];
     if (k === "prepregnancy") items = C.prePregnancy.map(function (x) { return [x.t, "<p>" + esc(x.d) + "</p>"]; });
     if (k === "scans") items = C.scans.map(function (x) { return [x.t, '<p class="muted">When: ' + esc(x.when) + "</p><p>" + esc(x.why) + '</p><p class="small"><b>Before you go:</b> ' + esc(x.prep) + "</p>"]; });
@@ -189,12 +191,13 @@
 
   views.symptoms = function () {
     function list(a) { return "<ul>" + a.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
-    return header("Is this normal?", "home", '<span class="pill free">FREE</span>') + '<div class="pad stack">' +
-      '<section class="card red"><h2>Go to hospital now</h2>' + list(C.symptoms.red) +
-      '<a class="btn red" href="tel:1990">' + icon("phone", 20) + " Call 1990 Suwa Seriya</a></section>" +
-      '<section class="card amber"><h2>Tell your doctor or midwife today</h2>' + list(C.symptoms.amber) + "</section>" +
-      '<section class="card ok"><h2>Usually nothing to worry about</h2>' + list(C.symptoms.green) + "</section>" +
-      '<p class="muted small">This guide is for awareness. It does not replace your clinic. If you are worried, always get checked.</p></div>';
+    var S = I.SYMPTOMS[state.lang] || C.symptoms;
+    return header(t("isNormal"), "home", '<span class="pill free">FREE</span>') + '<div class="pad stack">' +
+      '<section class="card red"><h2>' + t("goNow") + "</h2>" + list(S.red) +
+      '<a class="btn red" href="tel:1990">' + icon("phone", 20) + " " + t("call") + "</a></section>" +
+      '<section class="card amber"><h2>' + t("tellToday") + "</h2>" + list(S.amber) + "</section>" +
+      '<section class="card ok"><h2>' + t("noWorry") + "</h2>" + list(S.green) + "</section>" +
+      '<p class="muted small">' + t("awareness") + "</p></div>";
   };
 
   views.kicks = function () {
@@ -224,17 +227,17 @@
 
   views.profile = function () {
     var p = preg();
-    return header(t("profile"), "home") + '<form id="pf" class="pad stack">' +
-      '<label class="field">Name<input name="name" value="' + esc(state.name) + '"></label>' +
-      '<fieldset class="field"><legend>Stage</legend>' + radio("stage", "planning", "Planning") + radio("stage", "pregnant", "Pregnant") + radio("stage", "postpartum", "After birth") + "</fieldset>" +
-      '<fieldset class="field"><legend>Pregnancy date</legend>' + radio("dateType", "lmp", "Last period") + radio("dateType", "edd", "Due date") + '<input type="date" name="date" value="' + esc(state.date) + '"></fieldset>' +
-      (p ? '<p class="muted small">Due date: ' + fmt(p.edd) + "</p>" : "") +
-      '<label class="field">Baby\'s date of birth<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label>' +
-      '<label class="field">Next clinic date<input type="date" name="clinicDate" value="' + esc(state.clinicDate) + '"></label>' +
-      '<label class="field">Clinic name<input name="clinicPlace" placeholder="e.g. MOH clinic" value="' + esc(state.clinicPlace) + '"></label>' +
-      '<fieldset class="field"><legend>Language / භාෂාව</legend>' + radio("lang", "en", "English") + radio("lang", "si", "සිංහල") + '<p class="muted small">Tamil coming soon. Medical content is in English until reviewed translations are ready.</p></fieldset>' +
-      '<button class="btn primary" type="submit">Save</button>' +
-      '<button class="btn ghost" type="button" data-act="reset">Delete my data from this phone</button></form>';
+    return header(t("profile"), "home") + '<div class="pad stack"><div class="field"><p>' + t("language") + " · භාෂාව · மொழி</p>" + langPicker() + "</div></div>" +
+      '<form id="pf" class="pad stack" style="padding-top:0">' +
+      '<label class="field">' + t("yourName") + '<input name="name" value="' + esc(state.name) + '"></label>' +
+      '<fieldset class="field"><legend>' + t("stage") + "</legend>" + help("stage") + radio("stage", "planning", t("planning")) + radio("stage", "pregnant", t("pregnant")) + radio("stage", "postpartum", t("postpartum")) + "</fieldset>" +
+      '<fieldset class="field"><legend>' + t("pregDate") + "</legend>" + radio("dateType", "lmp", t("lmp")) + help("lmp") + radio("dateType", "edd", t("edd")) + help("edd") + '<input type="date" name="date" aria-label="' + t("date") + '" value="' + esc(state.date) + '"></fieldset>' +
+      (p ? '<p class="muted small">' + t("dueDate") + ": " + fmt(p.edd) + "</p>" : "") +
+      '<div class="field"><label class="field">' + t("babyDob") + '<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label>' + help("babyDob") + "</div>" +
+      '<div class="field"><label class="field">' + t("clinicDate") + '<input type="date" name="clinicDate" value="' + esc(state.clinicDate) + '"></label>' + help("clinicDate") + "</div>" +
+      '<label class="field">' + t("clinicName") + '<input name="clinicPlace" placeholder="' + t("clinicPh") + '" value="' + esc(state.clinicPlace) + '"></label>' +
+      '<button class="btn primary" type="submit">' + t("save") + "</button>" +
+      '<button class="btn ghost" type="button" data-act="reset">' + t("deleteData") + "</button></form>";
   };
 
   // ---------- router ----------
@@ -245,7 +248,7 @@
     if (!state.stage && name !== "onboarding") { location.replace("#onboarding"); return; }
     var v = views[name] || views.home;
     app.innerHTML = v(arg);
-    document.documentElement.lang = state.lang === "si" ? "si" : "en";
+    document.documentElement.lang = state.lang || "en";
     nav.hidden = name === "onboarding";
     nav.innerHTML = [["home", t("home"), "clock"], ["journey", t("journey"), "cal"], ["learn", t("learn"), "book"], ["profile", t("profile"), "baby"]].map(function (n) {
       return '<a href="#' + n[0] + '"' + (name === n[0] ? ' aria-current="page"' : "") + ">" + icon(n[2], 22) + "<span>" + n[1] + "</span></a>";
@@ -275,15 +278,22 @@
     app.querySelectorAll("[data-act]").forEach(function (b) {
       b.addEventListener("click", function () {
         var a = b.getAttribute("data-act");
+        if (a === "lang") { var f = document.getElementById("ob") || document.getElementById("pf"); if (f) Object.assign(state, formData(f)); state.lang = b.getAttribute("data-v"); save(); render(); return; }
         if (a === "unlock") { state.premium = true; save(); render(); }
         if (a === "kick") { state.kicks.push(dkey(new Date()) + "T" + new Date().toTimeString().slice(0, 8)); state.kicks = state.kicks.slice(-500); save(); render(); }
         if (a === "kickreset") { var k = dkey(new Date()); state.kicks = state.kicks.filter(function (x) { return x.slice(0, 10) !== k; }); save(); render(); }
-        if (a === "reset" && b.getAttribute("data-sure") !== "1") { b.setAttribute("data-sure", "1"); b.textContent = "Tap again to delete everything"; return; }
+        if (a === "reset" && b.getAttribute("data-sure") !== "1") { b.setAttribute("data-sure", "1"); b.textContent = t("tapAgain"); return; }
         if (a === "reset") { try { localStorage.removeItem(KEY); } catch (e) {} state = Object.assign({}, defaults); location.hash = "#onboarding"; }
       });
     });
   }
 
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-help]"); if (!b) return;
+    var box = document.getElementById("h-" + b.getAttribute("data-help")), open = box.hidden;
+    box.hidden = !open; b.setAttribute("aria-expanded", String(open));
+    b.querySelector("span").textContent = open ? t("hideHelp") : t("help");
+  });
   window.addEventListener("hashchange", render);
   render();
   try { if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
