@@ -1,4 +1,4 @@
-// Amma app content.
+// MaCare app content.
 // IMPORTANT: All medical text below is a draft for awareness only and MUST be
 // reviewed and approved by a consultant obstetrician before public release.
 // Sinhala and Tamil translations of medical content should be done by a

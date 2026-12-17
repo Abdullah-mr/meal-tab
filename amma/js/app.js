@@ -24,6 +24,14 @@
   function langPicker() { return '<div class="langs" role="group" aria-label="Language">' + I.langs.map(function (l) {
     return '<button type="button" class="langbtn" data-act="lang" data-v="' + l[0] + '" aria-pressed="' + (state.lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div>"; }
 
+  // Top bar on the four main tabs: logo, name, language switch, profile.
+  var LOGO = '<svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42C10 33 4 25 4 16.5 4 10.6 8.6 6 14.4 6c3.9 0 7.4 2.2 9.6 5.5C26.2 8.2 29.7 6 33.6 6 39.4 6 44 10.6 44 16.5 44 25 38 33 24 42z" fill="#E3F2F1" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round"/>' +
+    '<circle cx="21" cy="17" r="3.6" fill="var(--teal)"/><path d="M14.5 31c0-6 3-9.5 6.5-9.5 2.6 0 4.6 1.6 5.6 4" stroke="var(--teal)" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="27.5" r="4.6" fill="var(--teal)" opacity=".75"/></svg>';
+  function appbar() {
+    return '<header class="appbar"><span class="logo-ic">' + LOGO + '</span><div class="grow"><p class="brand">MaCare</p><p class="brandsub">අම්මා · அம்மா</p></div>' +
+      '<div class="lsw" role="group" aria-label="Language">' + [["en", "EN"], ["si", "සිං"], ["ta", "தமி"]].map(function (l) { return '<button type="button" data-act="lang" data-v="' + l[0] + '" aria-pressed="' + (state.lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div>" +
+      '<a class="round sm" href="#profile" aria-label="' + t("profile") + '">' + icon("baby", 20) + "</a></header>";
+  }
   // ---------- helpers ----------
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function parseDate(s) { if (!s) return null; var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
@@ -100,7 +108,7 @@
     var last = draft.i === m - 1, nextBtn = '<button class="btn primary" type="submit">' + (last ? t("finish") : t("next")) + "</button>";
     var h = '<form id="ob" class="pad stack obform" novalidate>' + top;
     if (step === "lang") {
-      h += '<div class="welcome"><div class="bump" aria-hidden="true">' + icon("heart", 44) + '</div><p class="logo">Amma <span>අම්මා · அம்மா</span></p><h1 class="big">' + t("welcome") + '</h1><p class="muted">' + t("welcomeSub") + "</p></div>" +
+      h += '<div class="welcome"><div class="bump" aria-hidden="true">' + icon("heart", 44) + '</div><p class="logo">MaCare <span>අම්මා · அம்மா</span></p><h1 class="big">' + t("welcome") + '</h1><p class="muted">' + t("welcomeSub") + "</p></div>" +
         '<div class="field"><p>' + t("chooseLang") + " · භාෂාව · மொழி</p>" + langPicker() + "</div>" + err +
         '<button class="btn primary" type="submit">' + (m === 1 ? t("finish") : t("start")) + "</button>" +
         '<p class="muted small center">' + t("privacy") + "</p>";
@@ -170,25 +178,24 @@
   views.home = function () {
     var p = state.stage === "pregnant" ? preg() : null;
     var hr = new Date().getHours();
-    var h = '<div class="pad stack home">' +
-      '<div class="row between hello"><div><p class="muted small">' + t(["gm", "ga", "ge"][hr < 12 ? 0 : hr < 17 ? 1 : 2]) + '</p><h1 class="name">' + esc(state.name || "Amma") + '</h1></div>' +
-      '<a class="round" href="#profile" aria-label="' + t("profile") + '">' + icon("baby", 20) + "</a></div>";
+    var h = appbar() + '<div class="pad stack home"><div class="hello2"><h1 class="name">' + esc(t(["gm", "ga", "ge"][hr < 12 ? 0 : hr < 17 ? 1 : 2]) + ", " + (state.name || "")) .replace(/, $/, "") + "</h1>";
+    if (p && p.week >= 0 && p.week <= 42) h += '<span class="stagechip">' + t("trimester")[p.tri] + "</span>";
+    h += "</div>";
     if (p && p.week >= 0 && p.week <= 42) {
-      var pct = Math.min(100, Math.round(p.days / 280 * 100)), toGo = Math.max(0, 40 - p.week), left = Math.max(0, 280 - p.days);
-      var C2 = 263.9, off = (C2 * (1 - pct / 100)).toFixed(1);
-      h += '<a class="weekcard herocard" href="#week/' + Math.max(4, p.week) + '">' +
-        '<div class="herotop"><div class="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="rbg"/><circle cx="50" cy="50" r="42" class="rfg" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + off + '"/></svg>' +
-        '<div class="ringtxt"><b>' + pct + '%</b><span>' + TOOLS.tt("daysLeft", { n: left }) + "</span></div></div>" +
-        '<div class="grow"><span class="wkpill"><i></i>' + t("week") + " " + p.week + " +" + p.dayOfWeek + "d</span>" +
-        '<p class="herot">' + t("trimester")[p.tri] + '</p><p class="size">' + esc(CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin")) + "</p></div></div>" +
-        '<div class="herofoot"><span>' + TOOLS.tt("weeksLeft", { n: toGo }) + '</span><span class="duepill">' + t("dueDate") + ": " + fmt(p.edd).replace(/ \d{4}$/, "") + "</span></div></a>";
+      var pct = Math.min(100, Math.round(p.days / 280 * 100)), toGo = Math.max(0, 40 - p.week), C2 = 263.9;
+      h += '<a class="hero2" href="#week/' + Math.max(4, p.week) + '"><div class="row between"><div><p class="hw">' + t("week") + " " + p.week + " <small>+" + p.dayOfWeek + "d</small></p>" +
+        '<p class="muted small">' + TOOLS.tt("weeksLeft", { n: toGo }) + '</p></div><span class="chev" aria-hidden="true">›</span></div>' +
+        '<div class="hgrid"><div class="ring2"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="rbg"/><circle cx="50" cy="50" r="42" class="rfg" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + (C2 * (1 - pct / 100)).toFixed(1) + '"/></svg>' +
+        '<div class="ringtxt"><b>' + pct + "%</b><span>" + TOOLS.tt("dayOf", { d: Math.max(1, p.days) }) + "</span></div></div>" +
+        '<div class="hfruit">' + window.AMMA_FRUIT(p.week, 120) + "<p>" + esc(CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin")) + "</p></div></div>" +
+        '<span class="duechip">' + t("dueDate") + ": " + fmt(p.edd) + (state.dateType === "edd" ? " · EDD" : "") + "</span></a>";
     } else if (state.stage === "pregnant") {
       h += '<a class="card" href="#profile"><p class="b">' + t("addDates") + '</p><p class="muted small">' + t("addDatesSub") + "</p></a>";
     } else if (state.stage === "planning") {
-      h += '<a class="weekcard" href="#learn/prepregnancy"><span class="tag">' + t("planTag") + '</span><p class="wk sm">' + t("gettingReady") + '<span class="chev" aria-hidden="true">›</span></p><p class="size">' + t("gettingReadySub") + "</p></a>";
+      h += '<a class="hero2 plan" href="#learn/prepregnancy"><div class="hgrid"><div class="grow"><p class="hw">' + t("gettingReady") + '</p><p class="muted">' + t("gettingReadySub") + '</p></div><div class="hfruit">' + window.AMMA_SPROUT(96) + "</div></div></a>";
     } else if (state.stage === "postpartum") {
       var dob = parseDate(state.babyDob), age = dob ? Math.floor((today() - dob) / DAY / 7) : null;
-      h += '<a class="weekcard" href="#learn/postpartum"><span class="tag">' + t("afterBirth") + '</span><p class="wk sm">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '<span class="chev" aria-hidden="true">›</span></p><p class="size">' + esc(TOOLS.msText() || t("afterSub")) + "</p></a>";
+      h += '<a class="hero2" href="#learn/postpartum"><p class="hw">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '</p><div class="hgrid"><div class="hfruit">' + window.AMMA_LILY(110) + '</div><p class="grow">' + esc(TOOLS.msText() || t("afterSub")) + "</p></div></a>";
     }
     h += TOOLS.homeFocus(p) + TOOLS.quickActions(p) + TOOLS.todayStrip();
     if (state.stage === "planning") h += '<section class="stack prepsteps"><h2 class="cap" style="margin:4px 0 0">' + TOOLS.tt("qaPrep") + "</h2>" + CL().prePregnancy.slice(0, 3).map(function (x, i) {
@@ -237,7 +244,7 @@
   function secTitle(k) { return t("secs")[Object.keys(SECTIONS).indexOf(k)]; }
   views.learn = function (arg) {
     if (arg && SECTIONS[arg]) return section(arg);
-    var h = header(TOOLS.tt("navGuide")) + '<div class="pad stack">' + note();
+    var h = appbar() + header(TOOLS.tt("navGuide")) + '<div class="pad stack">' + note();
     if (state.stage !== "planning") h += '<a class="card row guidehero" href="#journey">' + icon("cal", 22, "ic teal") + '<div class="grow"><p class="b">' + TOOLS.tt("weeksT") + '</p><p class="muted small">' + TOOLS.tt("weeksSub") + '</p></div><span class="chev" aria-hidden="true">›</span></a>';
     Object.keys(SECTIONS).forEach(function (k) {
       var s = SECTIONS[k], open = !PAID || s.free || state.premium;
@@ -285,7 +292,7 @@
 
   // Week-by-week tools (js/tools.js): kick counter, contraction timer, danger signs, reminders
   var TOOLS = window.AmmaTools({
-    state: function () { return state; }, save: save, t: t, esc: esc, icon: icon, header: header, render: function () { render(); },
+    state: function () { return state; }, appbar: function () { return appbar(); }, save: save, t: t, esc: esc, icon: icon, header: header, render: function () { render(); },
     preg: preg, fmt: fmt, today: today, dkey: dkey, parseDate: parseDate, C: C
   });
   Object.assign(views, TOOLS.views);
@@ -331,7 +338,7 @@
   function applyTheme() {
     var th = state.babySex === "girl" || state.babySex === "boy" ? state.babySex : "both";
     document.documentElement.setAttribute("data-theme", th);
-    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = th === "boy" ? "#F7F9FF" : th === "girl" ? "#FFF7FA" : "#F4F9F8";
+    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = "#FFFFFF";
   }
 
   // ---------- test launch: feedback, install prompt, privacy ----------
@@ -347,8 +354,8 @@
   };
   function fbMessage() {
     var p = preg(), txt = (document.getElementById("fbText") || {}).value || "";
-    var ctx = "Amma " + (CFG.version || "") + " · " + state.lang + " · " + (state.stage === "pregnant" && p ? "week " + p.week : state.stage);
-    return "Amma feedback\n" + (fbRate ? t(fbRate) + "\n" : "") + txt + "\n\n(" + ctx + ")";
+    var ctx = "MaCare " + (CFG.version || "") + " · " + state.lang + " · " + (state.stage === "pregnant" && p ? "week " + p.week : state.stage);
+    return "MaCare feedback\n" + (fbRate ? t(fbRate) + "\n" : "") + txt + "\n\n(" + ctx + ")";
   }
   document.addEventListener("click", function (e) {
     var r = e.target.closest && e.target.closest("[data-fb]");

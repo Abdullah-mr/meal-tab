@@ -150,7 +150,7 @@
 
   // opts: { langPicker: html, stages: [[value, label], ...] }
   A.view = function (lang, opts) {
-    var h = '<div class="pad stack"><div class="hero"><p class="logo">Amma <span>අම්මා · அம்மா</span></p></div>' +
+    var h = '<div class="pad stack"><div class="hero"><p class="logo">MaCare <span>අම්මා · அம்மா</span></p></div>' +
       '<div class="field">' + opts.langPicker + "</div>";
     if (!A.ready) return h + '<p class="muted center">' + s(lang, "loading") + "</p></div>";
     var err = A.msg ? '<p class="' + (A.msg === "pwChanged" ? "oktext" : "redtext") + '" role="alert">' + esc(s(lang, A.msg)) + "</p>" : "";

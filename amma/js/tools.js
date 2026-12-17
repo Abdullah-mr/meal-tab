@@ -117,7 +117,7 @@ window.AmmaTools = function (X) {
     return X.header(tt("dTitle"), "home") + '<div class="pad stack">' +
       (pp ? '<div class="langs two" role="group"><button type="button" class="langbtn" data-tool="who" data-v="me" aria-pressed="' + (who === "me") + '">' + bt("dMe") + '</button><button type="button" class="langbtn" data-tool="who" data-v="baby" aria-pressed="' + (who === "baby") + '">' + bt("dBaby") + "</button></div>" : "") +
       '<p class="b">' + tt("dHow") + "</p>" +
-      '<div class="signs">' + btns("red") + btns("amber") + '</div><div id="dResult" aria-live="polite">' + dResult() + "</div>" +
+      '<section class="sgroup red"><p class="sgh">' + icon("warn", 18) + " " + tt("dRed") + '</p><div class="signs">' + btns("red") + '</div></section><section class="sgroup amber"><p class="sgh">' + icon("warn", 18) + " " + tt("dAmber") + '</p><div class="signs">' + btns("amber") + "</div></section>" + '<div id="dResult" aria-live="polite">' + dResult() + "</div>" +
       '<details class="card ok"><summary>' + tt("dNormal") + "</summary><ul>" + Sy.green.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>" +
       '<p class="muted small">' + tt("dNote") + " " + X.t("awareness") + "</p></div>";
   }
@@ -184,12 +184,12 @@ window.AmmaTools = function (X) {
   function gcal(text, start, end, extra) { return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(text) + "&dates=" + start + "/" + end + (extra || ""); }
   function tabEnd() { var s = S(), p = X.preg(); var e = p ? new Date(p.edd.getTime() + 182 * DAY) : new Date(X.today().getTime() + 182 * DAY); if (s.stage === "postpartum" && s.babyDob) e = new Date(X.parseDate(s.babyDob).getTime() + 182 * DAY); return ymd(e); }
   function ics() {
-    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Amma//EN"], d0 = ymd(X.today()), stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MaCare//EN"], d0 = ymd(X.today()), stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
     function ev(id, sum, start, end, rule, trig) { lines.push("BEGIN:VEVENT", "UID:amma-" + id + "@amma", "DTSTAMP:" + stamp, "SUMMARY:" + sum, start, end); if (rule) lines.push(rule); lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + sum, "TRIGGER:" + trig, "END:VALARM", "END:VEVENT"); }
     var tl = tablets();
-    if (tl.indexOf("c") >= 0 || tl.indexOf("f") >= 0) ev("am", "Amma: " + tl.filter(function (x) { return x !== "i"; }).map(function (x) { return tt(TAB[x]); }).join(", "), "DTSTART:" + d0 + "T080000", "DTEND:" + d0 + "T081000", "RRULE:FREQ=DAILY;UNTIL=" + tabEnd(), "PT0M");
-    if (tl.indexOf("i") >= 0) ev("pm", "Amma: " + tt("rIron"), "DTSTART:" + d0 + "T200000", "DTEND:" + d0 + "T201000", "RRULE:FREQ=DAILY;UNTIL=" + tabEnd(), "PT0M");
-    upcoming().forEach(function (x) { ev(x.id, "Amma: " + x.label, "DTSTART;VALUE=DATE:" + ymd(x.from), "DTEND;VALUE=DATE:" + ymd(new Date(x.from.getTime() + DAY)), "", "-PT15H"); });
+    if (tl.indexOf("c") >= 0 || tl.indexOf("f") >= 0) ev("am", "MaCare: " + tl.filter(function (x) { return x !== "i"; }).map(function (x) { return tt(TAB[x]); }).join(", "), "DTSTART:" + d0 + "T080000", "DTEND:" + d0 + "T081000", "RRULE:FREQ=DAILY;UNTIL=" + tabEnd(), "PT0M");
+    if (tl.indexOf("i") >= 0) ev("pm", "MaCare: " + tt("rIron"), "DTSTART:" + d0 + "T200000", "DTEND:" + d0 + "T201000", "RRULE:FREQ=DAILY;UNTIL=" + tabEnd(), "PT0M");
+    upcoming().forEach(function (x) { ev(x.id, "MaCare: " + x.label, "DTSTART;VALUE=DATE:" + ymd(x.from), "DTEND;VALUE=DATE:" + ymd(new Date(x.from.getTime() + DAY)), "", "-PT15H"); });
     lines.push("END:VCALENDAR");
     return "data:text/calendar;charset=utf-8," + encodeURIComponent(lines.join("\r\n"));
   }
@@ -201,14 +201,14 @@ window.AmmaTools = function (X) {
     if (all.length) h += '<section class="card"><ul class="plain rem">' + all.map(function (x) {
       var past = x.to < t, dn = !!d[x.id];
       return '<li class="' + (dn ? "done" : past ? "past" : "") + '"><span><b>' + x.label + '</b><br><span class="muted small">' + x.when + (x.id.indexOf("tt") === 0 ? " · " + tt("rTTnote") : "") + (x.id === "v0" ? " · " + bt("vaxNote") : "") + "</span></span>" +
-        '<span class="remact">' + (!dn && !past ? '<a class="round sm" aria-label="' + tt("rCal") + '" target="_blank" rel="noopener" href="' + esc(gcal("Amma: " + x.label, ymd(x.from), ymd(new Date(x.from.getTime() + DAY)))) + '">' + icon("cal", 18) + "</a>" : "") +
+        '<span class="remact">' + (!dn && !past ? '<a class="round sm" aria-label="' + tt("rCal") + '" target="_blank" rel="noopener" href="' + esc(gcal("MaCare: " + x.label, ymd(x.from), ymd(new Date(x.from.getTime() + DAY)))) + '">' + icon("cal", 18) + "</a>" : "") +
         '<button type="button" class="checkbtn" data-tool="done" data-v="' + x.id + '" aria-pressed="' + dn + '" aria-label="' + tt("rMark") + '">' + icon("check", 18) + "</button></span></li>";
     }).join("") + '</ul><p class="muted small">' + tt("rUseClinic") + "</p></section>";
     if (tl.length || all.length) {
       h += '<section class="card"><h2 class="b">' + tt("rCal") + '</h2><p class="muted small">' + tt("rCalSub") + "</p><div class=\"stack\" style=\"margin-top:10px\">";
       var am = tl.filter(function (x) { return x !== "i"; });
-      if (am.length) h += '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(gcal("Amma: " + am.map(function (x) { return tt(TAB[x]); }).join(", "), d0 + "T080000", d0 + "T081000", rec)) + '">' + icon("bell", 20) + " " + tt("rCalTabs") + " · 8:00</a>";
-      if (tl.indexOf("i") >= 0) h += '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(gcal("Amma: " + tt("rIron"), d0 + "T200000", d0 + "T201000", rec)) + '">' + icon("bell", 20) + " " + tt("rCalTabs") + " · 20:00</a>";
+      if (am.length) h += '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(gcal("MaCare: " + am.map(function (x) { return tt(TAB[x]); }).join(", "), d0 + "T080000", d0 + "T081000", rec)) + '">' + icon("bell", 20) + " " + tt("rCalTabs") + " · 8:00</a>";
+      if (tl.indexOf("i") >= 0) h += '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(gcal("MaCare: " + tt("rIron"), d0 + "T200000", d0 + "T201000", rec)) + '">' + icon("bell", 20) + " " + tt("rCalTabs") + " · 20:00</a>";
       h += '<a class="btn ghost" download="amma-reminders.ics" href="' + ics() + '">' + icon("cal", 20) + " " + tt("rIcs") + "</a></div></section>";
     }
     return h + "</div>";
@@ -278,12 +278,12 @@ window.AmmaTools = function (X) {
       out.push('<div class="focus"><a class="focusmain" href="#feeds"><span class="toolic rose">' + icon("baby", 22) + '</span><span class="grow">' + feedLine() + '</span><span class="chev" aria-hidden="true">›</span></a>' + feedButtons() + "</div>");
     }
     var today = todayStrip();
-    return X.header(tt("navTrack")) + '<div class="pad stack"><p class="muted">' + tt("trackSub") + "</p>" + out.join("") + today +
+    return X.appbar() + X.header(tt("navTrack")) + '<div class="pad stack"><p class="muted">' + tt("trackSub") + "</p>" + out.join("") + today +
       (!out.length && !today ? '<div class="card dim">' + tt("trackNone") + "</div>" : "") + "</div>";
   }
   function careRow(href, ic, cls, title, sub) { return '<a class="card row carerow" href="' + href + '"><span class="toolic ' + cls + '">' + icon(ic, 22) + '</span><span class="grow"><span class="b block">' + title + '</span>' + (sub ? '<span class="muted small block">' + sub + "</span>" : "") + '</span><span class="chev" aria-hidden="true">›</span></a>'; }
   function care() {
-    var s = S(), p = X.preg(), h = X.header(tt("navCare")) + '<div class="pad stack"><p class="muted">' + tt("careSub") + "</p>";
+    var s = S(), p = X.preg(), h = X.appbar() + X.header(tt("navCare")) + '<div class="pad stack"><p class="muted">' + tt("careSub") + "</p>";
     h += careRow("#symptoms", "warn", "red", tt("qaDanger"), "");
     h += careRow("#reminders", "bell", "", tt("qaRem"), "");
     if (s.stage === "pregnant" && p && p.week >= 34) h += careRow("#born", "baby", "rose", tt("qaBorn"), "");
@@ -292,7 +292,7 @@ window.AmmaTools = function (X) {
     h += careRow("#profile", "baby", "", X.t("profile"), "");
     h += careRow("#feedback", "heart", "rose", X.t("fbTitle"), "");
     h += careRow("#privacy", "lock", "violet", X.t("pvLink"), "");
-    return h + '<p class="verline">Amma ' + X.esc(((window.AMMA_CONFIG || {}).version) || "") + "</p></div>";
+    return h + '<p class="verline">MaCare ' + X.esc(((window.AMMA_CONFIG || {}).version) || "") + "</p></div>";
   }
   // ---------- compact home ----------
   function focusRow(href, ic, cls, title, sub, extra) {

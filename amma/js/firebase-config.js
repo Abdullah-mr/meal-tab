@@ -1,4 +1,4 @@
-// Firebase web settings for the Amma app's own Firebase project.
+// Firebase web settings for the MaCare app's own Firebase project.
 // Paste the firebaseConfig block from Firebase console > Project settings > Your apps.
 // While this is null, the app skips the phone login and works as before.
 // These values are not passwords; they only identify the project.

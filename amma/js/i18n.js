@@ -118,7 +118,7 @@ window.I18N = {
 // Step-by-step first screens, greetings and offline notice.
 (function (L) {
   Object.assign(L.en, {
-    welcome: "Welcome", welcomeSub: "A gentle guide for you and your baby, in your own language.", start: "Let's begin", next: "Next", back: "Back", finish: "Start using Amma",
+    welcome: "Welcome", welcomeSub: "A gentle guide for you and your baby, in your own language.", start: "Let's begin", next: "Next", back: "Back", finish: "Start using MaCare",
     stepOf: "Step {n} of {m}", askName: "What should we call you?", namePh: "Your name",
     planningSub: "Get your body ready", pregnantSub: "Week-by-week guide", postpartumSub: "Recovery and newborn care",
     askDue: "Has your doctor or midwife given you a due date (EDD)?",
@@ -130,7 +130,7 @@ window.I18N = {
     gm: "Good morning", ga: "Good afternoon", ge: "Good evening", offline: "You're offline. The guide still works."
   });
   Object.assign(L.si, {
-    welcome: "සාදරයෙන් පිළිගනිමු", welcomeSub: "ඔබටත් ඔබේ දරුවාටත් ඔබේම භාෂාවෙන් මෘදු මඟපෙන්වීමක්.", start: "අපි පටන් ගනිමු", next: "ඊළඟ", back: "ආපසු", finish: "Amma භාවිතා කිරීම අරඹන්න",
+    welcome: "සාදරයෙන් පිළිගනිමු", welcomeSub: "ඔබටත් ඔබේ දරුවාටත් ඔබේම භාෂාවෙන් මෘදු මඟපෙන්වීමක්.", start: "අපි පටන් ගනිමු", next: "ඊළඟ", back: "ආපසු", finish: "MaCare භාවිතා කිරීම අරඹන්න",
     stepOf: "පියවර {n} / {m}", askName: "අපි ඔබට කුමන නමකින් අමතන්නද?", namePh: "ඔබගේ නම",
     planningSub: "ඔබේ සිරුර සූදානම් කරගන්න", pregnantSub: "සතියෙන් සතියට මඟපෙන්වීම", postpartumSub: "සුවවීම සහ නවජ රැකවරණය",
     askDue: "ඔබේ වෛද්‍යවරයා හෝ පවුල් සෞඛ්‍ය සේවා නිලධාරිනිය (PHM) ඔබට දරු ප්‍රසූතියට අපේක්ෂිත දිනයක් (EDD) දී තිබේද?",
@@ -142,7 +142,7 @@ window.I18N = {
     gm: "සුභ උදෑසනක්", ga: "සුභ දහවලක්", ge: "සුභ සන්ධ්‍යාවක්", offline: "ඔබ අන්තර්ජාලයට සම්බන්ධ නැත. මඟපෙන්වීම තවමත් ක්‍රියා කරයි."
   });
   Object.assign(L.ta, {
-    welcome: "வரவேற்கிறோம்", welcomeSub: "உங்களுக்கும் உங்கள் குழந்தைக்கும் உங்கள் மொழியிலேயே ஓர் அன்பான வழிகாட்டி.", start: "தொடங்குவோம்", next: "அடுத்து", back: "பின்செல்", finish: "Amma வைப் பயன்படுத்தத் தொடங்குக",
+    welcome: "வரவேற்கிறோம்", welcomeSub: "உங்களுக்கும் உங்கள் குழந்தைக்கும் உங்கள் மொழியிலேயே ஓர் அன்பான வழிகாட்டி.", start: "தொடங்குவோம்", next: "அடுத்து", back: "பின்செல்", finish: "MaCare வைப் பயன்படுத்தத் தொடங்குக",
     stepOf: "படி {n} / {m}", askName: "உங்களை எப்படி அழைக்கலாம்?", namePh: "உங்கள் பெயர்",
     planningSub: "உங்கள் உடலைத் தயார்படுத்துங்கள்", pregnantSub: "வாரா வாரம் வழிகாட்டி", postpartumSub: "உடல் மீட்பும் பிறந்த குழந்தை பராமரிப்பும்",
     askDue: "உங்கள் மருத்துவர் அல்லது குடும்ப நல மருத்துவமாது (PHM) பிரசவ எதிர்பார்ப்புத் தேதியை (EDD) தந்துள்ளாரா?",
