@@ -258,7 +258,7 @@
     var parts = hash.split("/"), name = parts[0], arg = parts[1];
     var AU = window.AMMA_AUTH;
     if (AU && AU.on && !AU.user) {
-      app.innerHTML = AU.view(state.lang, langPicker()); nav.hidden = true; nav.innerHTML = "";
+      app.innerHTML = AU.view(state.lang, { langPicker: langPicker(), stages: [["planning", t("planning")], ["pregnant", t("pregnant")], ["postpartum", t("postpartum")]] }); nav.hidden = true; nav.innerHTML = "";
       document.documentElement.lang = state.lang || "en"; AU.wire(); wire("login"); return;
     }
     if (!state.stage && name !== "onboarding") { location.replace("#onboarding"); return; }
@@ -295,7 +295,7 @@
     app.querySelectorAll("[data-act]").forEach(function (b) {
       b.addEventListener("click", function () {
         var a = b.getAttribute("data-act");
-        if (a === "lang") { var f = document.getElementById("ob") || document.getElementById("pf"); if (f) Object.assign(state, formData(f)); state.lang = b.getAttribute("data-v"); save(); render(); return; }
+        if (a === "lang") { if (window.AMMA_AUTH && window.AMMA_AUTH.keep) window.AMMA_AUTH.keep(); var f = document.getElementById("ob") || document.getElementById("pf"); if (f) Object.assign(state, formData(f)); state.lang = b.getAttribute("data-v"); save(); render(); return; }
         if (a === "unlock") { state.premium = true; save(); render(); }
         if (a === "kick") { state.kicks.push(dkey(new Date()) + "T" + new Date().toTimeString().slice(0, 8)); state.kicks = state.kicks.slice(-500); save(); render(); }
         if (a === "kickreset") { var k = dkey(new Date()); state.kicks = state.kicks.filter(function (x) { return x.slice(0, 10) !== k; }); save(); render(); }
@@ -314,7 +314,10 @@
     b.querySelector("span").textContent = open ? t("hideHelp") : t("help");
   });
   window.addEventListener("hashchange", render);
-  if (window.AMMA_AUTH) { window.AMMA_AUTH.onChange(render); window.AMMA_AUTH.start(); }
+  if (window.AMMA_AUTH) {
+    // After sign-up, keep the name and stage and ask for the dates next.
+    window.AMMA_AUTH.onSignup(function (u) { state.name = u.name; state.stage = u.stage; save(); location.hash = "#onboarding"; });
+    window.AMMA_AUTH.onChange(function () { var u = window.AMMA_AUTH.user; if (u && u.name && !state.name) { state.name = u.name; save(); } render(); }); window.AMMA_AUTH.start(); }
   render();
   try { if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
 })();

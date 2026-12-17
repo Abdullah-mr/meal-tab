@@ -42,3 +42,17 @@ Data stays on the phone (`localStorage`). There is no server and no account yet.
 7. **App stores:** wrap the PWA for Google Play (e.g. Trusted Web Activity) or rebuild in Flutter / React Native when ready.
 
 > This app is for awareness. It does not replace antenatal clinic care.
+
+## Accounts (phone number + password)
+
+Sign-up checks the mobile number once with an SMS code. After that, mothers log in with
+their number and password, so no SMS is sent. "Forgot password?" sends one SMS code.
+The code is in `js/auth.js`. It is switched off until `js/firebase-config.js` has a config.
+
+To switch it on:
+1. Create a Firebase project and add a web app. Paste its `firebaseConfig` into `js/firebase-config.js`.
+2. Authentication > Sign-in method: enable **Phone** and **Email/Password**.
+3. Authentication > Settings > Authorized domains: add `abdullah-mr.github.io`.
+4. Authentication > Settings > SMS region policy: allow only Sri Lanka.
+5. Phone sign-in needs the Blaze (pay-as-you-go) plan. Add test phone numbers under
+   Phone > "Phone numbers for testing" to test without real SMS.
