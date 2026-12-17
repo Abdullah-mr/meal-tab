@@ -323,7 +323,7 @@
   function applyTheme() {
     var th = state.babySex === "girl" || state.babySex === "boy" ? state.babySex : "both";
     document.documentElement.setAttribute("data-theme", th);
-    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = th === "boy" ? "#BFDBFE" : "#F9A8D4";
+    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = th === "boy" ? "#BFDBFE" : th === "girl" ? "#F9A8D4" : "#DDD6FE";
   }
 
   // ---------- test launch: feedback, install prompt, privacy ----------

@@ -1,15 +1,15 @@
 :root {
-  --bg: #FFF7FA; --card: #FFFFFF; --line: #F0E2D8; --ink: #2B211D; --muted: #6A5A53;
-  --rose: #1D4ED8; --rose-soft: #DBEAFE; --peach: #FDBA74; --peach-soft: #FFF1E6; --violet-soft: #EDE9FE; --violet: #6D28D9; --sky-soft: #E0F2FE; --sky: #0369A1;
+  --bg: #FAF8FF; --card: #FFFFFF; --line: #E9E3F5; --ink: #2A2139; --muted: #625872;
+  --rose: #7E22CE; --rose-soft: #F3E8FF; --peach: #FDBA74; --peach-soft: #FFF1E6; --violet-soft: #EDE9FE; --violet: #6D28D9; --sky-soft: #E0F2FE; --sky: #0369A1;
   --shadow: 0 1px 2px rgba(90, 50, 30, .05), 0 6px 18px rgba(90, 50, 30, .06);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Sinhala", "Iskoola Pota", "Noto Sans Tamil", "Latha", sans-serif;
-  /* Theme: pink and blue, the colours for baby girls and boys in Sri Lanka.
-     "both" (default, pregnancy) mixes pink and blue; "girl" is all pink; "boy" is all blue.
-     Red, amber and green stay for health advice only. --teal is the theme's main colour. */
-  --teal: #BE185D; --teal-dark: #9D174D; --teal-soft: #FCE7F3; --tint: #FDF2F8; --tint-line: #FBCFE8;
-  --grad: linear-gradient(140deg, #FDF2F8 0%, #FBCFE8 55%, #DBEAFE 100%); --brand-shadow: rgba(236, 72, 153, .18);
-  /* light pink surfaces with dark text, so everything stays easy to read */
-  --btn-bg: #F9A8D4; --btn-ink: #831843; --card-ink: #500724; --card-sub: #9D174D;
+  /* Theme: soft lavender in pregnancy ("both", default). Purple is pink and blue mixed,
+     so it fits before anyone knows the baby's sex. "girl" switches to pink, "boy" to blue.
+     Red, amber and green stay for health advice only. --teal is the theme's main colour.
+     Light surfaces with deep purple text, so everything stays easy to read. */
+  --teal: #6D28D9; --teal-dark: #5B21B6; --teal-soft: #EDE9FE; --tint: #F5F3FF; --tint-line: #DDD6FE;
+  --grad: linear-gradient(140deg, #F5F3FF 0%, #EDE9FE 50%, #DDD6FE 100%); --brand-shadow: rgba(124, 58, 237, .16);
+  --btn-bg: #DDD6FE; --btn-ink: #4C1D95; --card-ink: #2E1065; --card-sub: #5B21B6;
   --orange: #EA580C; --orange-soft: #FFEDD5; --orange-ink: #9A3412;
   --red: #DC2626; --red-soft: #FEF2F2; --red-line: #FECACA; --red-ink: #7F1D1D;
   --amber-soft: #FFFBEB; --amber-line: #FCD34D; --amber-ink: #78350F;
@@ -79,7 +79,7 @@ details p + p { margin-top: 8px; }
 .weekcard .wk small { font-size: 16px; font-weight: 500; color: var(--card-sub); }
 .weekcard .b { margin-top: 10px; }
 .prog { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .7); margin: 14px 0 10px; }
-.prog div { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #F472B6, #60A5FA); }
+.prog div { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #C4B5FD, #8B5CF6); }
 
 .iconbox { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .iconbox.orange { background: var(--orange-soft); color: var(--orange-ink); }
@@ -160,7 +160,7 @@ details p + p { margin-top: 8px; }
 .dots span.on { background: var(--btn-bg); }
 .welcome { text-align: center; padding: 28px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .welcome .logo span { display: block; margin: 2px 0 0; font-size: 20px; }
-.bump { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE4E6, #FBCFE8); color: var(--rose); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(190, 24, 93, .15); }
+.bump { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--tint), var(--tint-line)); color: var(--rose); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px var(--brand-shadow); }
 .choice { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 14px 16px; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); color: var(--ink); font: 400 17px var(--font); cursor: pointer; transition: transform .08s; }
 .choice.on { border-color: var(--teal); background: var(--tint); }
 .choiceic { width: 50px; height: 50px; border-radius: 50%; background: var(--teal-soft); color: var(--teal); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -176,7 +176,7 @@ p.hint { display: block; margin: 0 0 10px; }
 
 /* video cards */
 .vlist { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-.vcard { display: flex; gap: 12px; align-items: flex-start; background: #FFFBF8; border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+.vcard { display: flex; gap: 12px; align-items: flex-start; background: #FFFFFF; border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
 .vthumb { width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(140deg, #FB7185, #E11D48); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 6px 14px rgba(225, 29, 72, .25); }
 .vcard .small { margin-top: 4px; }
 .vmeta { margin-top: 8px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -205,7 +205,7 @@ ol.steps li { margin: 4px 0; }
 .linkish { display: block; margin-top: 10px; color: inherit; text-decoration: underline; }
 .signs { display: flex; flex-direction: column; gap: 8px; }
 .sign, .checkrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 16px; font: 500 16px var(--font); color: var(--ink); cursor: pointer; }
-.tick { width: 28px; height: 28px; border-radius: 8px; border: 2px solid #D6C3B8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: transparent; }
+.tick { width: 28px; height: 28px; border-radius: 8px; border: 2px solid #C9BEDB; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: transparent; }
 .sign.red[aria-pressed=true] { border-color: var(--red); background: var(--red-soft); }
 .sign.red[aria-pressed=true] .tick { background: var(--red); border-color: var(--red); color: #fff; }
 .sign.amber[aria-pressed=true] { border-color: #F59E0B; background: var(--amber-soft); }
@@ -219,7 +219,7 @@ ul.rem li { align-items: center; }
 ul.rem li.past, ul.rem li.done { opacity: .55; }
 .remact { display: flex; gap: 8px; flex-shrink: 0; }
 .round.sm { width: 40px; height: 40px; box-shadow: none; color: var(--teal); }
-.checkbtn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #D6C3B8; background: #fff; color: #D6C3B8; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.checkbtn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #C9BEDB; background: #fff; color: #C9BEDB; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .langs.two { grid-template-columns: 1fr 1fr; }
 .btn.feedbtn { background: var(--rose-soft); color: var(--rose); border: 1.5px solid transparent; min-height: 60px; font-size: 17px; }
 
@@ -227,7 +227,9 @@ ul.rem li.past, ul.rem li.done { opacity: .55; }
 .card.ms > p { margin-top: 10px; }
 
 /* girl / boy themes */
-[data-theme=girl] { --rose: #DB2777; --rose-soft: #FCE7F3; --grad: linear-gradient(140deg, #FDF2F8 0%, #FCE7F3 45%, #F9A8D4 100%); }
+[data-theme=girl] { --teal: #BE185D; --teal-dark: #9D174D; --teal-soft: #FCE7F3; --tint: #FDF2F8; --tint-line: #FBCFE8; --bg: #FFF7FA; --line: #F3E1EA;
+  --rose: #DB2777; --rose-soft: #FCE7F3; --grad: linear-gradient(140deg, #FDF2F8 0%, #FCE7F3 45%, #F9A8D4 100%); --brand-shadow: rgba(236, 72, 153, .18);
+  --btn-bg: #F9A8D4; --btn-ink: #831843; --card-ink: #500724; --card-sub: #9D174D; }
 [data-theme=girl] .prog div { background: #F472B6; }
 [data-theme=boy] { --teal: #1D4ED8; --teal-dark: #1E3A8A; --teal-soft: #DBEAFE; --tint: #EFF6FF; --tint-line: #BFDBFE; --bg: #F7F9FF; --line: #E0E7F5;
   --rose: #0369A1; --rose-soft: #E0F2FE; --grad: linear-gradient(140deg, #EFF6FF 0%, #DBEAFE 45%, #BFDBFE 100%); --brand-shadow: rgba(59, 130, 246, .18);
@@ -267,7 +269,7 @@ ul.rem li.past, ul.rem li.done { opacity: .55; }
 .today { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .tpill { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font: 600 14px var(--font); cursor: pointer; }
-.tpill svg { color: #D6C3B8; }
+.tpill svg { color: #C9BEDB; }
 .tpill[aria-pressed=true] { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); } .tpill[aria-pressed=true] svg { color: var(--btn-ink); }
 .nextline { display: flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--ink); font-size: 14px; min-width: 0; }
 .nextline svg { flex-shrink: 0; color: var(--orange); }
