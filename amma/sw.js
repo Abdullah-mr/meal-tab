@@ -1,6 +1,6 @@
 // Offline support: cache the app shell so it works with poor or no signal.
-var CACHE = "amma-v4";
-var FILES = ["./", "./index.html", "./css/styles.css", "./js/content.js", "./js/content_si.js", "./js/content_ta.js", "./js/i18n.js", "./js/app.js", "./manifest.json", "./icon.svg"];
+var CACHE = "amma-v5";
+var FILES = ["./", "./index.html", "./css/styles.css", "./js/content.js", "./js/content_si.js", "./js/content_ta.js", "./js/i18n.js", "./js/firebase-config.js", "./js/auth.js", "./js/app.js", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
@@ -14,6 +14,8 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  var host = new URL(e.request.url).hostname;
+  if (/googleapis\.com$|firebaseapp\.com$|google\.com$|recaptcha/.test(host) && host !== "fonts.googleapis.com") return;
   e.respondWith(
     fetch(e.request).then(function (res) {
       var copy = res.clone();

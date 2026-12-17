@@ -115,3 +115,11 @@ details p + p { margin-top: 8px; }
 .helptext { background: #F0FDFA; border: 1px solid #99F6E4; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; font-weight: 400; font-size: 15px; line-height: 1.55; color: var(--ink); }
 .langnote { font-size: 13px; color: var(--orange-ink); background: #FFF7ED; border-radius: 10px; padding: 8px 12px; }
 :focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
+
+/* phone login */
+.phonein { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+.phonein .cc { display: flex; align-items: center; padding: 0 12px; background: var(--teal-soft); color: var(--teal-dark); font-weight: 700; }
+.field .phonein input:not([type=radio]) { border: none; border-radius: 0; flex: 1; min-width: 0; }
+.field input.codein { font-size: 24px; letter-spacing: 8px; text-align: center; }
+.btn[disabled] { opacity: .55; cursor: default; }
+.signedin { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

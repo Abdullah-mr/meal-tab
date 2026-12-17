@@ -242,14 +242,25 @@
       '<div class="field"><label class="field">' + t("clinicDate") + '<input type="date" name="clinicDate" value="' + esc(state.clinicDate) + '"></label></div>' +
       '<label class="field">' + t("clinicName") + '<input name="clinicPlace" placeholder="' + t("clinicPh") + '" value="' + esc(state.clinicPlace) + '"></label>' +
       '<button class="btn primary" type="submit">' + t("save") + "</button>" +
-      '<button class="btn ghost" type="button" data-act="reset">' + t("deleteData") + "</button></form>";
+      '<button class="btn ghost" type="button" data-act="reset">' + t("deleteData") + "</button></form>" + account();
   };
+
+  function account() {
+    var AU = window.AMMA_AUTH; if (!AU || !AU.on || !AU.user) return "";
+    return '<div class="pad" style="padding-top:0"><section class="card signedin"><div><p class="muted small">' + AU.s(state.lang, "signedAs") + '</p><p class="b">' + esc(AU.pretty(AU.user.phoneNumber)) + '</p></div>' +
+      '<button class="btn ghost" style="width:auto" type="button" data-act="signout">' + AU.s(state.lang, "signOut") + "</button></section></div>";
+  }
 
   // ---------- router ----------
   var app = document.getElementById("app"), nav = document.getElementById("nav");
   function render() {
     var hash = location.hash.replace(/^#/, "") || "home";
     var parts = hash.split("/"), name = parts[0], arg = parts[1];
+    var AU = window.AMMA_AUTH;
+    if (AU && AU.on && !AU.user) {
+      app.innerHTML = AU.view(state.lang, langPicker()); nav.hidden = true; nav.innerHTML = "";
+      document.documentElement.lang = state.lang || "en"; AU.wire(); wire("login"); return;
+    }
     if (!state.stage && name !== "onboarding") { location.replace("#onboarding"); return; }
     if (name === "premium" && !PAID) name = "home";
     var v = views[name] || views.home;
@@ -288,6 +299,8 @@
         if (a === "unlock") { state.premium = true; save(); render(); }
         if (a === "kick") { state.kicks.push(dkey(new Date()) + "T" + new Date().toTimeString().slice(0, 8)); state.kicks = state.kicks.slice(-500); save(); render(); }
         if (a === "kickreset") { var k = dkey(new Date()); state.kicks = state.kicks.filter(function (x) { return x.slice(0, 10) !== k; }); save(); render(); }
+        if (a === "signout" && b.getAttribute("data-sure") !== "1") { b.setAttribute("data-sure", "1"); b.textContent = window.AMMA_AUTH.s(state.lang, "signOutSure"); return; }
+        if (a === "signout") { window.AMMA_AUTH.signOut(); return; }
         if (a === "reset" && b.getAttribute("data-sure") !== "1") { b.setAttribute("data-sure", "1"); b.textContent = t("tapAgain"); return; }
         if (a === "reset") { try { localStorage.removeItem(KEY); } catch (e) {} state = Object.assign({}, defaults); location.hash = "#onboarding"; }
       });
@@ -301,6 +314,7 @@
     b.querySelector("span").textContent = open ? t("hideHelp") : t("help");
   });
   window.addEventListener("hashchange", render);
+  if (window.AMMA_AUTH) { window.AMMA_AUTH.onChange(render); window.AMMA_AUTH.start(); }
   render();
   try { if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
 })();
