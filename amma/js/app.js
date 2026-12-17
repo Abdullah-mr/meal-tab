@@ -7,7 +7,7 @@
   var DAY = 86400000;
 
   // ---------- state ----------
-  var defaults = { name: "", stage: "", dateType: "lmp", date: "", babyDob: "", clinicDate: "", clinicPlace: "", premium: false, lang: "en", kicks: [] };
+  var defaults = { name: "", stage: "", dateType: "lmp", date: "", babyDob: "", clinicDate: "", clinicPlace: "", premium: false, lang: "en", kicks: [], familyPhone: "", midwifePhone: "", firstBaby: "", quickening: "" };
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); return Object.assign({}, defaults, s); }
     catch (e) { return Object.assign({}, defaults); }
@@ -189,6 +189,7 @@
       h += '<a class="weekcard" href="#learn/postpartum"><span class="tag">' + t("afterBirth") + '</span><p class="wk">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '</p><p>' + t("afterSub") + '</p><p class="b">' + t("openGuide") + '</p></a>';
     }
 
+    h += TOOLS.homeCards(p);
     var cd = parseDate(state.clinicDate);
     h += '<a class="card row" href="#profile"><span class="iconbox orange">' + icon("cal") + "</span><div>" +
       (cd && cd >= today() ? '<p class="b">' + t("nextClinic") + ": " + fmt(cd) + '</p><p class="muted">' + esc(state.clinicPlace || t("clinic")) + " · " + t("bringRecord") + "</p>" : '<p class="b">' + t("noClinic") + '</p><p class="muted">' + t("clinicSub") + "</p>") + "</div></a>";
@@ -228,7 +229,7 @@
       '<div class="grid2"><section class="card ok"><h2 class="b">' + t("usuallyNormal") + '</h2><p class="small">' + esc((I.SYMPTOMS[state.lang] || C.symptoms).green.slice(0, 3).join(", ")) + '</p></section>' +
       '<a class="card danger" href="#symptoms"><h2 class="b">' + t("seeDoctor") + '</h2><p class="small">' + t("seeDoctorText") + '</p></a></div>' +
       (!PAID || state.premium ? '<a class="card row" href="#learn/exercises">' + icon("run", 24, "ic teal") + '<div><p class="b">' + t("exStage") + '</p><p class="muted">' + t("exStageSub") + '</p></div></a>' : locked("Exercises and videos for this week")) +
-      "</div>";
+      TOOLS.weekCards(w) + "</div>";
   };
 
   var SECTIONS = {
@@ -288,27 +289,12 @@
     return h + "</div>";
   }
 
-  views.symptoms = function () {
-    function list(a) { return "<ul>" + a.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
-    var S = I.SYMPTOMS[state.lang] || C.symptoms;
-    return header(t("isNormal"), "home") + '<div class="pad stack">' +
-      '<section class="card red"><h2>' + t("goNow") + "</h2>" + list(S.red) +
-      '<a class="btn red" href="tel:1990">' + icon("phone", 20) + " " + t("call") + "</a></section>" +
-      '<section class="card amber"><h2>' + t("tellToday") + "</h2>" + list(S.amber) + "</section>" +
-      '<section class="card ok"><h2>' + t("noWorry") + "</h2>" + list(S.green) + "</section>" +
-      '<p class="muted small">' + t("awareness") + "</p></div>";
-  };
-
-  views.kicks = function () {
-    var todayKey = dkey(new Date());
-    var n = state.kicks.filter(function (k) { return k.slice(0, 10) === todayKey; }).length;
-    return header(t("kickTitle"), "home") + '<div class="pad stack center">' +
-      '<p class="muted">' + t("kickIntro") + "</p>" +
-      '<p class="count">' + n + '</p><p class="muted">' + t("movesToday") + '</p>' +
-      '<button class="btn primary bigbtn" data-act="kick">' + t("babyMoved") + '</button>' +
-      '<button class="btn ghost" data-act="kickreset">' + t("resetToday") + '</button>' +
-      '<section class="card red left"><p class="b">' + t("kickWarnT") + '</p><p>' + t("kickWarn") + '</p></section></div>';
-  };
+  // Week-by-week tools (js/tools.js): kick counter, contraction timer, danger signs, reminders
+  var TOOLS = window.AmmaTools({
+    state: function () { return state; }, save: save, t: t, esc: esc, icon: icon, header: header, render: function () { render(); },
+    preg: preg, fmt: fmt, today: today, dkey: dkey, parseDate: parseDate, C: C
+  });
+  Object.assign(views, TOOLS.views);
 
   views.premium = function () {
     if (state.premium) return header("Full access", "home") + '<div class="pad stack"><section class="card ok"><h2>You have full access</h2><p>Thank you. Everything in the app is unlocked for your whole journey.</p></section></div>';
@@ -334,7 +320,7 @@
       (p ? '<p class="muted small">' + t("dueDate") + ": " + fmt(p.edd) + "</p>" : "") +
       '<div class="field"><label class="field">' + t("babyDob") + '<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label></div>' +
       '<div class="field"><label class="field">' + t("clinicDate") + '<input type="date" name="clinicDate" value="' + esc(state.clinicDate) + '"></label></div>' +
-      '<label class="field">' + t("clinicName") + '<input name="clinicPlace" placeholder="' + t("clinicPh") + '" value="' + esc(state.clinicPlace) + '"></label>' +
+      '<label class="field">' + t("clinicName") + '<input name="clinicPlace" placeholder="' + t("clinicPh") + '" value="' + esc(state.clinicPlace) + '"></label>' + TOOLS.profileFields() +
       '<button class="btn primary" type="submit">' + t("save") + "</button>" +
       '<button class="btn ghost" type="button" data-act="reset">' + t("deleteData") + "</button></form>" + account();
   };
