@@ -447,5 +447,17 @@
     window.AMMA_AUTH.onSignup(function (u) { state.name = u.name; state.stage = u.stage; save(); draft = null; location.hash = "#onboarding"; });
     window.AMMA_AUTH.onChange(function () { var u = window.AMMA_AUTH.user; if (u && u.name && !state.name) { state.name = u.name; save(); } render(); }); window.AMMA_AUTH.start(); }
   render();
-  try { if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
+  // Service worker: offline copy. When a new version has been saved on the phone, show "Update ready, tap to refresh".
+  try {
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      var hadSW = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) {
+        r.update(); document.addEventListener("visibilitychange", function () { if (!document.hidden) r.update(); });
+      }).catch(function () {});
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadSW) return; var u = document.getElementById("updbar"); if (!u) return;
+        u.textContent = t("updReady"); u.hidden = false; u.onclick = function () { location.reload(); };
+      });
+    }
+  } catch (e) {}
 })();

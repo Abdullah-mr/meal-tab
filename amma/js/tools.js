@@ -292,7 +292,7 @@ window.AmmaTools = function (X) {
     h += careRow("#profile", "baby", "", X.t("profile"), "");
     h += careRow("#feedback", "heart", "rose", X.t("fbTitle"), "");
     h += careRow("#privacy", "lock", "violet", X.t("pvLink"), "");
-    return h + "</div>";
+    return h + '<p class="verline">Amma ' + X.esc(((window.AMMA_CONFIG || {}).version) || "") + "</p></div>";
   }
   // ---------- compact home ----------
   function focusRow(href, ic, cls, title, sub, extra) {

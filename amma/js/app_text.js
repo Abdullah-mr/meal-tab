@@ -1,6 +1,6 @@
 // Feedback, install prompt, privacy and disclaimer text. English, Sinhala, Tamil.
 (function (L) {
-  Object.assign(L.en, {
+  Object.assign(L.en, { updReady: "Update ready · tap to refresh",
     fbTitle: "Send feedback", fbBanner: "Testing Amma? Tell us what you think", fbHow: "How easy is the app to use?", fbEasy: "Easy", fbOk: "OK", fbHard: "Hard",
     fbAsk: "What should we improve? What was confusing?", fbSendWa: "Send on WhatsApp", fbSendForm: "Open the feedback form", fbShare: "Share feedback", fbThanks: "Thank you! Your feedback helps mothers like you.",
     fbNote: "Only what you type here is sent. Your health details stay on this phone.",
@@ -15,7 +15,7 @@
       "To delete everything, go to Profile and tap \"{del}\"."
     ], pvContact: "Questions:"
   });
-  Object.assign(L.si, {
+  Object.assign(L.si, { updReady: "නව යාවත්කාලීනයක් ඇත · ඔබන්න",
     fbTitle: "අදහස් එවන්න", fbBanner: "Amma පරීක්ෂා කරනවාද? ඔබේ අදහස අපට කියන්න", fbHow: "ඇප් එක භාවිතය කොතරම් පහසුද?", fbEasy: "පහසුයි", fbOk: "හොඳයි", fbHard: "අමාරුයි",
     fbAsk: "අප වැඩිදියුණු කළ යුත්තේ කුමක්ද? ව්‍යාකූල වූයේ කුමක්ද?", fbSendWa: "WhatsApp හරහා යවන්න", fbSendForm: "අදහස් පෝරමය විවෘත කරන්න", fbShare: "අදහස් බෙදාගන්න", fbThanks: "ස්තූතියි! ඔබේ අදහස් ඔබ වැනි මව්වරුන්ට උපකාරී වේ.",
     fbNote: "යවන්නේ ඔබ මෙහි ලියන දේ පමණි. ඔබේ සෞඛ්‍ය තොරතුරු මෙම දුරකථනයේම රැඳේ.",
@@ -30,7 +30,7 @@
       "සියල්ල මකා දැමීමට Profile වෙත ගොස් \"{del}\" ඔබන්න."
     ], pvContact: "ප්‍රශ්න:"
   });
-  Object.assign(L.ta, {
+  Object.assign(L.ta, { updReady: "புதிய பதிப்பு தயார் · தொடவும்",
     fbTitle: "கருத்து அனுப்பு", fbBanner: "Amma-வை சோதிக்கிறீர்களா? உங்கள் கருத்தைச் சொல்லுங்கள்", fbHow: "செயலியைப் பயன்படுத்துவது எவ்வளவு எளிது?", fbEasy: "எளிது", fbOk: "பரவாயில்லை", fbHard: "கடினம்",
     fbAsk: "எதை மேம்படுத்த வேண்டும்? எது குழப்பமாக இருந்தது?", fbSendWa: "WhatsApp-இல் அனுப்பு", fbSendForm: "கருத்துப் படிவத்தைத் திற", fbShare: "கருத்தைப் பகிர்", fbThanks: "நன்றி! உங்கள் கருத்து உங்களைப் போன்ற தாய்மாருக்கு உதவும்.",
     fbNote: "நீங்கள் இங்கே எழுதுவது மட்டுமே அனுப்பப்படும். உங்கள் சுகாதார விவரங்கள் இந்தத் தொலைபேசியிலேயே இருக்கும்.",

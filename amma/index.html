@@ -12,12 +12,15 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="css/styles.css">
 <script>
-// Some phones open the app at desktop width (Chrome "Desktop site", some in-app browsers), which squeezes
-// everything into a small column. If a touch phone is showing a page much wider than its screen, scale up to fit.
+// Some phones show the app at computer width (Chrome "Desktop site", some in-app browsers or phone display
+// settings), which squeezes everything into a small column. On a touch phone showing a page wider than a
+// phone, scale the page up so it fills the screen.
 (function () {
   function fit() {
-    var d = document.documentElement, sw = screen.width, touch = navigator.maxTouchPoints > 0 || "ontouchstart" in window;
-    d.style.zoom = touch && sw && sw < 600 && window.innerWidth > sw * 1.3 ? (window.innerWidth / sw).toFixed(3) : "";
+    var d = document.documentElement, w = window.innerWidth, sw = Math.min(screen.width, screen.height) || 0;
+    var coarse = window.matchMedia && matchMedia("(pointer: coarse)").matches, phoneUA = /Mobi|iPhone/i.test(navigator.userAgent);
+    var target = sw && sw < 600 ? (w > screen.width ? screen.width : sw) : phoneUA ? 412 : 0;
+    d.style.zoom = coarse && w > 600 && target && (sw < 600 || phoneUA) ? (w / target).toFixed(3) : "";
   }
   fit(); window.addEventListener("resize", fit); window.addEventListener("orientationchange", function () { setTimeout(fit, 200); });
 })();
@@ -25,6 +28,7 @@
 </head>
 <body>
 <div id="offline" class="offline" role="status" hidden></div>
+<button type="button" id="updbar" class="updbar" hidden></button>
 <main id="app" class="app"></main>
 <nav id="nav" class="tabs" aria-label="Main"></nav>
 <noscript>Please turn on JavaScript to use Amma.</noscript>

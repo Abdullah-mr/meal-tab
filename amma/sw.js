@@ -1,14 +1,15 @@
 // Offline and low data: every file is saved on the phone the first time and then
 // served from the phone. Nothing is downloaded again until this file changes
 // (bump CACHE when any app file changes, so phones fetch the new version once).
-var CACHE = "amma-v17";
+var CACHE = "amma-v18";
 var FILES = ["./", "./index.html", "./css/styles.css", "./js/config.js", "./js/content.js", "./js/content_si.js", "./js/content_ta.js", "./js/i18n.js", "./js/videos.js", "./js/app_text.js",
   "./js/firebase-config.js", "./js/auth.js", "./js/tools_text.js", "./js/baby_text.js", "./js/tools.js", "./js/app.js", "./manifest.json", "./icon.svg"];
 // Login library, kept once downloaded (only fetched by phones that need to log in)
 var SDK_HOST = "www.gstatic.com";
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
+  // cache: "reload" skips the browser's own HTTP cache, so a new version never saves old files
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: "reload" }); })); }));
   self.skipWaiting();
 });
 self.addEventListener("activate", function (e) {
