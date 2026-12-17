@@ -264,6 +264,67 @@ window.AmmaTools = function (X) {
     return '<section class="card toolcard ms"><div class="row"><span class="toolic rose">' + icon("baby", 24) + '</span><div><p class="cap" style="margin:0">' + bt("msTitle") + '</p></div></div><p>' + esc(tip[2]) + "</p></section>";
   }
 
+  // ---------- compact home ----------
+  function focusRow(href, ic, cls, title, sub, extra) {
+    return '<div class="focus"><a class="focusmain" href="' + href + '"><span class="toolic ' + cls + '">' + icon(ic, 22) + '</span><span class="grow"><span class="b block">' + title + '</span>' + (sub ? '<span class="muted small block">' + sub + "</span>" : "") + '</span><span class="chev" aria-hidden="true">›</span></a>' + (extra || "") + "</div>";
+  }
+  // The one or two things that matter most this week.
+  function homeFocus(p) {
+    var s = S(), out = [];
+    if (s.stage === "pregnant" && p) {
+      if (p.week >= 36) out.push(focusRow("#contractions", "clock", "violet", tt("cHome"), tt("cHomeSub")));
+      if (p.week >= 28 && kickOpen(p.week)) out.push(focusRow("#kicks", "heart", "rose", tt("kHome"), tt("kHomeSub")));
+      if (!s.quickening && p.week >= qWindow().from && p.week < 28) out.push(focusRow("#quick", "heart", "rose", tt("qShort"), tt("qShortSub")));
+    }
+    if (s.stage === "postpartum") {
+      var d = babyAgeDays();
+      if (d != null && d < 183) out.push('<div class="focus"><a class="focusmain" href="#feeds"><span class="toolic rose">' + icon("baby", 22) + '</span><span class="grow">' + feedLine() + '</span><span class="chev" aria-hidden="true">›</span></a>' + feedButtons() + "</div>");
+      if (d != null && d >= 21 && d <= 84) out.push(focusRow("#fp", "cal", "violet", bt("fpHome"), bt("fpHomeSub")));
+    }
+    return out.slice(0, 1).join(""); // only the single most important thing; the rest are in the shortcuts
+  }
+  function feedLine() {
+    var f = S().feeds || [], last = f[f.length - 1], k = X.dkey(new Date());
+    var n = f.filter(function (x) { return X.dkey(new Date(x.t)) === k; }).length;
+    if (!last) return '<span class="b block">' + bt("fHome") + '</span><span class="muted small block">' + bt("fNone") + "</span>";
+    var long = now() - last.t > 3 * 60 * MIN && (babyAgeDays() || 0) < 28;
+    return '<span class="b block">' + bt("fLast", { t: ago(now() - last.t), side: last.side === "L" ? bt("fLeftW") : bt("fRightW") }) + '</span><span class="small block ' + (long ? "redtext" : "muted") + '">' + (long ? bt("fLong") : bt("fToday", { n: n })) + "</span>";
+  }
+  function qa(href, ic, label, cls) { return '<a class="qa ' + (cls || "") + '" href="' + href + '"><span class="qaic">' + icon(ic, 22) + '</span><span class="qal">' + label + "</span></a>"; }
+  function quickActions(p) {
+    var s = S(), L = [];
+    L.push(qa("#symptoms", "warn", tt("qaDanger"), "danger"));
+    if (s.stage === "pregnant") {
+      if (p) L.push(qa("#week/" + Math.max(4, Math.min(42, p.week)), "clock", tt("qaWeek")));
+      if (p && p.week >= 34) L.push(qa("#born", "baby", tt("qaBorn")));
+      if (p && p.week >= 36) L.push(qa("#contractions", "clock", tt("qaCtr")));
+      if (p && kickOpen(p.week)) L.push(qa("#kicks", "heart", tt("qaKicks")));
+      if (p && !s.quickening && p.week >= 13 && p.week < 28) L.push(qa("#quick", "heart", tt("qaQuick")));
+      L.push(qa("#learn/scans", "scan", tt("qaScans")), qa("#learn/tablets", "pill", tt("qaTabs")), qa("#learn/exercises", "run", tt("qaEx")));
+    } else if (s.stage === "postpartum") {
+      L.push(qa("#feeds", "baby", tt("qaFeed")), qa("#learn/postpartum", "book", tt("qaBaby")), qa("#fp", "cal", tt("qaFP")), qa("#learn/exercises", "run", tt("qaEx")));
+    } else {
+      L.push(qa("#learn/prepregnancy", "book", tt("qaPrep")), qa("#learn/tablets", "pill", tt("qaTabs")), qa("#learn/exercises", "run", tt("qaEx")));
+    }
+    L.push(qa("#reminders", "bell", tt("qaRem")));
+    return '<nav class="qagrid" aria-label="' + tt("tools") + '">' + L.slice(0, 8).join("") + "</nav>";
+  }
+  var SHORT = { f: "sF", c: "sC", i: "sI" };
+  function todayStrip() {
+    var tk = takenToday(), list = tablets(), up = upcoming()[0], s = S();
+    var cd = X.parseDate(s.clinicDate);
+    var nextTxt = "";
+    if (cd && cd >= X.today() && (!up || cd <= up.to)) nextTxt = X.t("nextClinic") + " · " + X.fmt(cd).replace(/ \d{4}$/, "");
+    else if (up) nextTxt = up.label + " · " + up.when;
+    if (!list.length && !nextTxt) return "";
+    return '<section class="today"><div class="row between"><h2 class="cap" style="margin:0">' + tt("rHome") + '</h2><a class="small" href="#reminders">' + tt("rAll") + " ›</a></div>" +
+      (list.length ? '<div class="pills">' + list.map(function (x) { return '<button type="button" class="tpill" data-tool="tab" data-v="' + x + '" aria-pressed="' + !!tk[x] + '">' + icon("check", 16) + " " + tt(SHORT[x]) + "</button>"; }).join("") + "</div>" : "") +
+      (nextTxt ? '<a class="nextline" href="#reminders">' + icon("cal", 16) + ' <span class="b">' + tt("nextL") + ':</span> <span class="ell">' + esc(nextTxt) + "</span></a>" : "") + "</section>";
+  }
+  function msText() { var d = babyAgeDays(); if (d == null || d < 0) return ""; var w = Math.floor(d / 7), tip = bt("ms").filter(function (r) { return w >= r[0] && w <= r[1]; })[0]; return tip ? tip[2] : ""; }
+  function born() { return X.header(bt("bornQ"), "home") + '<div class="pad stack"><p class="muted">' + bt("bornSub") + '</p><label class="field">' + bt("bornDate") + '<input type="date" id="bornDate" max="' + X.dkey(new Date()) + '" value="' + X.dkey(new Date()) + '"></label>' + sexPick("bornSex") + '<button class="btn primary" data-tool="born">' + bt("bornBtn") + "</button></div>"; }
+  function quick() { var p = X.preg(); return X.header(tt("qTitle"), "home") + '<div class="pad stack">' + quickCard(p ? Math.max(p.week, qWindow().from) : 20) + "</div>"; }
+
   // ---------- which tools show in which weeks ----------
   function homeCards(p) {
     var s = S(), h = "";
@@ -284,9 +345,9 @@ window.AmmaTools = function (X) {
   function weekCards(w) {
     var s = S(), h = "";
     if (s.stage !== "pregnant") return "";
-    if (w >= 13 && w <= 26) h += quickCard(Math.max(w, qWindow().from));
-    if (w >= 28) h += kickHome();
-    if (w >= 36) h += ctrHome();
+    if (!s.quickening && w >= 13 && w <= 26) h += focusRow("#quick", "heart", "rose", tt("qShort"), tt("qShortSub"));
+    if (w >= 28) h += focusRow("#kicks", "heart", "rose", tt("kHome"), tt("kHomeSub"));
+    if (w >= 36) h += focusRow("#contractions", "clock", "violet", tt("cHome"), tt("cHomeSub"));
     return h;
   }
   function profileFields() {
@@ -300,8 +361,8 @@ window.AmmaTools = function (X) {
   function act(a, v) {
     var s = S();
     if (a === "first") s.firstBaby = v;
-    if (a === "felt") s.quickening = X.dkey(new Date());
-    if (a === "feltOn") { var q = document.getElementById("qDate"); if (!q || !q.value) return; s.quickening = q.value; }
+    if (a === "felt") { s.quickening = X.dkey(new Date()); if (location.hash === "#quick") location.hash = "#home"; }
+    if (a === "feltOn") { var q = document.getElementById("qDate"); if (!q || !q.value) return; s.quickening = q.value; if (location.hash === "#quick") location.hash = "#home"; }
     if (a === "kickStart") { s.kickSession = { s: now(), n: 0 }; s.kickResult = null; }
     if (a === "kick") { if (kickCheck()) return X.save(), X.render(); s.kickSession.n++; if (s.kickSession.n >= 10) return kickFinish(false), X.render(); if (navigator.vibrate) navigator.vibrate(30); }
     if (a === "kickStop") { var k = s.kickSession; if (k && k.n) kickFinish(false); else s.kickSession = null; }
@@ -331,5 +392,5 @@ window.AmmaTools = function (X) {
     if (c && open && !open.e) { c.textContent = mmss(now() - open.s); var f = document.querySelector("[data-forgot]"); if (f) f.hidden = now() - open.s <= 150000; }
   }, 1000);
 
-  return { views: { kicks: kicks, contractions: contractions, symptoms: symptoms, reminders: reminders, feeds: feeds, fp: fp }, homeCards: homeCards, weekCards: weekCards, profileFields: profileFields, resetPicked: function () { picked = {}; } };
+  return { views: { kicks: kicks, contractions: contractions, symptoms: symptoms, reminders: reminders, feeds: feeds, fp: fp, born: born, quick: quick }, homeCards: homeCards, homeFocus: homeFocus, quickActions: quickActions, todayStrip: todayStrip, msText: msText, weekCards: weekCards, profileFields: profileFields, resetPicked: function () { picked = {}; } };
 };

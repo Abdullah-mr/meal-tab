@@ -112,3 +112,13 @@ window.TOOLS_TEXT = {
     pFamily: "குடும்ப தொலைபேசி எண் (கணவர் அல்லது உறவினர்)", pMidwife: "PHM மருத்துவமாது தொலைபேசி எண்", pQuick: "முதல் அசைவுகள் உணர்ந்த தேதி"
   }
 };
+
+// Short labels for the compact home screen
+(function (T) {
+  Object.assign(T.en, { qaDanger: "Danger signs", qaRem: "Reminders", qaKicks: "Kicks", qaCtr: "Labour pains", qaFeed: "Feeding", qaFP: "Family planning", qaScans: "Scans", qaTabs: "Tablets", qaEx: "Exercise", qaWeek: "My week", qaBorn: "Baby born?", qaBaby: "Baby care", qaPrep: "Get ready", qaQuick: "First moves",
+    sF: "Folic", sC: "Calcium", sI: "Iron", nextL: "Next", qShort: "Felt your baby move yet?", qShortSub: "Tap when you first feel it", tools: "Shortcuts" });
+  Object.assign(T.si, { qaDanger: "අනතුරු ලක්ෂණ", qaRem: "සිහිකැඳවීම්", qaKicks: "චලන", qaCtr: "ප්‍රසව වේදනා", qaFeed: "කිරි දීම", qaFP: "පවුල් සැලසුම්", qaScans: "ස්කෑන්", qaTabs: "පෙති", qaEx: "ව්‍යායාම", qaWeek: "මගේ සතිය", qaBorn: "දරුවා උපන්නාද?", qaBaby: "දරු රැකවරණය", qaPrep: "සූදානම", qaQuick: "පළමු චලන",
+    sF: "ෆෝලික්", sC: "කැල්සියම්", sI: "යකඩ", nextL: "ඊළඟට", qShort: "දරුවාගේ චලනය දැනුණාද?", qShortSub: "පළමු වරට දැනුණු විට ඔබන්න", tools: "කෙටිමං" });
+  Object.assign(T.ta, { qaDanger: "அபாய அறிகுறி", qaRem: "நினைவூட்டல்", qaKicks: "அசைவுகள்", qaCtr: "பிரசவ வலி", qaFeed: "பாலூட்டல்", qaFP: "குடும்பத் திட்டம்", qaScans: "ஸ்கேன்", qaTabs: "மாத்திரைகள்", qaEx: "உடற்பயிற்சி", qaWeek: "என் வாரம்", qaBorn: "குழந்தை பிறந்ததா?", qaBaby: "குழந்தை பராமரிப்பு", qaPrep: "தயாராகுதல்", qaQuick: "முதல் அசைவு",
+    sF: "ஃபோலிக்", sC: "கல்சியம்", sI: "இரும்பு", nextL: "அடுத்து", qShort: "குழந்தையின் அசைவை உணர்ந்தீர்களா?", qShortSub: "முதன்முறை உணர்ந்ததும் அழுத்துங்கள்", tools: "குறுக்குவழிகள்" });
+})(window.TOOLS_TEXT);

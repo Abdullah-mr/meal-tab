@@ -165,44 +165,30 @@
     return '<label class="opt"><input type="radio" name="' + name + '" value="' + val + '"' + (cur === val ? " checked" : "") + "> " + label + "</label>";
   }
 
+  // Home: fits one phone screen. Week card, the 1–2 most important things now, shortcuts, today's strip.
   views.home = function () {
     var p = state.stage === "pregnant" ? preg() : null;
-    var h = '<div class="pad stack">' +
-      '<div class="row between"><div><p class="muted">' + t(["gm", "ga", "ge"][new Date().getHours() < 12 ? 0 : new Date().getHours() < 17 ? 1 : 2]) + '</p><h1 class="big">' + esc(state.name || "Amma") + '</h1></div>' +
-      '<a class="round" href="#profile" aria-label="Profile">' + icon("baby", 20) + "</a></div>";
-
+    var hr = new Date().getHours();
+    var h = '<div class="pad stack home">' +
+      '<div class="row between hello"><div><p class="muted small">' + t(["gm", "ga", "ge"][hr < 12 ? 0 : hr < 17 ? 1 : 2]) + '</p><h1 class="name">' + esc(state.name || "Amma") + '</h1></div>' +
+      '<a class="round" href="#profile" aria-label="' + t("profile") + '">' + icon("baby", 20) + "</a></div>";
     if (p && p.week >= 0 && p.week <= 42) {
-      var pct = Math.min(100, Math.round(p.days / 280 * 100));
-      var toGo = Math.max(0, 40 - p.week);
+      var pct = Math.min(100, Math.round(p.days / 280 * 100)), toGo = Math.max(0, 40 - p.week);
       h += '<a class="weekcard" href="#week/' + Math.max(4, p.week) + '">' +
         '<div class="row between"><span class="tag">' + t("trimester")[p.tri] + '</span><span class="soft">' + toGo + " " + t("toGo") + "</span></div>" +
-        '<p class="wk">' + t("week") + " " + p.week + ' <small>+' + p.dayOfWeek + "d</small></p>" +
-        (CL().sizes[p.week] ? "<p>" + esc(tf("sizeHome", { x: CL().sizes[p.week] })) + "</p>" : "<p>" + t("justBegin") + "</p>") +
-        '<div class="prog"><div style="width:' + pct + '%"></div></div>' +
-        '<p class="soft">' + t("dueDate") + ": " + fmt(p.edd) + "</p><p class=\"b\">" + t("seeWeek") + "</p></a>";
+        '<p class="wk">' + t("week") + " " + p.week + ' <small>+' + p.dayOfWeek + 'd</small><span class="chev" aria-hidden="true">›</span></p>' +
+        '<p class="size">' + esc(CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin")) + "</p>" +
+        '<div class="prog"><div style="width:' + pct + '%"></div></div><p class="soft">' + t("dueDate") + ": " + fmt(p.edd) + "</p></a>";
     } else if (state.stage === "pregnant") {
-      h += '<a class="card" href="#profile"><p class="b">' + t("addDates") + '</p><p class="muted">' + t("addDatesSub") + '</p></a>';
+      h += '<a class="card" href="#profile"><p class="b">' + t("addDates") + '</p><p class="muted small">' + t("addDatesSub") + "</p></a>";
     } else if (state.stage === "planning") {
-      h += '<a class="weekcard" href="#learn/prepregnancy"><span class="tag">' + t("planTag") + '</span><p class="wk">' + t("gettingReady") + '</p><p>' + t("gettingReadySub") + '</p><p class="b">' + t("startHere") + '</p></a>';
+      h += '<a class="weekcard" href="#learn/prepregnancy"><span class="tag">' + t("planTag") + '</span><p class="wk sm">' + t("gettingReady") + '<span class="chev" aria-hidden="true">›</span></p><p class="size">' + t("gettingReadySub") + "</p></a>";
     } else if (state.stage === "postpartum") {
       var dob = parseDate(state.babyDob), age = dob ? Math.floor((today() - dob) / DAY / 7) : null;
-      h += '<a class="weekcard" href="#learn/postpartum"><span class="tag">' + t("afterBirth") + '</span><p class="wk">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '</p><p>' + t("afterSub") + '</p><p class="b">' + t("openGuide") + '</p></a>';
+      h += '<a class="weekcard" href="#learn/postpartum"><span class="tag">' + t("afterBirth") + '</span><p class="wk sm">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '<span class="chev" aria-hidden="true">›</span></p><p class="size">' + esc(TOOLS.msText() || t("afterSub")) + "</p></a>";
     }
-
-    h += TOOLS.homeCards(p);
-    var cd = parseDate(state.clinicDate);
-    h += '<a class="card row" href="#profile"><span class="iconbox orange">' + icon("cal") + "</span><div>" +
-      (cd && cd >= today() ? '<p class="b">' + t("nextClinic") + ": " + fmt(cd) + '</p><p class="muted">' + esc(state.clinicPlace || t("clinic")) + " · " + t("bringRecord") + "</p>" : '<p class="b">' + t("noClinic") + '</p><p class="muted">' + t("clinicSub") + "</p>") + "</div></a>";
-
-    h += '<a class="card row danger" href="#symptoms">' + icon("warn", 24) + '<div class="grow"><p class="b">' + t("unwell") + "</p><p>" + t("unwellSub") + "</p></div><span aria-hidden=\"true\">›</span></a>";
-
-    var T = t("tiles");
-    h += '<div class="grid2">' +
-      tile("#journey", "clock", T[0]) + tile("#learn/scans", "scan", T[1]) + tile("#learn/exercises", "run", T[2]) + tile("#learn/tablets", "pill", T[3]) +
-      (state.stage === "pregnant" && p && p.week >= 28 ? tile("#kicks", "heart", T[4]) : tile("#learn/complications", "alert", T[5])) +
-      tile("#learn/postpartum", "baby", T[6]) +
-      "</div></div>";
-    return h;
+    h += TOOLS.homeFocus(p) + TOOLS.quickActions(p) + TOOLS.todayStrip();
+    return h + "</div>";
   };
   function tile(href, ic, x) { var title = esc(x[0]), sub = esc(x[1]); return '<a class="card tile" href="' + href + '">' + icon(ic, 24, "ic teal") + '<p class="b">' + title + '</p><p class="muted small">' + sub + "</p></a>"; }
 
