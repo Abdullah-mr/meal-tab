@@ -154,3 +154,10 @@ window.I18N = {
     gm: "காலை வணக்கம்", ga: "மதிய வணக்கம்", ge: "மாலை வணக்கம்", offline: "இணைய இணைப்பு இல்லை. வழிகாட்டி தொடர்ந்து இயங்கும்."
   });
 })(window.I18N.L);
+
+// Video cards
+(function (L) {
+  Object.assign(L.en, { videos: "Videos", watch: "Watch on YouTube", watchList: "Watch the videos on YouTube", vData: "Opens YouTube and uses mobile data. Wi-Fi is best.", vSafety: "Check with your doctor or midwife before starting any exercise. Stop if anything hurts.", vNet: "Needs internet", vLang: { en: "English", si: "සිංහල", ta: "தமிழ்" }, vBy: "By" });
+  Object.assign(L.si, { videos: "වීඩියෝ", watch: "YouTube හි බලන්න", watchList: "වීඩියෝ YouTube හි බලන්න", vData: "YouTube විවෘත වන අතර ජංගම දත්ත (data) වැය වේ. Wi-Fi භාවිතය වඩාත් සුදුසුයි.", vSafety: "ඕනෑම ව්‍යායාමයක් ආරම්භ කිරීමට පෙර ඔබේ වෛද්‍යවරයාගෙන් හෝ PHM මහත්මියගෙන් විමසන්න. වේදනාවක් දැනේ නම් නවත්වන්න.", vNet: "අන්තර්ජාලය අවශ්‍යයි", vLang: { en: "English", si: "සිංහල", ta: "தமிழ்" }, vBy: "ඉදිරිපත් කරන්නේ" });
+  Object.assign(L.ta, { videos: "காணொளிகள்", watch: "YouTube-இல் பார்க்க", watchList: "காணொளிகளை YouTube-இல் பார்க்க", vData: "YouTube திறக்கும், மொபைல் டேட்டா செலவாகும். Wi-Fi சிறந்தது.", vSafety: "எந்த உடற்பயிற்சியையும் தொடங்கும் முன் உங்கள் மருத்துவர் அல்லது PHM மருத்துவமாதுவிடம் கேளுங்கள். வலி ஏற்பட்டால் நிறுத்துங்கள்.", vNet: "இணையம் தேவை", vLang: { en: "English", si: "සිංහල", ta: "தமிழ்" }, vBy: "வழங்குபவர்" });
+})(window.I18N.L);

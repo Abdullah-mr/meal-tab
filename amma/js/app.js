@@ -252,13 +252,29 @@
     return h + '<p class="muted small">' + t("reviewed") + " " + esc(C.reviewer) + ".</p></div>";
   };
 
+  // ---------- YouTube video cards (open on YouTube; nothing loads until tapped) ----------
+  ICON.play = '<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>';
+  function videoCards(list) {
+    if (!list || !list.length) return "";
+    var L = state.lang || "en";
+    list = list.slice().sort(function (a, b) { return (b.lang === L) - (a.lang === L); });
+    return '<div class="vlist">' + list.map(function (v) {
+      return '<div class="vcard"><span class="vthumb" aria-hidden="true">' + icon("play", 26) + "</span><div class=\"grow\">" +
+        '<p class="b">' + esc(v.t[L] || v.t.en) + '</p><p class="small muted">' + esc(v.d[L] || v.d.en) + "</p>" +
+        '<p class="vmeta"><span class="pill">' + t("vLang")[v.lang] + "</span> " + esc(v.src) + "</p>" +
+        '<a class="btn vbtn" href="' + esc(v.url) + '" target="_blank" rel="noopener">' + (v.playlist ? t("watchList") : t("watch")) + (navigator.onLine === false ? " · " + t("vNet") : "") + "</a></div></div>";
+    }).join("") + '<p class="muted small">' + t("vData") + "</p></div>";
+  }
+  function videoBlock(list) { return list && list.length ? '<section class="stack"><h2 class="cap">' + t("videos") + "</h2>" + videoCards(list) + "</section>" : ""; }
+
   function section(k) {
     var s = SECTIONS[k], D = CL(), h = header(secTitle(k), "learn") + '<div class="pad stack">' + note();
     var items = [];
     if (k === "prepregnancy") items = D.prePregnancy.map(function (x) { return [x.t, "<p>" + esc(x.d) + "</p>"]; });
     if (k === "scans") items = D.scans.map(function (x) { return [x.t, '<p class="muted">' + t("when") + " " + esc(x.when) + "</p><p>" + esc(x.why) + '</p><p class="small"><b>' + t("prep") + "</b> " + esc(x.prep) + "</p>"]; });
     if (k === "tablets") items = D.tablets.map(function (x) { return [x.t, "<p><b>" + t("why") + "</b> " + esc(x.why) + "</p><p><b>" + t("how") + "</b> " + esc(x.how) + "</p>" + (x.note ? '<p class="small">' + esc(x.note) + "</p>" : "")]; });
-    if (k === "exercises") items = D.exercises.map(function (x) { return [x.tri, "<ul>" + x.items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + '</ul><div class="video">' + icon("clock", 18) + " " + t("videoSoon") + "</div>"]; });
+    if (k === "exercises") items = D.exercises.map(function (x) { return [x.tri, "<ul>" + x.items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" + videoCards((window.VIDEOS.exercises || [])[D.exercises.indexOf(x)])]; });
+    if (k === "exercises") h += '<div class="hint">' + icon("alert", 22) + "<p>" + t("vSafety") + "</p></div>";
     if (k === "complications") items = D.complications.map(function (x) { return [x.t, "<p>" + esc(x.d) + '</p><p class="redtext"><b>' + t("getHelp") + "</b> " + esc(x.see) + "</p>"]; });
     if (k === "postpartum") items = D.postpartum.map(function (x) { return [x.t, "<p>" + esc(x.d) + "</p>"]; });
 
@@ -268,6 +284,7 @@
       else h += '<div class="card dim row">' + icon("lock", 18) + "<p class=\"b\">" + esc(it[0]) + "</p></div>";
     });
     if (!open) h += locked("Unlock all " + items.length + " topics");
+    if (open && k !== "exercises" && window.VIDEOS) h += videoBlock(window.VIDEOS[k]);
     return h + "</div>";
   }
 
