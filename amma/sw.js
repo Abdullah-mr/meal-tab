@@ -1,6 +1,6 @@
 // Offline support: cache the app shell so it works with poor or no signal.
-var CACHE = "amma-v1";
-var FILES = ["./", "./index.html", "./css/styles.css", "./js/content.js", "./js/app.js", "./manifest.json", "./icon.svg"];
+var CACHE = "amma-v2";
+var FILES = ["./", "./index.html", "./css/styles.css", "./js/content.js", "./js/i18n.js", "./js/app.js", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
