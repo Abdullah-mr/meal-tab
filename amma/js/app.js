@@ -335,7 +335,7 @@
   function applyTheme() {
     var th = state.babySex === "girl" || state.babySex === "boy" ? state.babySex : "both";
     document.documentElement.setAttribute("data-theme", th);
-    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = th === "boy" ? "#1D4ED8" : "#BE185D";
+    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = th === "boy" ? "#BFDBFE" : "#F9A8D4";
   }
 
   // ---------- router ----------
