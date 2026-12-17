@@ -360,3 +360,6 @@ body { background: var(--bg); -webkit-tap-highlight-color: transparent; }
 .round { border-color: rgba(15, 76, 92, .08); }
 .hello .round { background: var(--teal); color: #fff; border: none; box-shadow: 0 8px 18px var(--brand-shadow); }
 @media (max-width: 370px) { .ring { width: 92px; height: 92px; } .ringtxt b { font-size: 24px; } .herot { font-size: 19px; } .qal { font-size: 12.5px; } }
+.stepn { width: 38px; height: 38px; border-radius: 50%; background: var(--teal); color: #fff; font: 400 18px var(--serif); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prepsteps { gap: 10px; }

@@ -190,7 +190,11 @@
       var dob = parseDate(state.babyDob), age = dob ? Math.floor((today() - dob) / DAY / 7) : null;
       h += '<a class="weekcard" href="#learn/postpartum"><span class="tag">' + t("afterBirth") + '</span><p class="wk sm">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '<span class="chev" aria-hidden="true">›</span></p><p class="size">' + esc(TOOLS.msText() || t("afterSub")) + "</p></a>";
     }
-    h += TOOLS.homeFocus(p) + TOOLS.quickActions(p) + TOOLS.todayStrip() + installBanner() + testBanner();
+    h += TOOLS.homeFocus(p) + TOOLS.quickActions(p) + TOOLS.todayStrip();
+    if (state.stage === "planning") h += '<section class="stack prepsteps"><h2 class="cap" style="margin:4px 0 0">' + TOOLS.tt("qaPrep") + "</h2>" + CL().prePregnancy.slice(0, 3).map(function (x, i) {
+      return '<a class="card row" href="#learn/prepregnancy"><span class="stepn">' + (i + 1) + '</span><span class="grow"><span class="b block">' + esc(x.t) + '</span><span class="muted small block clamp2">' + esc(x.d) + '</span></span><span class="chev" aria-hidden="true">›</span></a>';
+    }).join("") + "</section>";
+    h += installBanner() + testBanner();
     return h + "</div>";
   };
   function tile(href, ic, x) { var title = esc(x[0]), sub = esc(x[1]); return '<a class="card tile" href="' + href + '">' + icon(ic, 24, "ic teal") + '<p class="b">' + title + '</p><p class="muted small">' + sub + "</p></a>"; }

@@ -11,6 +11,17 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="css/styles.css">
+<script>
+// Some phones open the app at desktop width (Chrome "Desktop site", some in-app browsers), which squeezes
+// everything into a small column. If a touch phone is showing a page much wider than its screen, scale up to fit.
+(function () {
+  function fit() {
+    var d = document.documentElement, sw = screen.width, touch = navigator.maxTouchPoints > 0 || "ontouchstart" in window;
+    d.style.zoom = touch && sw && sw < 600 && window.innerWidth > sw * 1.3 ? (window.innerWidth / sw).toFixed(3) : "";
+  }
+  fit(); window.addEventListener("resize", fit); window.addEventListener("orientationchange", function () { setTimeout(fit, 200); });
+})();
+</script>
 </head>
 <body>
 <div id="offline" class="offline" role="status" hidden></div>
