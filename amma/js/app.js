@@ -7,7 +7,7 @@
   var DAY = 86400000;
 
   // ---------- state ----------
-  var defaults = { name: "", stage: "", dateType: "lmp", date: "", babyDob: "", clinicDate: "", clinicPlace: "", premium: false, lang: "en", kicks: [], familyPhone: "", midwifePhone: "", firstBaby: "", quickening: "" };
+  var defaults = { name: "", stage: "", dateType: "lmp", date: "", babyDob: "", clinicDate: "", clinicPlace: "", premium: false, lang: "en", kicks: [], familyPhone: "", midwifePhone: "", firstBaby: "", quickening: "", babySex: "" };
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); return Object.assign({}, defaults, s); }
     catch (e) { return Object.assign({}, defaults); }
@@ -331,6 +331,13 @@
       '<button class="btn ghost" style="width:auto" type="button" data-act="signout">' + AU.s(state.lang, "signOut") + "</button></section></div>";
   }
 
+  // Pink for a girl, blue for a boy, pink and blue together until then.
+  function applyTheme() {
+    var th = state.babySex === "girl" || state.babySex === "boy" ? state.babySex : "both";
+    document.documentElement.setAttribute("data-theme", th);
+    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = th === "boy" ? "#1D4ED8" : "#BE185D";
+  }
+
   // ---------- router ----------
   var app = document.getElementById("app"), nav = document.getElementById("nav");
   function render() {
@@ -346,6 +353,7 @@
     var v = views[name] || views.home;
     app.innerHTML = v(arg);
     document.documentElement.lang = state.lang || "en";
+    applyTheme();
     nav.hidden = name === "onboarding";
     nav.innerHTML = [["home", t("home"), "clock"], ["journey", t("journey"), "cal"], ["learn", t("learn"), "book"], ["profile", t("profile"), "baby"]].map(function (n) {
       return '<a href="#' + n[0] + '"' + (name === n[0] ? ' aria-current="page"' : "") + ">" + icon(n[2], 22) + "<span>" + n[1] + "</span></a>";

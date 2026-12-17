@@ -217,8 +217,13 @@ window.AmmaTools = function (X) {
   // ---------- baby is born ----------
   function bornCard() {
     return '<section class="card toolcard"><div class="row"><span class="toolic">' + icon("baby", 24) + '</span><div><h2 class="b">' + bt("bornQ") + '</h2><p class="muted small">' + bt("bornSub") + "</p></div></div>" +
-      '<details class="mini"><summary>' + bt("bornBtn") + '</summary><label class="field" style="margin-top:8px">' + bt("bornDate") + '<input type="date" id="bornDate" max="' + X.dkey(new Date()) + '" value="' + X.dkey(new Date()) + '"></label>' +
+      '<details class="mini"><summary>' + bt("bornBtn") + '</summary><label class="field" style="margin-top:8px">' + bt("bornDate") + '<input type="date" id="bornDate" max="' + X.dkey(new Date()) + '" value="' + X.dkey(new Date()) + '"></label>' + sexPick("bornSex") +
       '<button class="btn primary" style="margin-top:10px" data-tool="born">' + bt("bornSave") + "</button></details></section>";
+  }
+  function sexPick(name) {
+    var cur = S().babySex || "";
+    return '<p class="b" style="margin-top:10px">' + bt("sexQ") + '</p><div class="sexpick">' + [["girl", bt("girl")], ["boy", bt("boy")], ["", bt("sexNone")]].map(function (o) {
+      return '<label><input type="radio" name="' + name + '" value="' + o[0] + '"' + (cur === o[0] ? " checked" : "") + ">" + o[1] + "</label>"; }).join("") + '</div><p class="muted small" style="margin-top:6px">' + bt("sexNote") + "</p>";
   }
   function babyAgeDays() { var b = X.parseDate(S().babyDob); return b ? Math.floor((X.today() - b) / DAY) : null; }
 
@@ -286,7 +291,7 @@ window.AmmaTools = function (X) {
   }
   function profileFields() {
     var s = S();
-    return '<label class="field">' + tt("pFamily") + '<input name="familyPhone" type="tel" inputmode="tel" value="' + esc(s.familyPhone || "") + '"></label>' +
+    return '<div class="field">' + sexPick("babySex") + "</div>" +'<label class="field">' + tt("pFamily") + '<input name="familyPhone" type="tel" inputmode="tel" value="' + esc(s.familyPhone || "") + '"></label>' +
       '<label class="field">' + tt("pMidwife") + '<input name="midwifePhone" type="tel" inputmode="tel" value="' + esc(s.midwifePhone || "") + '"></label>' +
       (s.stage === "pregnant" ? '<label class="field">' + tt("pQuick") + '<input type="date" name="quickening" value="' + esc(s.quickening || "") + '"></label>' : "");
   }
@@ -304,7 +309,7 @@ window.AmmaTools = function (X) {
     if (a === "ctrStop") { var c = (s.ctr || [])[s.ctr.length - 1]; if (c && !c.e) c.e = now(); }
     if (a === "ctrUndo") (s.ctr || []).pop();
     if (a === "ctrClear") s.ctr = [];
-    if (a === "born") { var bd = document.getElementById("bornDate"); s.stage = "postpartum"; s.babyDob = (bd && bd.value) || X.dkey(new Date()); X.save(); location.hash = "#home"; return X.render(); }
+    if (a === "born") { var bd = document.getElementById("bornDate"); s.stage = "postpartum"; s.babyDob = (bd && bd.value) || X.dkey(new Date()); var sx = document.querySelector("input[name=bornSex]:checked"); s.babySex = sx ? sx.value : (s.babySex || ""); X.save(); location.hash = "#home"; return X.render(); }
     if (a === "feed") { s.feeds = (s.feeds || []).concat([{ t: now(), side: v }]).slice(-300); }
     if (a === "feedUndo") (s.feeds || []).pop();
     if (a === "who") { who = v; picked = {}; }

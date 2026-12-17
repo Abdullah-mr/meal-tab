@@ -1,9 +1,13 @@
 :root {
   --bg: #FFF8F3; --card: #FFFFFF; --line: #F0E2D8; --ink: #2B211D; --muted: #6A5A53;
-  --rose: #BE185D; --rose-soft: #FCE7F3; --peach: #FDBA74; --peach-soft: #FFF1E6; --violet-soft: #EDE9FE; --violet: #6D28D9; --sky-soft: #E0F2FE; --sky: #0369A1;
+  --rose: #1D4ED8; --rose-soft: #DBEAFE; --peach: #FDBA74; --peach-soft: #FFF1E6; --violet-soft: #EDE9FE; --violet: #6D28D9; --sky-soft: #E0F2FE; --sky: #0369A1;
   --shadow: 0 1px 2px rgba(90, 50, 30, .05), 0 6px 18px rgba(90, 50, 30, .06);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Sinhala", "Iskoola Pota", "Noto Sans Tamil", "Latha", sans-serif;
-  --teal: #0F766E; --teal-dark: #115E59; --teal-soft: #CCFBF1;
+  /* Theme: pink and blue, the colours for baby girls and boys in Sri Lanka.
+     "both" (default, pregnancy) mixes pink and blue; "girl" is all pink; "boy" is all blue.
+     Red, amber and green stay for health advice only. --teal is the theme's main colour. */
+  --teal: #BE185D; --teal-dark: #9D174D; --teal-soft: #FCE7F3; --tint: #FDF2F8; --tint-line: #FBCFE8;
+  --grad: linear-gradient(140deg, #EC4899 0%, #BE185D 40%, #1D4ED8 100%); --brand-shadow: rgba(190, 24, 93, .25);
   --orange: #EA580C; --orange-soft: #FFEDD5; --orange-ink: #9A3412;
   --red: #DC2626; --red-soft: #FEF2F2; --red-line: #FECACA; --red-ink: #7F1D1D;
   --amber-soft: #FFFBEB; --amber-line: #FCD34D; --amber-ink: #78350F;
@@ -63,7 +67,7 @@ details[open] summary::after { content: "–"; }
 details[open] summary { margin-bottom: 8px; }
 details p + p { margin-top: 8px; }
 
-.weekcard { display: block; position: relative; overflow: hidden; background: linear-gradient(140deg, #14897F 0%, #0F766E 45%, #115E59 100%); color: #fff; border-radius: 26px; padding: 22px; box-shadow: 0 10px 24px rgba(15, 118, 110, .25); }
+.weekcard { display: block; position: relative; overflow: hidden; background: var(--grad); color: #fff; border-radius: 26px; padding: 22px; box-shadow: 0 10px 24px var(--brand-shadow); }
 .weekcard::before, .weekcard::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .08); pointer-events: none; }
 .weekcard::before { width: 180px; height: 180px; right: -50px; top: -60px; }
 .weekcard::after { width: 110px; height: 110px; right: 40px; bottom: -60px; background: rgba(253, 186, 116, .18); }
@@ -95,7 +99,7 @@ details p + p { margin-top: 8px; }
 .video { margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--teal-soft); color: var(--teal-dark); display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; }
 
 .btn { min-height: 56px; border: none; border-radius: 18px; transition: transform .08s; font: 700 16px var(--font); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; padding: 0 16px; width: 100%; }
-.btn.primary { background: var(--teal); color: #fff; box-shadow: 0 6px 16px rgba(15, 118, 110, .25); }
+.btn.primary { background: var(--teal); color: #fff; box-shadow: 0 6px 16px var(--brand-shadow); }
 .btn:active, .choice:active { transform: scale(.98); }
 .btn.orange { background: var(--orange); color: #fff; font-size: 17px; }
 .btn.red { background: var(--red); color: #fff; margin-top: 14px; }
@@ -107,7 +111,7 @@ details p + p { margin-top: 8px; }
 .field legend { padding: 0; margin-bottom: 8px; }
 .field input:not([type=radio]) { font: 400 16px var(--font); min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); }
 .opt { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 16px; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; font-weight: 400; margin-bottom: 8px; }
-.opt:has(input:checked) { border-color: var(--teal); background: #F0FDFA; }
+.opt:has(input:checked) { border-color: var(--teal); background: var(--tint); }
 .opt input { accent-color: var(--teal); width: 22px; height: 22px; }
 
 .hero { padding: 24px 0 4px; }
@@ -133,7 +137,7 @@ details p + p { margin-top: 8px; }
 .langbtn { min-height: 54px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 600 16px var(--font); cursor: pointer; }
 .langbtn[aria-pressed=true] { background: var(--teal); border-color: var(--teal); color: #fff; }
 .helpbtn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; margin: -4px 0 8px; border: none; border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark); font: 600 14px var(--font); cursor: pointer; }
-.helptext { background: #F0FDFA; border: 1px solid #99F6E4; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; font-weight: 400; font-size: 15px; line-height: 1.55; color: var(--ink); }
+.helptext { background: var(--tint); border: 1px solid var(--tint-line); border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; font-weight: 400; font-size: 15px; line-height: 1.55; color: var(--ink); }
 .langnote { font-size: 13px; color: var(--orange-ink); background: #FFF7ED; border-radius: 10px; padding: 8px 12px; }
 :focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
 
@@ -156,7 +160,7 @@ details p + p { margin-top: 8px; }
 .welcome .logo span { display: block; margin: 2px 0 0; font-size: 20px; }
 .bump { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE4E6, #FBCFE8); color: var(--rose); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 24px rgba(190, 24, 93, .15); }
 .choice { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 14px 16px; text-align: left; background: var(--card); border: 2px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); color: var(--ink); font: 400 17px var(--font); cursor: pointer; transition: transform .08s; }
-.choice.on { border-color: var(--teal); background: #F0FDFA; }
+.choice.on { border-color: var(--teal); background: var(--tint); }
 .choiceic { width: 50px; height: 50px; border-radius: 50%; background: var(--teal-soft); color: var(--teal); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .choice:nth-child(2) .choiceic { background: var(--rose-soft); color: var(--rose); }
 .choice:nth-child(3) .choiceic { background: var(--peach-soft); color: var(--orange-ink); }
@@ -178,7 +182,7 @@ p.hint { display: block; margin: 0 0 10px; }
 details .vlist { margin-top: 14px; }
 
 /* week-by-week tools */
-.toolcard { border-color: #F5D0E0; }
+.toolcard { border-color: var(--tint-line); }
 .toolcard > p, .toolcard > .btn, .toolcard > details { margin-top: 12px; }
 .toolic { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--teal-soft); color: var(--teal); }
 .toolic.rose { background: var(--rose-soft); color: var(--rose); } .toolic.violet { background: var(--violet-soft); color: var(--violet); }
@@ -205,7 +209,7 @@ ol.steps li { margin: 4px 0; }
 .sign.amber[aria-pressed=true] { border-color: #F59E0B; background: var(--amber-soft); }
 .sign.amber[aria-pressed=true] .tick { background: #F59E0B; border-color: #F59E0B; color: #fff; }
 .checks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.checkrow[aria-pressed=true] { border-color: var(--teal); background: #F0FDFA; }
+.checkrow[aria-pressed=true] { border-color: var(--teal); background: var(--tint); }
 .checkrow[aria-pressed=true] .tick, .checkbtn[aria-pressed=true] { background: var(--teal); border-color: var(--teal); color: #fff; }
 .nextrow { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
 .nextrow svg { color: var(--orange); flex-shrink: 0; margin-top: 3px; }
@@ -215,7 +219,18 @@ ul.rem li.past, ul.rem li.done { opacity: .55; }
 .round.sm { width: 40px; height: 40px; box-shadow: none; color: var(--teal); }
 .checkbtn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #D6C3B8; background: #fff; color: #D6C3B8; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .langs.two { grid-template-columns: 1fr 1fr; }
-.btn.feedbtn { background: var(--rose-soft); color: var(--rose); border: 1.5px solid #FBCFE8; min-height: 60px; font-size: 17px; }
-.btn.feedbtn:active { background: #FBCFE8; }
+.btn.feedbtn { background: var(--rose-soft); color: var(--rose); border: 1.5px solid transparent; min-height: 60px; font-size: 17px; }
+
 .fplist { padding-left: 20px; margin: 0; } .fplist li { margin: 8px 0; line-height: 1.6; }
 .card.ms > p { margin-top: 10px; }
+
+/* girl / boy themes */
+[data-theme=girl] { --rose: #DB2777; --rose-soft: #FCE7F3; --grad: linear-gradient(140deg, #F472B6 0%, #DB2777 45%, #9D174D 100%); }
+[data-theme=boy] { --teal: #1D4ED8; --teal-dark: #1E3A8A; --teal-soft: #DBEAFE; --tint: #EFF6FF; --tint-line: #BFDBFE; --bg: #F7F9FF; --line: #E0E7F5;
+  --rose: #0369A1; --rose-soft: #E0F2FE; --grad: linear-gradient(140deg, #60A5FA 0%, #1D4ED8 45%, #1E3A8A 100%); --brand-shadow: rgba(29, 78, 216, .25); }
+.sexpick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.sexpick label { min-height: 50px; display: flex; align-items: center; justify-content: center; text-align: center; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font-weight: 600; font-size: 15px; cursor: pointer; padding: 4px; }
+.sexpick input { position: absolute; opacity: 0; }
+.sexpick label:has(input[value=girl]:checked) { background: #FCE7F3; border-color: #DB2777; color: #9D174D; }
+.sexpick label:has(input[value=boy]:checked) { background: #DBEAFE; border-color: #1D4ED8; color: #1E3A8A; }
+.sexpick label:has(input[value=""]:checked) { background: var(--tint); border-color: var(--teal); }

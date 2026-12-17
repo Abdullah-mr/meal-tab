@@ -3,6 +3,7 @@
 // The reviewing doctor (consultant) should check every list and threshold before launch.
 window.BABY_TEXT = {
   en: {
+    sexQ: "Your baby is", girl: "A girl", boy: "A boy", sexNone: "Not sure yet", sexNote: "The app colours change to pink for a girl and blue for a boy.",
     bornQ: "Has your baby arrived?", bornSub: "Tell us and the app will switch to care for you and your newborn.", bornBtn: "Yes, my baby is born", bornDate: "Baby's date of birth", bornSave: "Save",
     fTitle: "Feeding log", fHome: "Breastfeeding", fLeft: "Left breast", fRight: "Right breast", fLeftW: "left", fRightW: "right",
     fLast: "Last feed {t} ago, {side} breast", fNext: "Next time, start with the {side} breast.", fToday: "{n} feeds today", fNone: "Tap a side each time you start a feed.",
@@ -46,6 +47,7 @@ window.BABY_TEXT = {
     vaxNote: "Check the dates in your baby's CHDR (Child Health Development Record)."
   },
   si: {
+    sexQ: "ඔබේ දරුවා", girl: "දියණියක්", boy: "පුතෙක්", sexNone: "තවම නොදනී", sexNote: "දියණියක් නම් ඇප් එකේ වර්ණ රෝස පැහැයටත්, පුතෙක් නම් නිල් පැහැයටත් මාරු වේ.",
     bornQ: "ඔබේ දරුවා උපන්නාද?", bornSub: "අපට කියන්න; එවිට ඇප් එක ඔබ සහ ඔබේ නවජ දරුවා රැකබලා ගැනීමට මාරු වේ.", bornBtn: "ඔව්, මගේ දරුවා උපන්නා", bornDate: "දරුවා උපන් දිනය", bornSave: "සුරකින්න",
     fTitle: "කිරි දීමේ සටහන", fHome: "මව්කිරි දීම", fLeft: "වම් පියයුර", fRight: "දකුණු පියයුර", fLeftW: "වම්", fRightW: "දකුණු",
     fLast: "අවසන් කිරි දීම {t}කට පෙර, {side} පියයුරෙන්", fNext: "ඊළඟ වතාවේ {side} පියයුරෙන් අරඹන්න.", fToday: "අද කිරි දීම් {n}", fNone: "කිරි දීමක් ආරම්භ කරන සෑම විටම පැත්තක් ඔබන්න.",
@@ -89,6 +91,7 @@ window.BABY_TEXT = {
     vaxNote: "දිනයන් ඔබේ දරුවාගේ ළමා සෞඛ්‍ය සංවර්ධන වාර්තාවේ (CHDR) පරීක්ෂා කරන්න."
   },
   ta: {
+    sexQ: "உங்கள் குழந்தை", girl: "பெண் குழந்தை", boy: "ஆண் குழந்தை", sexNone: "இன்னும் தெரியாது", sexNote: "பெண் குழந்தை என்றால் செயலியின் நிறம் இளஞ்சிவப்பாகவும், ஆண் குழந்தை என்றால் நீலமாகவும் மாறும்.",
     bornQ: "உங்கள் குழந்தை பிறந்துவிட்டதா?", bornSub: "எங்களுக்குச் சொல்லுங்கள்; செயலி உங்களையும் உங்கள் பிறந்த குழந்தையையும் கவனிக்கும் பகுதிக்கு மாறும்.", bornBtn: "ஆம், என் குழந்தை பிறந்துவிட்டது", bornDate: "குழந்தை பிறந்த தேதி", bornSave: "சேமி",
     fTitle: "பாலூட்டல் பதிவு", fHome: "தாய்ப்பாலூட்டல்", fLeft: "இடது மார்பு", fRight: "வலது மார்பு", fLeftW: "இடது", fRightW: "வலது",
     fLast: "கடைசிப் பாலூட்டல் {t} முன், {side} மார்பு", fNext: "அடுத்த முறை {side} மார்பில் தொடங்குங்கள்.", fToday: "இன்று {n} முறை பாலூட்டல்", fNone: "ஒவ்வொரு முறை பாலூட்டத் தொடங்கும்போதும் ஒரு பக்கத்தை அழுத்துங்கள்.",
