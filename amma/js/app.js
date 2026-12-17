@@ -41,7 +41,7 @@
     return { days: days, week: w, dayOfWeek: days % 7, edd: new Date(l.getTime() + 280 * DAY), tri: w < 14 ? 0 : w < 28 ? 1 : 2 };
   }
   function weekInfo(w) {
-    for (var i = 0; i < C.weeks.length; i++) if (w >= C.weeks[i].from && w <= C.weeks[i].to) return C.weeks[i];
+    var W = CL().weeks; for (var i = 0; i < W.length; i++) if (w >= W[i].from && w <= W[i].to) return W[i];
     return null;
   }
   var ICON = {
@@ -57,6 +57,8 @@
   function header(title, backTo, extra) {
     return '<header class="bar">' + (backTo ? '<a class="round" href="#' + backTo + '" aria-label="Back">' + icon("back", 20) + "</a>" : "") + "<h1>" + title + "</h1>" + (extra || "") + "</header>";
   }
+  function CL() { return (state.lang === "si" && window.CONTENT_SI) || (state.lang === "ta" && window.CONTENT_TA) || C; }
+  function tf(k, o) { var v = t(k); for (var x in o) v = v.replace("{" + x + "}", o[x]); return v; }
   function note() { var n = t("contentNote"); return n ? '<p class="langnote">' + n + "</p>" : ""; }
   function locked(title) {
     return '<a class="card lockcard" href="#premium">' + icon("lock", 22) + '<div><p class="b">' + esc(title) + '</p><p class="muted">Unlock full access for LKR 999 · one time</p></div></a>';
@@ -98,21 +100,21 @@
       h += '<a class="weekcard" href="#week/' + Math.max(4, p.week) + '">' +
         '<div class="row between"><span class="tag">' + t("trimester")[p.tri] + '</span><span class="soft">' + toGo + " " + t("toGo") + "</span></div>" +
         '<p class="wk">' + t("week") + " " + p.week + ' <small>+' + p.dayOfWeek + "d</small></p>" +
-        (state.lang === "en" ? (C.sizes[p.week] ? "<p>Your baby is about the size of " + C.sizes[p.week] + ".</p>" : "<p>Your pregnancy is just beginning.</p>") : "") +
+        (CL().sizes[p.week] ? "<p>" + esc(tf("sizeHome", { x: CL().sizes[p.week] })) + "</p>" : "<p>" + t("justBegin") + "</p>") +
         '<div class="prog"><div style="width:' + pct + '%"></div></div>' +
         '<p class="soft">' + t("dueDate") + ": " + fmt(p.edd) + "</p><p class=\"b\">" + t("seeWeek") + "</p></a>";
     } else if (state.stage === "pregnant") {
-      h += '<a class="card" href="#profile"><p class="b">Add your dates</p><p class="muted">Enter your last period or due date to see your week.</p></a>';
+      h += '<a class="card" href="#profile"><p class="b">' + t("addDates") + '</p><p class="muted">' + t("addDatesSub") + '</p></a>';
     } else if (state.stage === "planning") {
-      h += '<a class="weekcard" href="#learn/prepregnancy"><span class="tag">PLANNING</span><p class="wk">Getting ready</p><p>8 steps to prepare your body for a healthy pregnancy.</p><p class="b">Start here →</p></a>';
+      h += '<a class="weekcard" href="#learn/prepregnancy"><span class="tag">' + t("planTag") + '</span><p class="wk">' + t("gettingReady") + '</p><p>' + t("gettingReadySub") + '</p><p class="b">' + t("startHere") + '</p></a>';
     } else if (state.stage === "postpartum") {
       var dob = parseDate(state.babyDob), age = dob ? Math.floor((today() - dob) / DAY / 7) : null;
-      h += '<a class="weekcard" href="#learn/postpartum"><span class="tag">AFTER BIRTH</span><p class="wk">' + (age != null && age >= 0 ? "Baby is " + age + " weeks old" : "Life with your baby") + '</p><p>Feeding, recovery, and newborn danger signs.</p><p class="b">Open guide →</p></a>';
+      h += '<a class="weekcard" href="#learn/postpartum"><span class="tag">' + t("afterBirth") + '</span><p class="wk">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '</p><p>' + t("afterSub") + '</p><p class="b">' + t("openGuide") + '</p></a>';
     }
 
     var cd = parseDate(state.clinicDate);
     h += '<a class="card row" href="#profile"><span class="iconbox orange">' + icon("cal") + "</span><div>" +
-      (cd && cd >= today() ? '<p class="b">' + t("nextClinic") + ": " + fmt(cd) + '</p><p class="muted">' + esc(state.clinicPlace || "Clinic") + " · " + t("bringRecord") + "</p>" : '<p class="b">' + t("noClinic") + '</p><p class="muted">' + t("clinicSub") + "</p>") + "</div></a>";
+      (cd && cd >= today() ? '<p class="b">' + t("nextClinic") + ": " + fmt(cd) + '</p><p class="muted">' + esc(state.clinicPlace || t("clinic")) + " · " + t("bringRecord") + "</p>" : '<p class="b">' + t("noClinic") + '</p><p class="muted">' + t("clinicSub") + "</p>") + "</div></a>";
 
     h += '<a class="card row danger" href="#symptoms">' + icon("warn", 24) + '<div class="grow"><p class="b">' + t("unwell") + "</p><p>" + t("unwellSub") + "</p></div><span aria-hidden=\"true\">›</span></a>";
 
@@ -128,12 +130,12 @@
 
   views.journey = function () {
     var p = preg(), cur = p ? p.week : -1;
-    var h = header(t("journey")) + '<div class="pad stack">' + note() + '<a class="card" href="#learn/prepregnancy"><p class="b">Before pregnancy</p><p class="muted">Preparing your body</p></a>';
-    C.weeks.forEach(function (r) {
+    var h = header(t("journey")) + '<div class="pad stack">' + note() + '<a class="card" href="#learn/prepregnancy"><p class="b">' + t("beforePreg") + '</p><p class="muted">' + t("beforePregSub") + '</p></a>';
+    CL().weeks.forEach(function (r) {
       var on = cur >= r.from && cur <= r.to;
-      h += '<a class="card' + (on ? " current" : "") + '" href="#week/' + r.from + '"><p class="b">Weeks ' + r.from + "–" + r.to + (on ? " · You are here" : "") + '</p><p class="muted">' + esc(r.todo) + "</p></a>";
+      h += '<a class="card' + (on ? " current" : "") + '" href="#week/' + r.from + '"><p class="b">' + t("weeksLbl") + " " + r.from + "–" + r.to + (on ? " · " + t("youHere") : "") + '</p><p class="muted">' + esc(r.todo) + "</p></a>";
     });
-    return h + '<a class="card" href="#learn/postpartum"><p class="b">After birth</p><p class="muted">Recovery, feeding and newborn care</p></a></div>';
+    return h + '<a class="card" href="#learn/postpartum"><p class="b">' + t("afterBirth") + '</p><p class="muted">' + t("afterBirthSub") + '</p></a></div>';
   };
 
   views.week = function (arg) {
@@ -141,14 +143,14 @@
     var info = weekInfo(w);
     var chips = "";
     for (var i = Math.max(4, w - 2); i <= Math.min(42, w + 2); i++) chips += '<a class="chip' + (i === w ? " on" : "") + '" href="#week/' + i + '">' + i + "</a>";
-    return header(t("week") + " " + w, "journey", '<span class="muted">සති ' + w + "</span>") +
-      '<div class="pad stack">' + note() + '<nav class="chips" aria-label="Choose week">' + chips + "</nav>" +
-      (C.sizes[w] ? '<section class="card"><h2 class="cap">Your baby</h2><p>About the size of ' + C.sizes[w] + ". " + esc(info.baby) + "</p></section>" : "") +
-      '<section class="card"><h2 class="cap">Your body, simply explained</h2><p>' + esc(info.body) + "</p></section>" +
-      '<section class="card note"><h2 class="cap">To do now</h2><p>' + esc(info.todo) + "</p></section>" +
-      '<div class="grid2"><section class="card ok"><h2 class="b">Usually normal</h2><p class="small">' + C.symptoms.green.slice(0, 3).join(", ") + '</p></section>' +
-      '<a class="card danger" href="#symptoms"><h2 class="b">See a doctor</h2><p class="small">Bleeding, fewer baby movements, bad headache, leaking fluid</p></a></div>' +
-      (!PAID || state.premium ? '<a class="card row" href="#learn/exercises">' + icon("run", 24, "ic teal") + '<div><p class="b">Exercises for this stage</p><p class="muted">Safe moves by trimester</p></div></a>' : locked("Exercises and videos for this week")) +
+    return header(t("week") + " " + w, "journey") +
+      '<div class="pad stack">' + note() + '<nav class="chips" aria-label="' + t("chooseWeek") + '">' + chips + "</nav>" +
+      (CL().sizes[w] ? '<section class="card"><h2 class="cap">' + t("yourBaby") + "</h2><p>" + esc(tf("sizeWeek", { x: CL().sizes[w] })) + " " + esc(info.baby) + "</p></section>" : "") +
+      '<section class="card"><h2 class="cap">' + t("yourBody") + '</h2><p>' + esc(info.body) + "</p></section>" +
+      '<section class="card note"><h2 class="cap">' + t("todoNow") + '</h2><p>' + esc(info.todo) + "</p></section>" +
+      '<div class="grid2"><section class="card ok"><h2 class="b">' + t("usuallyNormal") + '</h2><p class="small">' + esc((I.SYMPTOMS[state.lang] || C.symptoms).green.slice(0, 3).join(", ")) + '</p></section>' +
+      '<a class="card danger" href="#symptoms"><h2 class="b">' + t("seeDoctor") + '</h2><p class="small">' + t("seeDoctorText") + '</p></a></div>' +
+      (!PAID || state.premium ? '<a class="card row" href="#learn/exercises">' + icon("run", 24, "ic teal") + '<div><p class="b">' + t("exStage") + '</p><p class="muted">' + t("exStageSub") + '</p></div></a>' : locked("Exercises and videos for this week")) +
       "</div>";
   };
 
@@ -161,26 +163,27 @@
     postpartum: { title: "After birth", free: false }
   };
 
+  function secTitle(k) { return t("secs")[Object.keys(SECTIONS).indexOf(k)]; }
   views.learn = function (arg) {
     if (arg && SECTIONS[arg]) return section(arg);
     var h = header(t("learn")) + '<div class="pad stack">' + note();
     Object.keys(SECTIONS).forEach(function (k) {
       var s = SECTIONS[k], open = !PAID || s.free || state.premium;
-      h += '<a class="card row" href="#learn/' + k + '">' + icon(open ? "book" : "lock", 22, "ic teal") + '<div class="grow"><p class="b">' + s.title + '</p></div>' + (!PAID ? "" : s.free ? '<span class="pill free">FREE</span>' : open ? "" : '<span class="pill">' + t("premium") + "</span>") + "</a>";
+      h += '<a class="card row" href="#learn/' + k + '">' + icon(open ? "book" : "lock", 22, "ic teal") + '<div class="grow"><p class="b">' + secTitle(k) + '</p></div>' + (!PAID ? "" : s.free ? '<span class="pill free">FREE</span>' : open ? "" : '<span class="pill">' + t("premium") + "</span>") + "</a>";
     });
-    h += '<a class="card row" href="#symptoms">' + icon("warn", 22, "ic red") + '<div class="grow"><p class="b">Symptom checker</p></div></a>';
-    return h + '<p class="muted small">Content reviewed by ' + esc(C.reviewer) + ".</p></div>";
+    h += '<a class="card row" href="#symptoms">' + icon("warn", 22, "ic red") + '<div class="grow"><p class="b">' + t("symChecker") + '</p></div></a>';
+    return h + '<p class="muted small">' + t("reviewed") + " " + esc(C.reviewer) + ".</p></div>";
   };
 
   function section(k) {
-    var s = SECTIONS[k], h = header(s.title, "learn") + '<div class="pad stack">' + note();
+    var s = SECTIONS[k], D = CL(), h = header(secTitle(k), "learn") + '<div class="pad stack">' + note();
     var items = [];
-    if (k === "prepregnancy") items = C.prePregnancy.map(function (x) { return [x.t, "<p>" + esc(x.d) + "</p>"]; });
-    if (k === "scans") items = C.scans.map(function (x) { return [x.t, '<p class="muted">When: ' + esc(x.when) + "</p><p>" + esc(x.why) + '</p><p class="small"><b>Before you go:</b> ' + esc(x.prep) + "</p>"]; });
-    if (k === "tablets") items = C.tablets.map(function (x) { return [x.t, "<p><b>Why:</b> " + esc(x.why) + "</p><p><b>How:</b> " + esc(x.how) + "</p>" + (x.note ? '<p class="small">' + esc(x.note) + "</p>" : "")]; });
-    if (k === "exercises") items = C.exercises.map(function (x) { return [x.tri, "<ul>" + x.items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + '</ul><div class="video">' + icon("clock", 18) + " Video coming soon</div>"]; });
-    if (k === "complications") items = C.complications.map(function (x) { return [x.t, "<p>" + esc(x.d) + '</p><p class="redtext"><b>When to get help:</b> ' + esc(x.see) + "</p>"]; });
-    if (k === "postpartum") items = C.postpartum.map(function (x) { return [x.t, "<p>" + esc(x.d) + "</p>"]; });
+    if (k === "prepregnancy") items = D.prePregnancy.map(function (x) { return [x.t, "<p>" + esc(x.d) + "</p>"]; });
+    if (k === "scans") items = D.scans.map(function (x) { return [x.t, '<p class="muted">' + t("when") + " " + esc(x.when) + "</p><p>" + esc(x.why) + '</p><p class="small"><b>' + t("prep") + "</b> " + esc(x.prep) + "</p>"]; });
+    if (k === "tablets") items = D.tablets.map(function (x) { return [x.t, "<p><b>" + t("why") + "</b> " + esc(x.why) + "</p><p><b>" + t("how") + "</b> " + esc(x.how) + "</p>" + (x.note ? '<p class="small">' + esc(x.note) + "</p>" : "")]; });
+    if (k === "exercises") items = D.exercises.map(function (x) { return [x.tri, "<ul>" + x.items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + '</ul><div class="video">' + icon("clock", 18) + " " + t("videoSoon") + "</div>"]; });
+    if (k === "complications") items = D.complications.map(function (x) { return [x.t, "<p>" + esc(x.d) + '</p><p class="redtext"><b>' + t("getHelp") + "</b> " + esc(x.see) + "</p>"]; });
+    if (k === "postpartum") items = D.postpartum.map(function (x) { return [x.t, "<p>" + esc(x.d) + "</p>"]; });
 
     var open = !PAID || s.free || state.premium;
     items.forEach(function (it, i) {
@@ -205,12 +208,12 @@
   views.kicks = function () {
     var todayKey = dkey(new Date());
     var n = state.kicks.filter(function (k) { return k.slice(0, 10) === todayKey; }).length;
-    return header("Kick counter", "home") + '<div class="pad stack center">' +
-      '<p class="muted">Get to know your baby\'s usual pattern of movements. Tap each time you feel a movement.</p>' +
-      '<p class="count">' + n + '</p><p class="muted">movements today</p>' +
-      '<button class="btn primary bigbtn" data-act="kick">Baby moved</button>' +
-      '<button class="btn ghost" data-act="kickreset">Reset today</button>' +
-      '<section class="card red left"><p class="b">There is no "normal" number for every baby.</p><p>If your baby is moving less than usual, or the pattern changes, go to hospital the same day. Do not wait until tomorrow.</p></section></div>';
+    return header(t("kickTitle"), "home") + '<div class="pad stack center">' +
+      '<p class="muted">' + t("kickIntro") + "</p>" +
+      '<p class="count">' + n + '</p><p class="muted">' + t("movesToday") + '</p>' +
+      '<button class="btn primary bigbtn" data-act="kick">' + t("babyMoved") + '</button>' +
+      '<button class="btn ghost" data-act="kickreset">' + t("resetToday") + '</button>' +
+      '<section class="card red left"><p class="b">' + t("kickWarnT") + '</p><p>' + t("kickWarn") + '</p></section></div>';
   };
 
   views.premium = function () {

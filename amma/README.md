@@ -26,14 +26,15 @@ Data stays on the phone (`localStorage`). There is no server and no account yet.
 
 - `index.html`: app shell
 - `css/styles.css`: design
-- `js/content.js`: **all medical content in one place**, easy for the reviewing doctor to edit
+- `js/content.js`, `js/content_si.js`, `js/content_ta.js`: **all medical content** in English, Sinhala and Tamil (medical terms kept in English in brackets), easy for the reviewing doctor to edit
+- `js/i18n.js`: buttons, menus, help texts and the symptom checker in all three languages
 - `js/app.js`: screens, routing, date calculations
 - `sw.js`, `manifest.json`, `icon.svg`: offline support and home-screen install
 
 ## Before public launch
 
 1. **Medical review:** a consultant obstetrician must review and approve everything in `js/content.js`. Replace `[DOCTOR NAME]`.
-2. **Translations:** Sinhala and Tamil versions of the medical content, by a qualified translator, checked by the doctor. The UI labels already have Sinhala.
+2. **Translations:** the Sinhala and Tamil text is a first draft. Have native speakers check it, and the doctor check the medical meaning.
 3. **Payments (later):** when you add the paid version, connect a real gateway (e.g. PayHere, carrier billing) through a small backend that verifies payment, and remove the demo unlock.
 4. **Accounts and backup:** add sign-in so premium access and data survive a phone change.
 5. **Videos:** record and host the exercise and explainer videos.
