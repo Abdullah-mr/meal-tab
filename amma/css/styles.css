@@ -390,7 +390,7 @@ body { background: var(--bg); }
 /* top bar */
 .appbar { display: flex; align-items: center; gap: 10px; padding: 12px 16px 12px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 3; }
 .logo-ic { display: flex; flex-shrink: 0; }
-.brand { font-size: 24px; font-weight: 800; color: var(--teal); line-height: 1.1; letter-spacing: -.01em; }
+.brand { font-size: 24px; font-weight: 800; color: #267D85; line-height: 1.1; letter-spacing: -.01em; }
 .brandsub { font-size: 12px; color: var(--muted); line-height: 1.2; }
 .lsw { display: flex; border: 1px solid var(--line); border-radius: 12px; background: var(--tint); overflow: hidden; flex-shrink: 0; }
 .lsw button { border: none; background: none; font: 600 13px var(--font); color: var(--muted); min-width: 38px; min-height: 36px; padding: 0 6px; cursor: pointer; }
@@ -457,3 +457,5 @@ body { background: var(--bg); }
 .tabs a[aria-current=page] { color: var(--teal); font-weight: 700; } .tabs a[aria-current=page] svg { background: var(--teal-soft); }
 .updbar { background: var(--teal); }
 @media (max-width: 370px) { .ring2 { width: 116px; height: 116px; } .ring2 .ringtxt b { font-size: 26px; } .lsw button { min-width: 34px; font-size: 12px; } .brand { font-size: 21px; } }
+.biglogo { filter: drop-shadow(0 10px 20px rgba(38,125,133,.25)); }
+.welcome .logo { color: #267D85; }

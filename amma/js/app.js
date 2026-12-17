@@ -25,8 +25,7 @@
     return '<button type="button" class="langbtn" data-act="lang" data-v="' + l[0] + '" aria-pressed="' + (state.lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div>"; }
 
   // Top bar on the four main tabs: logo, name, language switch, profile.
-  var LOGO = '<svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42C10 33 4 25 4 16.5 4 10.6 8.6 6 14.4 6c3.9 0 7.4 2.2 9.6 5.5C26.2 8.2 29.7 6 33.6 6 39.4 6 44 10.6 44 16.5 44 25 38 33 24 42z" fill="#E3F2F1" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round"/>' +
-    '<circle cx="21" cy="17" r="3.6" fill="var(--teal)"/><path d="M14.5 31c0-6 3-9.5 6.5-9.5 2.6 0 4.6 1.6 5.6 4" stroke="var(--teal)" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="27.5" r="4.6" fill="var(--teal)" opacity=".75"/></svg>';
+  var LOGO = '<svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true">  <defs><linearGradient id="mcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#267D85"/><stop offset="1" stop-color="#5EC4B6"/></linearGradient></defs>  <rect width="100" height="100" rx="22" fill="url(#mcg)"/>  <path d="M50 37.5C45 31.5 39.5 29 33.5 29 23.5 29 16 37 16 47.5 16 63.5 31.5 74.5 50 83.5 68.5 74.5 84 63.5 84 47.5 84 37 76.5 29 66.5 29 60.5 29 55 31.5 50 37.5z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>  <circle cx="50" cy="24" r="9.5" fill="none" stroke="#fff" stroke-width="6"/>  <circle cx="42" cy="57.5" r="12" fill="#fff"/>  <path d="M30.5 60C30.5 70.5 39.5 76.5 50 76 57.5 75.6 62.5 72 64 67.6 64.6 65.6 62.8 64.2 61 65.2 56.5 67.6 50 67 46.5 62.5z" fill="#fff"/>  <path d="M61.5 65.5c5-3 7.6-8.4 6-13-1.2-3.4-5.6-3.6-6.6-.9-.7 1.9.6 3.6 2.4 3.4" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/></svg>';
   function appbar() {
     return '<header class="appbar"><span class="logo-ic">' + LOGO + '</span><div class="grow"><p class="brand">MaCare</p><p class="brandsub">අම්මා · அம்மா</p></div>' +
       '<div class="lsw" role="group" aria-label="Language">' + [["en", "EN"], ["si", "සිං"], ["ta", "தமி"]].map(function (l) { return '<button type="button" data-act="lang" data-v="' + l[0] + '" aria-pressed="' + (state.lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div>" +
@@ -108,7 +107,7 @@
     var last = draft.i === m - 1, nextBtn = '<button class="btn primary" type="submit">' + (last ? t("finish") : t("next")) + "</button>";
     var h = '<form id="ob" class="pad stack obform" novalidate>' + top;
     if (step === "lang") {
-      h += '<div class="welcome"><div class="bump" aria-hidden="true">' + icon("heart", 44) + '</div><p class="logo">MaCare <span>අම්මා · அம்மா</span></p><h1 class="big">' + t("welcome") + '</h1><p class="muted">' + t("welcomeSub") + "</p></div>" +
+      h += '<div class="welcome"><div class="biglogo">' + LOGO.replace('width="40" height="40"', 'width="96" height="96"') + '</div><p class="logo">MaCare <span>අම්මා · அம்மா</span></p><h1 class="big">' + t("welcome") + '</h1><p class="muted">' + t("welcomeSub") + "</p></div>" +
         '<div class="field"><p>' + t("chooseLang") + " · භාෂාව · மொழி</p>" + langPicker() + "</div>" + err +
         '<button class="btn primary" type="submit">' + (m === 1 ? t("finish") : t("start")) + "</button>" +
         '<p class="muted small center">' + t("privacy") + "</p>";
