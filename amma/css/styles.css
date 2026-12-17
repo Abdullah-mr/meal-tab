@@ -1,15 +1,15 @@
 :root {
-  --bg: #FAF8FF; --card: #FFFFFF; --line: #E9E3F5; --ink: #2A2139; --muted: #625872;
+  --bg: #F4EFFF; --card: #FFFFFF; --line: #DDD2F5; --ink: #2A2139; --muted: #625872;
   --rose: #7E22CE; --rose-soft: #F3E8FF; --peach: #FDBA74; --peach-soft: #FFF1E6; --violet-soft: #EDE9FE; --violet: #6D28D9; --sky-soft: #E0F2FE; --sky: #0369A1;
   --shadow: 0 1px 2px rgba(90, 50, 30, .05), 0 6px 18px rgba(90, 50, 30, .06);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Sinhala", "Iskoola Pota", "Noto Sans Tamil", "Latha", sans-serif;
-  /* Theme: soft lavender in pregnancy ("both", default). Purple is pink and blue mixed,
+  /* Theme: amethyst purple in pregnancy ("both", default). Purple is pink and blue mixed,
      so it fits before anyone knows the baby's sex. "girl" switches to pink, "boy" to blue.
      Red, amber and green stay for health advice only. --teal is the theme's main colour.
      Light surfaces with deep purple text, so everything stays easy to read. */
-  --teal: #6D28D9; --teal-dark: #5B21B6; --teal-soft: #EDE9FE; --tint: #F5F3FF; --tint-line: #DDD6FE;
-  --grad: linear-gradient(140deg, #F5F3FF 0%, #EDE9FE 50%, #DDD6FE 100%); --brand-shadow: rgba(124, 58, 237, .16);
-  --btn-bg: #DDD6FE; --btn-ink: #4C1D95; --card-ink: #2E1065; --card-sub: #5B21B6;
+  --teal: #4C1D95; --teal-dark: #3B0F7A; --teal-soft: #DED0FB; --tint: #E9E0FF; --tint-line: #BBA6F5;
+  --grad: linear-gradient(140deg, #E6DBFF 0%, #C8B4F6 50%, #A78BEA 100%); --brand-shadow: rgba(76, 29, 149, .22);
+  --btn-bg: #A78BEA; --btn-ink: #1E0B47; --card-ink: #1E0B47; --card-sub: #3B0F7A;
   --orange: #EA580C; --orange-soft: #FFEDD5; --orange-ink: #9A3412;
   --red: #DC2626; --red-soft: #FEF2F2; --red-line: #FECACA; --red-ink: #7F1D1D;
   --amber-soft: #FFFBEB; --amber-line: #FCD34D; --amber-ink: #78350F;
@@ -79,7 +79,7 @@ details p + p { margin-top: 8px; }
 .weekcard .wk small { font-size: 16px; font-weight: 500; color: var(--card-sub); }
 .weekcard .b { margin-top: 10px; }
 .prog { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .7); margin: 14px 0 10px; }
-.prog div { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #C4B5FD, #8B5CF6); }
+.prog div { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #BBA6F5, #4C1D95); }
 
 .iconbox { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .iconbox.orange { background: var(--orange-soft); color: var(--orange-ink); }
