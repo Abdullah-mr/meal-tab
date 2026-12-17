@@ -114,3 +114,43 @@ window.I18N = {
     }
   }
 };
+
+// Step-by-step first screens, greetings and offline notice.
+(function (L) {
+  Object.assign(L.en, {
+    welcome: "Welcome", welcomeSub: "A gentle guide for you and your baby, in your own language.", start: "Let's begin", next: "Next", back: "Back", finish: "Start using Amma",
+    stepOf: "Step {n} of {m}", askName: "What should we call you?", namePh: "Your name",
+    planningSub: "Get your body ready", pregnantSub: "Week-by-week guide", postpartumSub: "Recovery and newborn care",
+    askDue: "Has your doctor or midwife given you a due date (EDD)?",
+    eddHint: "If your doctor gave you a due date, please use it. Doctors often change the due date after an ultrasound scan, so use the newest date written in your pregnancy record book.",
+    yesEdd: "Yes, I have a due date", noEdd: "No, I know my last period date",
+    enterEdd: "Your due date (EDD)", enterLmp: "First day of your last period", enterDob: "When was your baby born?",
+    preview: "You are {w} weeks and {d} days pregnant.", previewDue: "Your baby is due around {date}.",
+    badDate: "This date doesn't look right. Please check it.", needDate: "Please choose a date.", needName: "Please enter your name.",
+    gm: "Good morning", ga: "Good afternoon", ge: "Good evening", offline: "You're offline. The guide still works."
+  });
+  Object.assign(L.si, {
+    welcome: "සාදරයෙන් පිළිගනිමු", welcomeSub: "ඔබටත් ඔබේ දරුවාටත් ඔබේම භාෂාවෙන් මෘදු මඟපෙන්වීමක්.", start: "අපි පටන් ගනිමු", next: "ඊළඟ", back: "ආපසු", finish: "Amma භාවිතා කිරීම අරඹන්න",
+    stepOf: "පියවර {n} / {m}", askName: "අපි ඔබට කුමන නමකින් අමතන්නද?", namePh: "ඔබගේ නම",
+    planningSub: "ඔබේ සිරුර සූදානම් කරගන්න", pregnantSub: "සතියෙන් සතියට මඟපෙන්වීම", postpartumSub: "සුවවීම සහ නවජ රැකවරණය",
+    askDue: "ඔබේ වෛද්‍යවරයා හෝ පවුල් සෞඛ්‍ය සේවා නිලධාරිනිය (PHM) ඔබට දරු ප්‍රසූතියට අපේක්ෂිත දිනයක් (EDD) දී තිබේද?",
+    eddHint: "වෛද්‍යවරයා ප්‍රසූත දිනයක් දී ඇත්නම් කරුණාකර එය භාවිතා කරන්න. ස්කෑන් (Ultrasound) පරීක්ෂණයකින් පසු වෛද්‍යවරු බොහෝ විට මෙම දිනය වෙනස් කරති. එබැවින් ඔබේ ගර්භණී වාර්තා පොතේ ලියා ඇති අලුත්ම දිනය භාවිතා කරන්න.",
+    yesEdd: "ඔව්, මට ප්‍රසූත දිනයක් ඇත", noEdd: "නැත, මට අවසන් ඔසප් දිනය දනී",
+    enterEdd: "ඔබේ ප්‍රසූත දිනය (EDD)", enterLmp: "ඔබේ අවසන් ඔසප් වීමේ පළමු දිනය", enterDob: "ඔබේ දරුවා ඉපදුණේ කවදාද?",
+    preview: "ඔබ ගැබ් ගෙන සති {w} යි දින {d} කි.", previewDue: "ඔබේ දරුවා {date} පමණ ඉපදීමට නියමිතයි.",
+    badDate: "මෙම දිනය නිවැරදි නොවන බව පෙනේ. කරුණාකර පරීක්ෂා කරන්න.", needDate: "කරුණාකර දිනයක් තෝරන්න.", needName: "කරුණාකර ඔබගේ නම ඇතුළත් කරන්න.",
+    gm: "සුභ උදෑසනක්", ga: "සුභ දහවලක්", ge: "සුභ සන්ධ්‍යාවක්", offline: "ඔබ අන්තර්ජාලයට සම්බන්ධ නැත. මඟපෙන්වීම තවමත් ක්‍රියා කරයි."
+  });
+  Object.assign(L.ta, {
+    welcome: "வரவேற்கிறோம்", welcomeSub: "உங்களுக்கும் உங்கள் குழந்தைக்கும் உங்கள் மொழியிலேயே ஓர் அன்பான வழிகாட்டி.", start: "தொடங்குவோம்", next: "அடுத்து", back: "பின்செல்", finish: "Amma வைப் பயன்படுத்தத் தொடங்குக",
+    stepOf: "படி {n} / {m}", askName: "உங்களை எப்படி அழைக்கலாம்?", namePh: "உங்கள் பெயர்",
+    planningSub: "உங்கள் உடலைத் தயார்படுத்துங்கள்", pregnantSub: "வாரா வாரம் வழிகாட்டி", postpartumSub: "உடல் மீட்பும் பிறந்த குழந்தை பராமரிப்பும்",
+    askDue: "உங்கள் மருத்துவர் அல்லது குடும்ப நல மருத்துவமாது (PHM) பிரசவ எதிர்பார்ப்புத் தேதியை (EDD) தந்துள்ளாரா?",
+    eddHint: "மருத்துவர் பிரசவத் தேதியைத் தந்திருந்தால் அதையே பயன்படுத்துங்கள். ஸ்கேன் (Ultrasound) பரிசோதனைக்குப் பிறகு மருத்துவர்கள் அடிக்கடி இந்தத் தேதியை மாற்றுவார்கள். எனவே உங்கள் கர்ப்பப் பதிவுப் புத்தகத்தில் எழுதப்பட்டுள்ள புதிய தேதியைப் பயன்படுத்துங்கள்.",
+    yesEdd: "ஆம், என்னிடம் பிரசவத் தேதி உள்ளது", noEdd: "இல்லை, கடைசி மாதவிடாய்த் தேதி தெரியும்",
+    enterEdd: "உங்கள் பிரசவத் தேதி (EDD)", enterLmp: "உங்கள் கடைசி மாதவிடாயின் முதல் நாள்", enterDob: "உங்கள் குழந்தை எப்போது பிறந்தது?",
+    preview: "நீங்கள் {w} வாரங்கள் {d} நாட்கள் கர்ப்பமாக உள்ளீர்கள்.", previewDue: "உங்கள் குழந்தை ஏறக்குறைய {date} அன்று பிறக்கும் என எதிர்பார்க்கப்படுகிறது.",
+    badDate: "இந்தத் தேதி சரியாகத் தெரியவில்லை. சரிபார்க்கவும்.", needDate: "தேதியைத் தேர்ந்தெடுக்கவும்.", needName: "உங்கள் பெயரை உள்ளிடவும்.",
+    gm: "காலை வணக்கம்", ga: "மதிய வணக்கம்", ge: "மாலை வணக்கம்", offline: "இணைய இணைப்பு இல்லை. வழிகாட்டி தொடர்ந்து இயங்கும்."
+  });
+})(window.I18N.L);

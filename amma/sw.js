@@ -1,6 +1,11 @@
-// Offline support: cache the app shell so it works with poor or no signal.
-var CACHE = "amma-v5";
-var FILES = ["./", "./index.html", "./css/styles.css", "./js/content.js", "./js/content_si.js", "./js/content_ta.js", "./js/i18n.js", "./js/firebase-config.js", "./js/auth.js", "./js/app.js", "./manifest.json", "./icon.svg"];
+// Offline and low data: every file is saved on the phone the first time and then
+// served from the phone. Nothing is downloaded again until this file changes
+// (bump CACHE when any app file changes, so phones fetch the new version once).
+var CACHE = "amma-v6";
+var FILES = ["./", "./index.html", "./css/styles.css", "./js/content.js", "./js/content_si.js", "./js/content_ta.js", "./js/i18n.js",
+  "./js/firebase-config.js", "./js/auth.js", "./js/app.js", "./manifest.json", "./icon.svg"];
+// Login library, kept once downloaded (only fetched by phones that need to log in)
+var SDK_HOST = "www.gstatic.com";
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
@@ -14,13 +19,16 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
-  var host = new URL(e.request.url).hostname;
-  if (/googleapis\.com$|firebaseapp\.com$|google\.com$|recaptcha/.test(host) && host !== "fonts.googleapis.com") return;
+  var url = new URL(e.request.url);
+  var mine = url.origin === self.location.origin, sdk = url.hostname === SDK_HOST && url.pathname.indexOf("/firebasejs/") === 0;
+  if (!mine && !sdk) return; // login checks and everything else go straight to the network
   e.respondWith(
-    fetch(e.request).then(function (res) {
-      var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
-      return res;
-    }).catch(function () { return caches.match(e.request); })
+    caches.match(e.request, { ignoreSearch: mine }).then(function (hit) {
+      if (hit) return hit;
+      return fetch(e.request).then(function (res) {
+        if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }
+        return res;
+      }).catch(function () { return mine && e.request.mode === "navigate" ? caches.match("./index.html") : Response.error(); });
+    })
   );
 });

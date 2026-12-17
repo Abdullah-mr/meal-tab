@@ -111,23 +111,32 @@
     try { if (user) localStorage.setItem(SIGNED_KEY, user.phoneNumber || "1"); else localStorage.removeItem(SIGNED_KEY); } catch (e) {}
     emit();
   }
-  A.start = function () {
-    if (!A.on) { A.ready = true; return; }
+  // Low data: a mother who is already signed in on this phone never downloads the login library again.
+  // It is only loaded to log in, sign up, reset a password or sign out.
+  function loadSdk() {
+    if (auth) return Promise.resolve();
     var p = window.firebase ? Promise.resolve() : loadScript(SDK + "firebase-app-compat.js").then(function () { return loadScript(SDK + "firebase-auth-compat.js"); });
-    p.then(function () {
+    return p.then(function () {
       if (!firebase.apps.length) firebase.initializeApp(window.AMMA_FIREBASE);
       auth = firebase.auth();
-      auth.onAuthStateChanged(function (u) {
-        if (pending) return; // a sign-up or reset is still being finished
-        done(u ? { phoneNumber: u.phoneNumber, uid: u.uid, name: u.displayName || "" } : null);
+      return new Promise(function (ok) {
+        var first = true;
+        auth.onAuthStateChanged(function (u) {
+          if (first) { first = false; ok(u); }
+          if (pending) return; // a sign-up or reset is still being finished
+          done(u ? { phoneNumber: u.phoneNumber, uid: u.uid, name: u.displayName || "" } : null);
+        });
       });
-    }).catch(function () {
-      // Offline and the login code could not load: let a mother who signed in before keep using the app.
-      var prev = null; try { prev = localStorage.getItem(SIGNED_KEY); } catch (e) {}
-      done(prev ? { phoneNumber: prev === "1" ? "" : prev, offline: true } : null);
-      if (!prev) { A.msg = "network"; emit(); }
     });
+  }
+  A.start = function () {
+    if (!A.on) { A.ready = true; return; }
+    var prev = null; try { prev = localStorage.getItem(SIGNED_KEY); } catch (e) {}
+    if (prev) { A.ready = true; A.user = { phoneNumber: prev === "1" ? "" : prev, local: true }; return; }
+    loadSdk().catch(function () { done(null); A.msg = "network"; emit(); });
   };
+  // Called before any action that needs Firebase (the login screen buttons).
+  function need() { return loadSdk().catch(function (e) { fail("network"); throw e; }); }
 
   // ---- views ----
   function phoneField(lang) {
@@ -189,6 +198,9 @@
     if (log().length >= MAX_PER_DAY) return fail("daily");
     if (wait()) { emit(); return; }
     A.busy = true; A.msg = ""; emit();
+    need().then(sendNow, function () {});
+  }
+  function sendNow() {
     try { if (verifier) verifier.clear(); } catch (e) {}
     var box = document.getElementById("recaptcha-box");
     if (!box) { box = document.createElement("div"); box.id = "recaptcha-box"; document.body.appendChild(box); }
@@ -257,7 +269,7 @@
       A.form.phone = phone;
       if (mode === "login") {
         A.busy = true; A.msg = ""; emit();
-        auth.signInWithEmailAndPassword(emailFor(phone), pw).then(function () { A.busy = false; A.form = {}; }).catch(fail);
+        need().then(function () { return auth.signInWithEmailAndPassword(emailFor(phone), pw).then(function () { A.busy = false; A.form = {}; }).catch(fail); }, function () {});
         return;
       }
       if (pw.length < MIN_PW) return fail("shortPw");
@@ -267,5 +279,8 @@
     var r = document.getElementById("authResend"); if (r) r.addEventListener("click", sendCode);
   };
 
-  A.signOut = function () { A.mode = "login"; A.msg = ""; if (auth) return auth.signOut(); done(null); };
+  A.signOut = function () {
+    A.mode = "login"; A.msg = "";
+    return loadSdk().then(function () { return auth.signOut(); }).then(function () { done(null); }, function () { fail("network"); });
+  };
 })();

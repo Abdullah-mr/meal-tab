@@ -56,3 +56,11 @@ To switch it on:
 4. Authentication > Settings > SMS region policy: allow only Sri Lanka.
 5. Phone sign-in needs the Blaze (pay-as-you-go) plan. Add test phone numbers under
    Phone > "Phone numbers for testing" to test without real SMS.
+
+## Offline and data use
+
+`sw.js` saves every app file on the phone the first time it opens, then always serves
+them from the phone, so the app opens with no signal and uses no data after the first
+visit (about 50 KB compressed). No web fonts are downloaded; the phone's own Sinhala and
+Tamil fonts are used. **When you change any app file, bump `CACHE` in `sw.js`** (for
+example `amma-v7`) so phones download the new version once.

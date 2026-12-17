@@ -67,22 +67,99 @@
   // ---------- views ----------
   var views = {};
 
+  // ---------- first-time setup, one question per screen ----------
+  var draft = null;
+  function obSteps(d) {
+    var st = ["lang"];
+    if (!d.known) st.push("name", "stage");
+    if (d.stage === "pregnant") st.push("due");
+    if (d.stage === "postpartum") st.push("dob");
+    if (!d.stage) st.push("date"); // not chosen yet: count a date step so "Step x of y" doesn't jump
+    return st;
+  }
+  function startDraft() {
+    var known = !!(state.name && state.stage);
+    draft = { i: 0, known: known, name: state.name, stage: state.stage, dateType: state.date ? state.dateType : "", date: state.date, babyDob: state.babyDob, err: "" };
+  }
+  function dateLimits(kind) {
+    var n = today().getTime();
+    if (kind === "edd") return [dkey(new Date(n - 14 * DAY)), dkey(new Date(n + 300 * DAY))];
+    if (kind === "lmp") return [dkey(new Date(n - 300 * DAY)), dkey(new Date(n))];
+    return [dkey(new Date(n - 730 * DAY)), dkey(new Date(n))];
+  }
+  function dateOk(kind, v) { if (!v) return false; var l = dateLimits(kind); return v >= l[0] && v <= l[1]; }
+  function stageCard(val, ic, sub) {
+    return '<button type="button" class="choice' + (draft.stage === val ? " on" : "") + '" data-ob="stage" data-v="' + val + '"><span class="choiceic">' + icon(ic, 26) + '</span><span><span class="b">' + t(val) + '</span><span class="muted small block">' + t(sub) + "</span></span></button>";
+  }
   views.onboarding = function () {
-    return '<div class="pad stack">' +
-      '<div class="hero"><p class="logo">Amma <span>අම්මා · அம்மா</span></p><p>' + t("tagline") + "</p></div>" +
-      '<div class="field"><p>' + t("chooseLang") + " · භාෂාව · மொழி</p>" + langPicker() + "</div>" +
-      '<form id="ob" class="stack">' +
-      '<label class="field">' + t("yourName") + '<input name="name" required autocomplete="given-name" value="' + esc(state.name) + '"></label>' +
-      '<fieldset class="field"><legend>' + t("whereNow") + "</legend>" +
-      radio("stage", "planning", t("planning")) + radio("stage", "pregnant", t("pregnant")) + radio("stage", "postpartum", t("postpartum")) + "</fieldset>" +
-      '<div id="pregFields" class="stack" hidden><fieldset class="field"><legend>' + t("whichDate") + "</legend>" +
-      radio("dateType", "lmp", t("lmp")) + help("lmp") + radio("dateType", "edd", t("edd")) + help("edd") + "</fieldset>" +
-      '<label class="field">' + t("date") + '<input type="date" name="date" value="' + esc(state.date) + '"></label></div>' +
-      '<div id="dobField" class="field" hidden><label class="field">' + t("babyDob") + '<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label></div>' +
-      '<p id="obmsg" class="redtext" hidden>' + t("chooseStage") + '</p><button class="btn primary" type="submit">' + t("cont") + "</button>" +
-      '<p class="muted small">' + t("privacy") + "</p>" +
-      "</form></div>";
+    if (!draft) startDraft();
+    var steps = obSteps(draft), step = steps[draft.i] || "lang", n = draft.i + 1, m = steps.length;
+    var top = draft.i > 0 ? '<div class="obtop"><button type="button" class="round" data-ob="back" aria-label="' + t("back") + '">' + icon("back", 20) + '</button><span class="muted small">' + tf("stepOf", { n: n, m: m }) + '</span></div><div class="dots">' + steps.map(function (x, i) { return "<span" + (i <= draft.i ? ' class="on"' : "") + "></span>"; }).join("") + "</div>" : "";
+    var err = draft.err ? '<p class="redtext" role="alert">' + t(draft.err) + "</p>" : "";
+    var last = draft.i === m - 1, nextBtn = '<button class="btn primary" type="submit">' + (last ? t("finish") : t("next")) + "</button>";
+    var h = '<form id="ob" class="pad stack obform" novalidate>' + top;
+    if (step === "lang") {
+      h += '<div class="welcome"><div class="bump" aria-hidden="true">' + icon("heart", 44) + '</div><p class="logo">Amma <span>අම්මා · அம்மா</span></p><h1 class="big">' + t("welcome") + '</h1><p class="muted">' + t("welcomeSub") + "</p></div>" +
+        '<div class="field"><p>' + t("chooseLang") + " · භාෂාව · மொழி</p>" + langPicker() + "</div>" + err +
+        '<button class="btn primary" type="submit">' + (m === 1 ? t("finish") : t("start")) + "</button>" +
+        '<p class="muted small center">' + t("privacy") + "</p>";
+    } else if (step === "name") {
+      h += '<h1 class="big">' + t("askName") + '</h1><label class="field"><span class="sr">' + t("yourName") + '</span><input name="name" class="bigin" autocomplete="given-name" placeholder="' + t("namePh") + '" value="' + esc(draft.name) + '"></label>' + err + nextBtn;
+    } else if (step === "stage") {
+      h += '<h1 class="big">' + t("whereNow") + "</h1>" + help("stage") + '<div class="stack">' + stageCard("planning", "cal", "planningSub") + stageCard("pregnant", "heart", "pregnantSub") + stageCard("postpartum", "baby", "postpartumSub") + "</div>" + err;
+    } else if (step === "due") {
+      h += '<h1 class="big">' + t("askDue") + '</h1><div class="hint">' + icon("alert", 22) + "<p>" + t("eddHint") + "</p></div>" +
+        '<div class="stack"><button type="button" class="choice' + (draft.dateType === "edd" ? " on" : "") + '" data-ob="dt" data-v="edd"><span class="choiceic">' + icon("check", 24) + '</span><span class="b">' + t("yesEdd") + "</span></button>" +
+        '<button type="button" class="choice' + (draft.dateType === "lmp" ? " on" : "") + '" data-ob="dt" data-v="lmp"><span class="choiceic">' + icon("cal", 24) + '</span><span class="b">' + t("noEdd") + "</span></button></div>";
+      if (draft.dateType) {
+        var lim = dateLimits(draft.dateType);
+        h += '<label class="field">' + t(draft.dateType === "edd" ? "enterEdd" : "enterLmp") + '<input type="date" name="date" class="bigin" min="' + lim[0] + '" max="' + lim[1] + '" value="' + esc(draft.date) + '"></label>' + help(draft.dateType) +
+          '<div id="preview" aria-live="polite">' + previewHtml() + "</div>" + err + nextBtn;
+      } else h += err;
+    } else if (step === "dob") {
+      var l2 = dateLimits("dob");
+      h += '<h1 class="big">' + t("enterDob") + '</h1><label class="field"><span class="sr">' + t("babyDob") + '</span><input type="date" name="babyDob" class="bigin" min="' + l2[0] + '" max="' + l2[1] + '" value="' + esc(draft.babyDob) + '"></label>' + err + nextBtn;
+    }
+    return h + "</form>";
   };
+  function previewHtml() {
+    if (!dateOk(draft.dateType, draft.date)) return "";
+    var d = parseDate(draft.date), l = draft.dateType === "edd" ? new Date(d.getTime() - 280 * DAY) : d;
+    var days = Math.round((today() - l) / DAY);
+    return '<div class="card ok"><p class="b">' + (days >= 0 ? tf("preview", { w: Math.floor(days / 7), d: days % 7 }) : "") + "</p><p>" + tf("previewDue", { date: fmt(new Date(l.getTime() + 280 * DAY)) }) + "</p></div>";
+  }
+  function obNext() {
+    var steps = obSteps(draft), step = steps[draft.i];
+    draft.err = "";
+    if (step === "name" && !String(draft.name || "").trim()) draft.err = "needName";
+    if (step === "stage" && !draft.stage) draft.err = "chooseStage";
+    if (step === "due") { if (!draft.dateType || !draft.date) draft.err = "needDate"; else if (!dateOk(draft.dateType, draft.date)) draft.err = "badDate"; }
+    if (step === "dob") { if (!draft.babyDob) draft.err = "needDate"; else if (!dateOk("dob", draft.babyDob)) draft.err = "badDate"; }
+    if (draft.err) return render();
+    if (draft.i < steps.length - 1) { draft.i++; return render(); }
+    state.name = String(draft.name || "").trim(); state.stage = draft.stage;
+    if (draft.stage === "pregnant") { state.dateType = draft.dateType; state.date = draft.date; }
+    if (draft.stage === "postpartum") state.babyDob = draft.babyDob;
+    save(); draft = null; location.hash = "#home";
+  }
+  function wireOb(ob) {
+    ob.addEventListener("submit", function (e) { e.preventDefault(); obNext(); });
+    ob.addEventListener("input", function (e) {
+      var el = e.target; if (!el.name) return;
+      draft[el.name] = el.value; draft.err = "";
+      var al = ob.querySelector("[role=alert]"); if (al) al.remove();
+      var pv = document.getElementById("preview"); if (pv && el.name === "date") pv.innerHTML = previewHtml();
+    });
+    ob.querySelectorAll("[data-ob]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-ob"), v = b.getAttribute("data-v"); draft.err = "";
+        if (k === "back") { draft.i = Math.max(0, draft.i - 1); return render(); }
+        if (k === "stage") { draft.stage = v; return obNext(); }
+        if (k === "dt") { if (draft.dateType !== v) draft.date = ""; draft.dateType = v; render(); var di = document.querySelector("#ob input[name=date]"); if (di) di.focus(); }
+      });
+    });
+  }
+
   function radio(name, val, label) {
     var cur = state[name] || (name === "dateType" ? "lmp" : "");
     return '<label class="opt"><input type="radio" name="' + name + '" value="' + val + '"' + (cur === val ? " checked" : "") + "> " + label + "</label>";
@@ -91,7 +168,7 @@
   views.home = function () {
     var p = state.stage === "pregnant" ? preg() : null;
     var h = '<div class="pad stack">' +
-      '<div class="row between"><div><p class="muted">' + t("greet") + '</p><h1 class="big">' + esc(state.name || "Amma") + '</h1></div>' +
+      '<div class="row between"><div><p class="muted">' + t(["gm", "ga", "ge"][new Date().getHours() < 12 ? 0 : new Date().getHours() < 17 ? 1 : 2]) + '</p><h1 class="big">' + esc(state.name || "Amma") + '</h1></div>' +
       '<a class="round" href="#profile" aria-label="Profile">' + icon("baby", 20) + "</a></div>";
 
     if (p && p.week >= 0 && p.week <= 42) {
@@ -236,7 +313,7 @@
       '<form id="pf" class="pad stack" style="padding-top:0">' +
       '<label class="field">' + t("yourName") + '<input name="name" value="' + esc(state.name) + '"></label>' +
       '<fieldset class="field"><legend>' + t("stage") + "</legend>" + radio("stage", "planning", t("planning")) + radio("stage", "pregnant", t("pregnant")) + radio("stage", "postpartum", t("postpartum")) + "</fieldset>" +
-      '<fieldset class="field"><legend>' + t("pregDate") + "</legend>" + radio("dateType", "lmp", t("lmp")) + help("lmp") + radio("dateType", "edd", t("edd")) + help("edd") + '<input type="date" name="date" aria-label="' + t("date") + '" value="' + esc(state.date) + '"></fieldset>' +
+      '<fieldset class="field"><legend>' + t("pregDate") + "</legend>" + radio("dateType", "edd", t("edd")) + help("edd") + radio("dateType", "lmp", t("lmp")) + help("lmp") + '<p class="hint small">' + t("eddHint") + '</p><input type="date" name="date" aria-label="' + t("date") + '" value="' + esc(state.date) + '"></fieldset>' +
       (p ? '<p class="muted small">' + t("dueDate") + ": " + fmt(p.edd) + "</p>" : "") +
       '<div class="field"><label class="field">' + t("babyDob") + '<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label></div>' +
       '<div class="field"><label class="field">' + t("clinicDate") + '<input type="date" name="clinicDate" value="' + esc(state.clinicDate) + '"></label></div>' +
@@ -271,38 +348,27 @@
       return '<a href="#' + n[0] + '"' + (name === n[0] ? ' aria-current="page"' : "") + ">" + icon(n[2], 22) + "<span>" + n[1] + "</span></a>";
     }).join("");
     window.scrollTo(0, 0);
+    netNote();
     wire(name);
   }
 
   function formData(f) { var o = {}; new FormData(f).forEach(function (v, k) { o[k] = v; }); return o; }
   function wire(name) {
     var ob = document.getElementById("ob");
-    if (ob) {
-      var sync = function () {
-        var st = (ob.querySelector("input[name=stage]:checked") || {}).value;
-        document.getElementById("pregFields").hidden = st !== "pregnant";
-        document.getElementById("dobField").hidden = st !== "postpartum";
-      };
-      ob.addEventListener("change", sync); sync();
-      ob.addEventListener("submit", function (e) {
-        e.preventDefault(); var d = formData(ob);
-        if (!d.stage) { var m = document.getElementById("obmsg"); m.hidden = false; return; }
-        Object.assign(state, d); save(); location.hash = "#home";
-      });
-    }
+    if (ob) wireOb(ob);
     var pf = document.getElementById("pf");
     if (pf) pf.addEventListener("submit", function (e) { e.preventDefault(); Object.assign(state, formData(pf)); save(); location.hash = "#home"; });
     app.querySelectorAll("[data-act]").forEach(function (b) {
       b.addEventListener("click", function () {
         var a = b.getAttribute("data-act");
-        if (a === "lang") { if (window.AMMA_AUTH && window.AMMA_AUTH.keep) window.AMMA_AUTH.keep(); var f = document.getElementById("ob") || document.getElementById("pf"); if (f) Object.assign(state, formData(f)); state.lang = b.getAttribute("data-v"); save(); render(); return; }
+        if (a === "lang") { if (window.AMMA_AUTH && window.AMMA_AUTH.keep) window.AMMA_AUTH.keep(); var f = document.getElementById("pf"); if (f) Object.assign(state, formData(f)); state.lang = b.getAttribute("data-v"); save(); render(); return; }
         if (a === "unlock") { state.premium = true; save(); render(); }
         if (a === "kick") { state.kicks.push(dkey(new Date()) + "T" + new Date().toTimeString().slice(0, 8)); state.kicks = state.kicks.slice(-500); save(); render(); }
         if (a === "kickreset") { var k = dkey(new Date()); state.kicks = state.kicks.filter(function (x) { return x.slice(0, 10) !== k; }); save(); render(); }
         if (a === "signout" && b.getAttribute("data-sure") !== "1") { b.setAttribute("data-sure", "1"); b.textContent = window.AMMA_AUTH.s(state.lang, "signOutSure"); return; }
         if (a === "signout") { window.AMMA_AUTH.signOut(); return; }
         if (a === "reset" && b.getAttribute("data-sure") !== "1") { b.setAttribute("data-sure", "1"); b.textContent = t("tapAgain"); return; }
-        if (a === "reset") { try { localStorage.removeItem(KEY); } catch (e) {} state = Object.assign({}, defaults); location.hash = "#onboarding"; }
+        if (a === "reset") { try { localStorage.removeItem(KEY); } catch (e) {} state = Object.assign({}, defaults); draft = null; location.hash = "#onboarding"; }
       });
     });
   }
@@ -313,11 +379,14 @@
     box.hidden = !open; b.setAttribute("aria-expanded", String(open));
     b.querySelector("span").textContent = open ? t("hideHelp") : t("help");
   });
+  // Small notice when there is no internet; the app keeps working from the phone.
+  function netNote() { var o = document.getElementById("offline"); if (!o) return; o.textContent = t("offline"); o.hidden = navigator.onLine !== false; }
+  window.addEventListener("online", netNote); window.addEventListener("offline", netNote);
   window.addEventListener("hashchange", render);
   if (window.AMMA_AUTH) {
     // After sign-up, keep the name and stage and ask for the dates next.
-    window.AMMA_AUTH.onSignup(function (u) { state.name = u.name; state.stage = u.stage; save(); location.hash = "#onboarding"; });
+    window.AMMA_AUTH.onSignup(function (u) { state.name = u.name; state.stage = u.stage; save(); draft = null; location.hash = "#onboarding"; });
     window.AMMA_AUTH.onChange(function () { var u = window.AMMA_AUTH.user; if (u && u.name && !state.name) { state.name = u.name; save(); } render(); }); window.AMMA_AUTH.start(); }
   render();
-  try { if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
+  try { if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
 })();
