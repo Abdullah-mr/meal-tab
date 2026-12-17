@@ -71,7 +71,7 @@
       radio("dateType", "lmp", "First day of my last period") + radio("dateType", "edd", "My due date (EDD)") + "</fieldset>" +
       '<label class="field">Date<input type="date" name="date" value="' + esc(state.date) + '"></label></div>' +
       '<label id="dobField" class="field" hidden>Baby\'s date of birth<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label>' +
-      '<button class="btn primary" type="submit">Continue</button>' +
+      '<p id="obmsg" class="redtext" hidden>Please choose where you are now.</p><button class="btn primary" type="submit">Continue</button>' +
       '<p class="muted small">Your details stay on this phone. This app is for awareness and does not replace your clinic.</p>' +
       "</form></div>";
   };
@@ -266,7 +266,7 @@
       ob.addEventListener("change", sync); sync();
       ob.addEventListener("submit", function (e) {
         e.preventDefault(); var d = formData(ob);
-        if (!d.stage) { alert("Please choose where you are now."); return; }
+        if (!d.stage) { var m = document.getElementById("obmsg"); m.hidden = false; return; }
         Object.assign(state, d); save(); location.hash = "#home";
       });
     }
@@ -278,12 +278,13 @@
         if (a === "unlock") { state.premium = true; save(); render(); }
         if (a === "kick") { state.kicks.push(dkey(new Date()) + "T" + new Date().toTimeString().slice(0, 8)); state.kicks = state.kicks.slice(-500); save(); render(); }
         if (a === "kickreset") { var k = dkey(new Date()); state.kicks = state.kicks.filter(function (x) { return x.slice(0, 10) !== k; }); save(); render(); }
-        if (a === "reset" && confirm("Delete all your details from this phone?")) { try { localStorage.removeItem(KEY); } catch (e) {} state = Object.assign({}, defaults); location.hash = "#onboarding"; }
+        if (a === "reset" && b.getAttribute("data-sure") !== "1") { b.setAttribute("data-sure", "1"); b.textContent = "Tap again to delete everything"; return; }
+        if (a === "reset") { try { localStorage.removeItem(KEY); } catch (e) {} state = Object.assign({}, defaults); location.hash = "#onboarding"; }
       });
     });
   }
 
   window.addEventListener("hashchange", render);
   render();
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
+  try { if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
 })();
