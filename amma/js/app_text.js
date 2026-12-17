@@ -1,0 +1,48 @@
+// Feedback, install prompt, privacy and disclaimer text. English, Sinhala, Tamil.
+(function (L) {
+  Object.assign(L.en, {
+    fbTitle: "Send feedback", fbBanner: "Testing Amma? Tell us what you think", fbHow: "How easy is the app to use?", fbEasy: "Easy", fbOk: "OK", fbHard: "Hard",
+    fbAsk: "What should we improve? What was confusing?", fbSendWa: "Send on WhatsApp", fbSendForm: "Open the feedback form", fbShare: "Share feedback", fbThanks: "Thank you! Your feedback helps mothers like you.",
+    fbNote: "Only what you type here is sent. Your health details stay on this phone.",
+    inTitle: "Install Amma on your phone", inSub: "Opens like an app and works with no internet.", inBtn: "Install", inLater: "Not now", inIos: "Tap the Share button, then \"Add to Home Screen\".",
+    pvTitle: "Privacy and safety", pvLink: "Privacy and safety",
+    disc: "Amma gives general information for awareness. It does not replace your doctor, midwife or clinic. In an emergency, call 1990 or go to the nearest hospital.",
+    pv: [
+      "Your name, dates, notes and logs are saved only on this phone. We cannot see them.",
+      "If you create an account, your mobile number is stored securely by Google Firebase so you can log in. We never share or sell it.",
+      "Feedback is sent only when you choose to, and only what you type.",
+      "Videos open on YouTube, which has its own privacy policy.",
+      "To delete everything, go to Profile and tap \"{del}\"."
+    ], pvContact: "Questions:"
+  });
+  Object.assign(L.si, {
+    fbTitle: "අදහස් එවන්න", fbBanner: "Amma පරීක්ෂා කරනවාද? ඔබේ අදහස අපට කියන්න", fbHow: "ඇප් එක භාවිතය කොතරම් පහසුද?", fbEasy: "පහසුයි", fbOk: "හොඳයි", fbHard: "අමාරුයි",
+    fbAsk: "අප වැඩිදියුණු කළ යුත්තේ කුමක්ද? ව්‍යාකූල වූයේ කුමක්ද?", fbSendWa: "WhatsApp හරහා යවන්න", fbSendForm: "අදහස් පෝරමය විවෘත කරන්න", fbShare: "අදහස් බෙදාගන්න", fbThanks: "ස්තූතියි! ඔබේ අදහස් ඔබ වැනි මව්වරුන්ට උපකාරී වේ.",
+    fbNote: "යවන්නේ ඔබ මෙහි ලියන දේ පමණි. ඔබේ සෞඛ්‍ය තොරතුරු මෙම දුරකථනයේම රැඳේ.",
+    inTitle: "Amma ඔබේ දුරකථනයට ස්ථාපනය කරන්න", inSub: "ඇප් එකක් ලෙස විවෘත වන අතර අන්තර්ජාලය නැතිවද ක්‍රියා කරයි.", inBtn: "ස්ථාපනය", inLater: "පසුව", inIos: "Share බොත්තම ඔබා, \"Add to Home Screen\" තෝරන්න.",
+    pvTitle: "පෞද්ගලිකත්වය සහ ආරක්ෂාව", pvLink: "පෞද්ගලිකත්වය සහ ආරක්ෂාව",
+    disc: "Amma දැනුවත් කිරීම සඳහා සාමාන්‍ය තොරතුරු ලබා දෙයි. එය ඔබේ වෛද්‍යවරයා, PHM මහත්මිය හෝ සායනය වෙනුවට නොවේ. හදිසි අවස්ථාවකදී 1990 අමතන්න, නැතහොත් ළඟම රෝහලට යන්න.",
+    pv: [
+      "ඔබේ නම, දින, සටහන් සහ ලොග් සුරැකෙන්නේ මෙම දුරකථනයේ පමණි. අපට ඒවා දැකිය නොහැක.",
+      "ඔබ ගිණුමක් සාදන්නේ නම්, ඇතුල් වීමට හැකි වන සේ ඔබේ ජංගම අංකය Google Firebase මගින් ආරක්ෂිතව ගබඩා කෙරේ. අපි එය කිසිවිටෙක බෙදා හරින්නේ හෝ විකුණන්නේ නැත.",
+      "අදහස් යවන්නේ ඔබ තෝරාගත් විට පමණක්, ඔබ ලියන දේ පමණි.",
+      "වීඩියෝ YouTube හි විවෘත වේ; එයට තමන්ගේම පෞද්ගලිකත්ව ප්‍රතිපත්තියක් ඇත.",
+      "සියල්ල මකා දැමීමට Profile වෙත ගොස් \"{del}\" ඔබන්න."
+    ], pvContact: "ප්‍රශ්න:"
+  });
+  Object.assign(L.ta, {
+    fbTitle: "கருத்து அனுப்பு", fbBanner: "Amma-வை சோதிக்கிறீர்களா? உங்கள் கருத்தைச் சொல்லுங்கள்", fbHow: "செயலியைப் பயன்படுத்துவது எவ்வளவு எளிது?", fbEasy: "எளிது", fbOk: "பரவாயில்லை", fbHard: "கடினம்",
+    fbAsk: "எதை மேம்படுத்த வேண்டும்? எது குழப்பமாக இருந்தது?", fbSendWa: "WhatsApp-இல் அனுப்பு", fbSendForm: "கருத்துப் படிவத்தைத் திற", fbShare: "கருத்தைப் பகிர்", fbThanks: "நன்றி! உங்கள் கருத்து உங்களைப் போன்ற தாய்மாருக்கு உதவும்.",
+    fbNote: "நீங்கள் இங்கே எழுதுவது மட்டுமே அனுப்பப்படும். உங்கள் சுகாதார விவரங்கள் இந்தத் தொலைபேசியிலேயே இருக்கும்.",
+    inTitle: "Amma-வை உங்கள் தொலைபேசியில் நிறுவுங்கள்", inSub: "செயலி போலத் திறக்கும், இணையம் இல்லாமலும் இயங்கும்.", inBtn: "நிறுவு", inLater: "பிறகு", inIos: "Share பொத்தானை அழுத்தி, \"Add to Home Screen\" தேர்ந்தெடுக்கவும்.",
+    pvTitle: "தனியுரிமையும் பாதுகாப்பும்", pvLink: "தனியுரிமையும் பாதுகாப்பும்",
+    disc: "Amma விழிப்புணர்வுக்கான பொதுவான தகவல்களைத் தருகிறது. இது உங்கள் மருத்துவர், PHM மருத்துவமாது அல்லது கிளினிக்கிற்கு மாற்றானது அல்ல. அவசரநிலையில் 1990 அழையுங்கள் அல்லது அருகிலுள்ள மருத்துவமனைக்குச் செல்லுங்கள்.",
+    pv: [
+      "உங்கள் பெயர், தேதிகள், குறிப்புகள், பதிவுகள் இந்தத் தொலைபேசியில் மட்டுமே சேமிக்கப்படும். அவற்றை எங்களால் பார்க்க முடியாது.",
+      "நீங்கள் கணக்கு உருவாக்கினால், உள்நுழைவதற்காக உங்கள் கைபேசி எண் Google Firebase-இல் பாதுகாப்பாகச் சேமிக்கப்படும். அதை நாங்கள் ஒருபோதும் பகிரவோ விற்கவோ மாட்டோம்.",
+      "நீங்கள் விரும்பும்போது மட்டுமே, நீங்கள் எழுதுவது மட்டுமே கருத்தாக அனுப்பப்படும்.",
+      "காணொளிகள் YouTube-இல் திறக்கும்; அதற்குத் தனியான தனியுரிமைக் கொள்கை உள்ளது.",
+      "அனைத்தையும் அழிக்க, Profile-க்குச் சென்று \"{del}\" என்பதை அழுத்துங்கள்."
+    ], pvContact: "கேள்விகள்:"
+  });
+})(window.I18N.L);

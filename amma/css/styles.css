@@ -281,3 +281,9 @@ ul.rem li.past, ul.rem li.done { opacity: .55; }
 .qagrid { gap: 4px 6px; }
 .focus { padding: 10px 12px; }
 .pills { gap: 6px; } .tpill { min-height: 38px; padding: 0 12px; font-size: 13.5px; }
+/* test launch */
+.banner { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--tint-line); border-radius: 18px; padding: 10px 12px; box-shadow: var(--shadow); }
+.banner .btn.sm { width: auto; min-height: 40px; padding: 0 14px; font-size: 14px; }
+.banner .x { background: none; border: none; font-size: 22px; color: var(--muted); width: 32px; height: 40px; cursor: pointer; }
+.testbar { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 10px; border-radius: 14px; background: var(--peach-soft); color: var(--orange-ink); font-size: 14px; font-weight: 600; text-align: center; }
+textarea { font: 400 16px var(--font); border: 1.5px solid #E6D3C7; border-radius: 16px; padding: 12px 14px; resize: vertical; }

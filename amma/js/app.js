@@ -187,7 +187,7 @@
       var dob = parseDate(state.babyDob), age = dob ? Math.floor((today() - dob) / DAY / 7) : null;
       h += '<a class="weekcard" href="#learn/postpartum"><span class="tag">' + t("afterBirth") + '</span><p class="wk sm">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '<span class="chev" aria-hidden="true">›</span></p><p class="size">' + esc(TOOLS.msText() || t("afterSub")) + "</p></a>";
     }
-    h += TOOLS.homeFocus(p) + TOOLS.quickActions(p) + TOOLS.todayStrip();
+    h += TOOLS.homeFocus(p) + TOOLS.quickActions(p) + TOOLS.todayStrip() + installBanner() + testBanner();
     return h + "</div>";
   };
   function tile(href, ic, x) { var title = esc(x[0]), sub = esc(x[1]); return '<a class="card tile" href="' + href + '">' + icon(ic, 24, "ic teal") + '<p class="b">' + title + '</p><p class="muted small">' + sub + "</p></a>"; }
@@ -236,7 +236,7 @@
       h += '<a class="card row" href="#learn/' + k + '">' + icon(open ? "book" : "lock", 22, "ic teal") + '<div class="grow"><p class="b">' + secTitle(k) + '</p></div>' + (!PAID ? "" : s.free ? '<span class="pill free">FREE</span>' : open ? "" : '<span class="pill">' + t("premium") + "</span>") + "</a>";
     });
     h += '<a class="card row" href="#symptoms">' + icon("warn", 22, "ic red") + '<div class="grow"><p class="b">' + t("symChecker") + '</p></div></a>';
-    return h + '<p class="muted small">' + t("reviewed") + " " + esc(C.reviewer) + ".</p></div>";
+    return h + '<p class="muted small">' + t("reviewed") + " " + esc(C.reviewer) + ".</p><p class=\"muted small\">" + t("disc") + ' <a href="#privacy">' + t("pvLink") + "</a></p></div>";
   };
 
   // ---------- YouTube video cards (open on YouTube; nothing loads until tapped) ----------
@@ -308,7 +308,9 @@
       '<div class="field"><label class="field">' + t("clinicDate") + '<input type="date" name="clinicDate" value="' + esc(state.clinicDate) + '"></label></div>' +
       '<label class="field">' + t("clinicName") + '<input name="clinicPlace" placeholder="' + t("clinicPh") + '" value="' + esc(state.clinicPlace) + '"></label>' + TOOLS.profileFields() +
       '<button class="btn primary" type="submit">' + t("save") + "</button>" +
-      '<button class="btn ghost" type="button" data-act="reset">' + t("deleteData") + "</button></form>" + account();
+      '<button class="btn ghost" type="button" data-act="reset">' + t("deleteData") + "</button></form>" + account() +
+      '<div class="pad stack" style="padding-top:0"><a class="card row" href="#feedback">' + icon("q", 22, "ic teal") + '<p class="b grow">' + t("fbTitle") + '</p><span aria-hidden="true">›</span></a>' +
+      '<a class="card row" href="#privacy">' + icon("book", 22, "ic teal") + '<p class="b grow">' + t("pvLink") + '</p><span aria-hidden="true">›</span></a><p class="muted small">' + t("disc") + "</p></div>";
   };
 
   function account() {
@@ -323,6 +325,51 @@
     document.documentElement.setAttribute("data-theme", th);
     var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = th === "boy" ? "#BFDBFE" : "#F9A8D4";
   }
+
+  // ---------- test launch: feedback, install prompt, privacy ----------
+  var CFG = window.AMMA_CONFIG || {}, fbRate = "";
+  views.feedback = function () {
+    var r = ["fbEasy", "fbOk", "fbHard"].map(function (k) { return '<button type="button" class="langbtn" data-fb="' + k + '" aria-pressed="' + (fbRate === k) + '">' + t(k) + "</button>"; }).join("");
+    return header(t("fbTitle"), "profile") + '<div class="pad stack"><p class="b">' + t("fbHow") + '</p><div class="langs">' + r + "</div>" +
+      '<label class="field">' + t("fbAsk") + '<textarea id="fbText" rows="5"></textarea></label>' +
+      (CFG.feedbackWhatsApp ? '<button class="btn primary" data-fbsend="wa">' + t("fbSendWa") + "</button>" : "") +
+      (CFG.feedbackForm ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(CFG.feedbackForm) + '">' + t("fbSendForm") + "</a>" : "") +
+      (!CFG.feedbackWhatsApp ? '<button class="btn primary" data-fbsend="share">' + t("fbShare") + "</button>" : "") +
+      '<p id="fbDone" class="oktext" hidden>' + t("fbThanks") + '</p><p class="muted small">' + t("fbNote") + "</p></div>";
+  };
+  function fbMessage() {
+    var p = preg(), txt = (document.getElementById("fbText") || {}).value || "";
+    var ctx = "Amma " + (CFG.version || "") + " · " + state.lang + " · " + (state.stage === "pregnant" && p ? "week " + p.week : state.stage);
+    return "Amma feedback\n" + (fbRate ? t(fbRate) + "\n" : "") + txt + "\n\n(" + ctx + ")";
+  }
+  document.addEventListener("click", function (e) {
+    var r = e.target.closest && e.target.closest("[data-fb]");
+    if (r) { fbRate = r.getAttribute("data-fb"); document.querySelectorAll("[data-fb]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === r)); }); return; }
+    var sb = e.target.closest && e.target.closest("[data-fbsend]"); if (!sb) return;
+    var msg = fbMessage();
+    if (sb.getAttribute("data-fbsend") === "wa") window.open("https://wa.me/" + String(CFG.feedbackWhatsApp).replace(/\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank");
+    else if (navigator.share) navigator.share({ text: msg }).catch(function () {});
+    else window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+    var d = document.getElementById("fbDone"); if (d) d.hidden = false;
+  });
+  views.privacy = function () {
+    return header(t("pvTitle"), "profile") + '<div class="pad stack"><section class="card red"><p class="b">' + t("disc") + '</p></section><section class="card"><ul class="fplist">' +
+      t("pv").map(function (x) { return "<li>" + esc(x.replace("{del}", t("deleteData"))) + "</li>"; }).join("") + "</ul>" +
+      (CFG.contactEmail ? '<p style="margin-top:10px">' + t("pvContact") + ' <a href="mailto:' + esc(CFG.contactEmail) + '">' + esc(CFG.contactEmail) + "</a></p>" : "") + "</section></div>";
+  };
+  // "Install app" prompt: Android Chrome gives an install event; iPhone needs Share > Add to Home Screen.
+  var installEvt = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvt = e; if ((location.hash || "#home") === "#home") render(); });
+  function standalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone; }
+  function installBanner() {
+    var off = false; try { off = localStorage.getItem("amma_install_off") === "1"; } catch (e) {}
+    if (off || standalone()) return "";
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (!installEvt && !ios) return "";
+    return '<div class="banner"><span class="toolic">' + icon("baby", 20) + '</span><div class="grow"><p class="b">' + t("inTitle") + '</p><p class="muted small">' + (installEvt ? t("inSub") : t("inIos")) + "</p></div>" +
+      (installEvt ? '<button class="btn primary sm" data-act="install">' + t("inBtn") + "</button>" : "") + '<button class="x" data-act="installOff" aria-label="' + t("inLater") + '">×</button></div>';
+  }
+  function testBanner() { return CFG.testMode ? '<a class="testbar" href="#feedback">' + icon("q", 18) + " " + t("fbBanner") + " ›</a>" : ""; }
 
   // ---------- router ----------
   var app = document.getElementById("app"), nav = document.getElementById("nav");
@@ -359,6 +406,8 @@
       b.addEventListener("click", function () {
         var a = b.getAttribute("data-act");
         if (a === "lang") { if (window.AMMA_AUTH && window.AMMA_AUTH.keep) window.AMMA_AUTH.keep(); var f = document.getElementById("pf"); if (f) Object.assign(state, formData(f)); state.lang = b.getAttribute("data-v"); save(); render(); return; }
+        if (a === "install" && installEvt) { installEvt.prompt(); installEvt = null; return; }
+        if (a === "installOff") { try { localStorage.setItem("amma_install_off", "1"); } catch (e) {} render(); return; }
         if (a === "unlock") { state.premium = true; save(); render(); }
         if (a === "kick") { state.kicks.push(dkey(new Date()) + "T" + new Date().toTimeString().slice(0, 8)); state.kicks = state.kicks.slice(-500); save(); render(); }
         if (a === "kickreset") { var k = dkey(new Date()); state.kicks = state.kicks.filter(function (x) { return x.slice(0, 10) !== k; }); save(); render(); }
