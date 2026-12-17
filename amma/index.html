@@ -23,7 +23,7 @@
     var z = coarse && w > 600 && target && (sw < 600 || phoneUA) ? w / target : 0;
     d.style.zoom = z ? z.toFixed(3) : "";
     // Inside a zoomed page "100vh" is zoomed too and would add a big empty space at the bottom, so give the real height.
-    if (z) d.style.setProperty("--fullh", (window.innerHeight / z).toFixed(0) + "px"); else d.style.removeProperty("--fullh");
+    if (z) d.style.setProperty("--fullh", Math.floor(window.innerHeight / z) + "px"); else d.style.removeProperty("--fullh");
   }
   fit(); window.addEventListener("resize", fit); window.addEventListener("orientationchange", function () { setTimeout(fit, 200); });
 })();

@@ -197,9 +197,7 @@
       h += '<a class="hero2" href="#learn/postpartum"><p class="hw">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '</p><div class="hgrid"><div class="hfruit">' + window.AMMA_LILY(110) + '</div><p class="grow">' + esc(TOOLS.msText() || t("afterSub")) + "</p></div></a>";
     }
     h += TOOLS.homeFocus(p) + TOOLS.quickActions(p) + TOOLS.todayStrip();
-    if (state.stage === "planning") h += '<section class="stack prepsteps"><h2 class="cap" style="margin:4px 0 0">' + TOOLS.tt("qaPrep") + "</h2>" + CL().prePregnancy.slice(0, 3).map(function (x, i) {
-      return '<a class="card row" href="#learn/prepregnancy"><span class="stepn">' + (i + 1) + '</span><span class="grow"><span class="b block">' + esc(x.t) + '</span><span class="muted small block clamp2">' + esc(x.d) + '</span></span><span class="chev" aria-hidden="true">›</span></a>';
-    }).join("") + "</section>";
+    // (the "before pregnancy" steps live in Guide; Home must fit one screen)
     h += installBanner() + testBanner();
     return h + "</div>";
   };
@@ -411,9 +409,22 @@
       return '<a href="#' + n[0] + '"' + (tab === n[0] ? ' aria-current="page"' : "") + ">" + icon(n[2], 22) + "<span>" + n[1] + "</span></a>";
     }).join("");
     window.scrollTo(0, 0);
+    app.classList.toggle("homefit", name === "home");
+    if (name === "home") fitHome();
     netNote();
     wire(name);
   }
+
+  // Home should fit one screen with no scrolling: step down to .tight, then .tighter, if a short phone needs it.
+  function fitHome() {
+    var home = app.querySelector(".home"); if (!home) return;
+    function fits() { var top = nav.hidden ? window.innerHeight : nav.getBoundingClientRect().top; return home.getBoundingClientRect().bottom + 4 <= top; }
+    if (!fits()) home.classList.add("tight");
+    if (!fits()) home.classList.add("tighter");
+    if (!fits()) home.classList.add("tightest");
+    if (!fits()) app.classList.remove("homefit"); // very small screen: let it scroll rather than hide anything under the tabs
+  }
+  window.addEventListener("resize", function () { if ((location.hash || "#home").replace("#", "") === "home") { var hm = app.querySelector(".home"); if (hm) { hm.classList.remove("tight", "tighter", "tightest"); app.classList.add("homefit"); fitHome(); } } });
 
   function formData(f) { var o = {}; new FormData(f).forEach(function (v, k) { o[k] = v; }); return o; }
   function wire(name) {

@@ -459,3 +459,50 @@ body { background: var(--bg); }
 @media (max-width: 370px) { .ring2 { width: 116px; height: 116px; } .ring2 .ringtxt b { font-size: 26px; } .lsw button { min-width: 34px; font-size: 12px; } .brand { font-size: 21px; } }
 .biglogo { filter: drop-shadow(0 10px 20px rgba(38,125,133,.25)); }
 .welcome .logo { color: #267D85; }
+
+/* ===== Home fits one screen (Mohamed, 2026-12-17: "first page fit in full screen, no need to scroll") =====
+   Compact sizes first; app.js fitHome() adds .tight / .tighter when a short phone still needs less. */
+.app.homefit { padding-bottom: 0; }
+.home { padding: 10px 14px 0; gap: 10px; }
+.hello2 { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.hello2 .name { font-size: 20px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stagechip { flex-shrink: 0; font-size: 12px; padding: 3px 8px; }
+.hero2 { padding: 12px 14px; }
+.hw { font-size: 19px; } .hw small { font-size: 13px; }
+.hgrid { margin-top: 6px; gap: 10px; }
+.ring2 { width: 108px; height: 108px; }
+.ring2 .ringtxt b { font-size: 24px; } .ring2 .ringtxt span { font-size: 10px; }
+.hfruit svg { width: 84px; height: 84px; }
+.hfruit p { font-size: 13px; line-height: 1.35; }
+.duechip { margin-top: 8px; font-size: 12.5px; padding: 4px 9px; }
+.home .focus { padding: 8px 12px; }
+.home .focus .toolic { width: 38px; height: 38px; }
+.home .qagrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.home .qa { flex-direction: column; justify-content: center; align-items: center; text-align: center; min-height: 0; padding: 8px 4px; gap: 4px; }
+.home .qa .qaic { width: 34px; height: 34px; }
+.home .qa .qaic svg { width: 20px; height: 20px; }
+.home .qal { font-size: 12.5px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.home .today { padding: 8px 12px; }
+.home .today .tpill { min-height: 34px; font-size: 14px; }
+.home .nextline { padding: 6px 10px; font-size: 13.5px; }
+.home .testbar { padding: 7px 10px; font-size: 13px; border-radius: 12px; }
+.home .banner { padding: 8px 10px; }
+.home .banner .muted { display: none; }
+/* short phones */
+.home.tight { gap: 8px; padding-top: 8px; }
+.home.tight .hello2 .name { font-size: 18px; }
+.home.tight .ring2 { width: 88px; height: 88px; } .home.tight .ring2 .ringtxt b { font-size: 20px; } .home.tight .ring2 .ringtxt span { font-size: 9px; }
+.home.tight .hfruit svg { width: 64px; height: 64px; }
+.home.tight .hfruit p { font-size: 12.5px; }
+.home.tight .focus .muted { display: none; }
+.home.tight .qa { padding: 6px 4px; } .home.tight .qa .qaic { width: 30px; height: 30px; }
+.home.tighter .duechip { display: none; }
+.home.tighter .hero2 > .row .muted { display: none; }
+.home.tighter .nextline { display: none; }
+.home.tighter .qal { -webkit-line-clamp: 1; }
+.home.tight .focus .feedbtn { min-height: 40px; padding: 6px; }
+.home.tight .focus .row2 { margin-top: 6px; }
+.home.tightest .qa:nth-child(n+4) { display: none; }
+.home.tightest .hello2 { display: none; }
+.home.tight .ring2 .ringtxt span { max-width: 62px; line-height: 1.15; }
+.home.tighter .ring2 .ringtxt span { display: none; }
