@@ -214,3 +214,8 @@ ul.rem li.past, ul.rem li.done { opacity: .55; }
 .remact { display: flex; gap: 8px; flex-shrink: 0; }
 .round.sm { width: 40px; height: 40px; box-shadow: none; color: var(--teal); }
 .checkbtn { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #D6C3B8; background: #fff; color: #D6C3B8; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.langs.two { grid-template-columns: 1fr 1fr; }
+.btn.feedbtn { background: var(--rose-soft); color: var(--rose); border: 1.5px solid #FBCFE8; min-height: 60px; font-size: 17px; }
+.btn.feedbtn:active { background: #FBCFE8; }
+.fplist { padding-left: 20px; margin: 0; } .fplist li { margin: 8px 0; line-height: 1.6; }
+.card.ms > p { margin-top: 10px; }

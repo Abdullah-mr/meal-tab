@@ -7,6 +7,7 @@ window.AmmaTools = function (X) {
   var DAY = 86400000, MIN = 60000;
   var S = function () { return X.state(); };
   function tt(k, o) { var L = window.TOOLS_TEXT, v = (L[S().lang] || L.en)[k]; if (v == null) v = L.en[k]; for (var x in o) v = v.replace("{" + x + "}", o[x]); return v; }
+  function bt(k, o) { var L = window.BABY_TEXT, v = (L[S().lang] || L.en)[k]; if (v == null) v = L.en[k]; if (typeof v === "string") for (var x in o) v = v.replace("{" + x + "}", o[x]); return v; }
   var esc = X.esc, icon = X.icon;
   function now() { return Date.now(); }
   function mmss(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
@@ -104,11 +105,18 @@ window.AmmaTools = function (X) {
   }
 
   // ---------- danger sign checker ----------
-  var picked = {};
+  var picked = {}, who = "me";
+  function signLists() {
+    var L = S().lang;
+    if (S().stage === "postpartum") return who === "baby" ? bt("babySigns") : bt("momSigns");
+    return window.I18N.SYMPTOMS[L] || X.C.symptoms;
+  }
   function symptoms() {
-    var L = S().lang, Sy = (window.I18N.SYMPTOMS[L] || X.C.symptoms);
+    var Sy = signLists(), pp = S().stage === "postpartum";
     function btns(kind) { return Sy[kind].map(function (x, i) { var id = kind + i; return '<button type="button" class="sign ' + kind + '" data-sign="' + id + '" aria-pressed="' + !!picked[id] + '"><span class="tick">' + icon("check", 18) + "</span>" + esc(x) + "</button>"; }).join(""); }
-    return X.header(tt("dTitle"), "home") + '<div class="pad stack"><p class="b">' + tt("dHow") + "</p>" +
+    return X.header(tt("dTitle"), "home") + '<div class="pad stack">' +
+      (pp ? '<div class="langs two" role="group"><button type="button" class="langbtn" data-tool="who" data-v="me" aria-pressed="' + (who === "me") + '">' + bt("dMe") + '</button><button type="button" class="langbtn" data-tool="who" data-v="baby" aria-pressed="' + (who === "baby") + '">' + bt("dBaby") + "</button></div>" : "") +
+      '<p class="b">' + tt("dHow") + "</p>" +
       '<div class="signs">' + btns("red") + btns("amber") + '</div><div id="dResult" aria-live="polite">' + dResult() + "</div>" +
       '<details class="card ok"><summary>' + tt("dNormal") + "</summary><ul>" + Sy.green.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>" +
       '<p class="muted small">' + tt("dNote") + " " + X.t("awareness") + "</p></div>";
@@ -116,7 +124,7 @@ window.AmmaTools = function (X) {
   function dResult() {
     var red = Object.keys(picked).some(function (k) { return picked[k] && k.indexOf("red") === 0; });
     var amber = Object.keys(picked).some(function (k) { return picked[k] && k.indexOf("amber") === 0; });
-    if (red) return '<section class="card red"><h2>' + icon("warn", 22) + " " + tt("dRed") + "</h2><p>" + tt("dRedSub") + "</p>" + callButtons() + "</section>";
+    if (red) return '<section class="card red"><h2>' + icon("warn", 22) + " " + tt("dRed") + "</h2><p>" + (S().stage === "postpartum" && who === "baby" ? bt("babyRedSub") : tt("dRedSub")) + "</p>" + callButtons() + "</section>";
     if (amber) return '<section class="card amber"><h2>' + tt("dAmber") + "</h2><p>" + tt("dAmberSub") + "</p>" + telBtn(S().midwifePhone, tt("dMidwife")) + "</section>";
     return '<p class="muted center">' + tt("dNone") + "</p>";
   }
@@ -128,7 +136,12 @@ window.AmmaTools = function (X) {
     ["c22", "rClinic", 22, 24], ["c26", "rClinic", 26, 28], ["c32", "rClinic", 32, 34], ["c36", "rClinic", 36, 36], ["kick", "rKick", 36, 36],
     ["c38", "rClinic", 38, 38], ["c40", "rClinic", 40, 40], ["p6", "rPhm", 6, 12], ["p22", "rPhm", 22, 24], ["p36", "rPhm", 36, 38]
   ];
-  var POST = [["pp1", "rPhmPost", 0, 5], ["pp2", "rPhmPost", 5, 10], ["pp3", "rPhmPost", 14, 21], ["pp4", "rPhmPost", 42, 49]]; // days after birth
+  // After birth: PHM visits (FHB: two in the first 10 days, one at 11–28 days, one around 42 days),
+  // the 6-week check, and the Sri Lanka EPI vaccine schedule from the CHDR. Days after birth / months of age.
+  var POST = [["pp1", "rPhmPost", 1, 5], ["pp2", "rPhmPost", 6, 10], ["pp3", "rPhmPost", 11, 28], ["pp4", "rPhmPost", 42, 49], ["six", "r6wk", 42, 56]];
+  var VAX = [["v0", "b", 0, "BCG"], ["v2", "m2", 2, "Pentavalent 1, OPV 1, fIPV 1"], ["v4", "m4", 4, "Pentavalent 2, OPV 2"], ["v6", "m6", 6, "Pentavalent 3, OPV 3, fIPV 2"],
+    ["v9", "m9", 9, "MMR 1"], ["v12", "m12", 12, "Live JE"], ["v18", "m18", 18, "DTP, OPV 4"], ["v36", "y3", 36, "MMR 2"], ["v60", "y5", 60, "DT, OPV 5"]];
+  function addMonths(d, m) { var x = new Date(d.getTime()); x.setMonth(x.getMonth() + m); return x; }
   function schedule() {
     var s = S(), out = [];
     if (s.stage === "pregnant") {
@@ -138,10 +151,11 @@ window.AmmaTools = function (X) {
         out.push({ id: r[0], k: r[1], from: new Date(l + r[2] * 7 * DAY), to: new Date(l + (r[3] * 7 + 6) * DAY), when: r[2] === r[3] ? tt("rWeek", { a: r[2] }) : tt("rWeeks", { a: r[2], b: r[3] }) });
       });
     } else if (s.stage === "postpartum" && s.babyDob) {
-      var b = X.parseDate(s.babyDob).getTime();
-      POST.forEach(function (r) { out.push({ id: r[0], k: r[1], from: new Date(b + r[2] * DAY), to: new Date(b + r[3] * DAY), when: "" }); });
+      var bd = X.parseDate(s.babyDob), b = bd.getTime();
+      POST.forEach(function (r) { out.push({ id: r[0], label: r[1] === "r6wk" ? bt("r6wk") : tt(r[1]), from: new Date(b + r[2] * DAY), to: new Date(b + r[3] * DAY), when: "" }); });
+      VAX.forEach(function (r) { var f = addMonths(bd, r[2]); out.push({ id: r[0], label: bt("rVax", { v: r[3] }), from: f, to: new Date(f.getTime() + 13 * DAY), when: bt("ages")[r[1]] + " · " + X.fmt(f).replace(/^\w+, /, ""), vax: true }); });
     }
-    out.forEach(function (x) { if (!x.when) x.when = X.fmt(x.from).replace(/^\w+, /, "") + " – " + X.fmt(x.to).replace(/^\w+, /, ""); });
+    out.forEach(function (x) { if (!x.label) x.label = tt(x.k); if (!x.when) x.when = X.fmt(x.from).replace(/^\w+, /, "") + " – " + X.fmt(x.to).replace(/^\w+, /, ""); });
     return out.sort(function (a, b) { return a.from - b.from; });
   }
   function upcoming() { var t = X.today(), d = S().done || {}; return schedule().filter(function (x) { return x.to >= t && !d[x.id]; }); }
@@ -163,7 +177,7 @@ window.AmmaTools = function (X) {
     var tl = tabList(), up = upcoming().slice(0, 2);
     if (!tl && !up.length) return "";
     return '<section class="card toolcard"><div class="row between"><h2 class="b">' + tt("rHome") + '</h2><a class="small" href="#reminders">' + tt("rAll") + " ›</a></div>" + tl +
-      (up.length ? '<p class="cap" style="margin-top:14px">' + tt("rNext") + "</p>" + up.map(function (x) { return '<p class="nextrow">' + icon("cal", 18) + " <span><b>" + tt(x.k) + '</b> <span class="muted">' + x.when + "</span></span></p>"; }).join("") : "") + "</section>";
+      (up.length ? '<p class="cap" style="margin-top:14px">' + tt("rNext") + "</p>" + up.map(function (x) { return '<p class="nextrow">' + icon("cal", 18) + " <span><b>" + x.label + '</b> <span class="muted">' + x.when + "</span></span></p>"; }).join("") : "") + "</section>";
   }
   // calendar links: the phone's own calendar then reminds her with no data
   function ymd(d) { return X.dkey(d).replace(/-/g, ""); }
@@ -175,7 +189,7 @@ window.AmmaTools = function (X) {
     var tl = tablets();
     if (tl.indexOf("c") >= 0 || tl.indexOf("f") >= 0) ev("am", "Amma: " + tl.filter(function (x) { return x !== "i"; }).map(function (x) { return tt(TAB[x]); }).join(", "), "DTSTART:" + d0 + "T080000", "DTEND:" + d0 + "T081000", "RRULE:FREQ=DAILY;UNTIL=" + tabEnd(), "PT0M");
     if (tl.indexOf("i") >= 0) ev("pm", "Amma: " + tt("rIron"), "DTSTART:" + d0 + "T200000", "DTEND:" + d0 + "T201000", "RRULE:FREQ=DAILY;UNTIL=" + tabEnd(), "PT0M");
-    upcoming().forEach(function (x) { ev(x.id, "Amma: " + tt(x.k), "DTSTART;VALUE=DATE:" + ymd(x.from), "DTEND;VALUE=DATE:" + ymd(new Date(x.from.getTime() + DAY)), "", "-PT15H"); });
+    upcoming().forEach(function (x) { ev(x.id, "Amma: " + x.label, "DTSTART;VALUE=DATE:" + ymd(x.from), "DTEND;VALUE=DATE:" + ymd(new Date(x.from.getTime() + DAY)), "", "-PT15H"); });
     lines.push("END:VCALENDAR");
     return "data:text/calendar;charset=utf-8," + encodeURIComponent(lines.join("\r\n"));
   }
@@ -186,8 +200,8 @@ window.AmmaTools = function (X) {
     var all = schedule();
     if (all.length) h += '<section class="card"><ul class="plain rem">' + all.map(function (x) {
       var past = x.to < t, dn = !!d[x.id];
-      return '<li class="' + (dn ? "done" : past ? "past" : "") + '"><span><b>' + tt(x.k) + '</b><br><span class="muted small">' + x.when + (x.id.indexOf("tt") === 0 ? " · " + tt("rTTnote") : "") + "</span></span>" +
-        '<span class="remact">' + (!dn && !past ? '<a class="round sm" aria-label="' + tt("rCal") + '" target="_blank" rel="noopener" href="' + esc(gcal("Amma: " + tt(x.k), ymd(x.from), ymd(new Date(x.from.getTime() + DAY)))) + '">' + icon("cal", 18) + "</a>" : "") +
+      return '<li class="' + (dn ? "done" : past ? "past" : "") + '"><span><b>' + x.label + '</b><br><span class="muted small">' + x.when + (x.id.indexOf("tt") === 0 ? " · " + tt("rTTnote") : "") + (x.id === "v0" ? " · " + bt("vaxNote") : "") + "</span></span>" +
+        '<span class="remact">' + (!dn && !past ? '<a class="round sm" aria-label="' + tt("rCal") + '" target="_blank" rel="noopener" href="' + esc(gcal("Amma: " + x.label, ymd(x.from), ymd(new Date(x.from.getTime() + DAY)))) + '">' + icon("cal", 18) + "</a>" : "") +
         '<button type="button" class="checkbtn" data-tool="done" data-v="' + x.id + '" aria-pressed="' + dn + '" aria-label="' + tt("rMark") + '">' + icon("check", 18) + "</button></span></li>";
     }).join("") + '</ul><p class="muted small">' + tt("rUseClinic") + "</p></section>";
     if (tl.length || all.length) {
@@ -200,6 +214,51 @@ window.AmmaTools = function (X) {
     return h + "</div>";
   }
 
+  // ---------- baby is born ----------
+  function bornCard() {
+    return '<section class="card toolcard"><div class="row"><span class="toolic">' + icon("baby", 24) + '</span><div><h2 class="b">' + bt("bornQ") + '</h2><p class="muted small">' + bt("bornSub") + "</p></div></div>" +
+      '<details class="mini"><summary>' + bt("bornBtn") + '</summary><label class="field" style="margin-top:8px">' + bt("bornDate") + '<input type="date" id="bornDate" max="' + X.dkey(new Date()) + '" value="' + X.dkey(new Date()) + '"></label>' +
+      '<button class="btn primary" style="margin-top:10px" data-tool="born">' + bt("bornSave") + "</button></details></section>";
+  }
+  function babyAgeDays() { var b = X.parseDate(S().babyDob); return b ? Math.floor((X.today() - b) / DAY) : null; }
+
+  // ---------- feeding log ----------
+  function ago(ms) { var m = Math.max(0, Math.round(ms / MIN)); return m >= 60 ? bt("fH", { h: Math.floor(m / 60), m: m % 60 }) : bt("fM", { m: m }); }
+  function feedSummary() {
+    var f = S().feeds || [], last = f[f.length - 1], k = X.dkey(new Date());
+    var n = f.filter(function (x) { return X.dkey(new Date(x.t)) === k; }).length;
+    if (!last) return '<p class="muted">' + bt("fNone") + "</p>";
+    var side = last.side === "L" ? bt("fLeftW") : bt("fRightW"), other = last.side === "L" ? bt("fRightW") : bt("fLeftW");
+    var long = now() - last.t > 3 * 60 * MIN && (babyAgeDays() || 0) < 28;
+    return '<p class="b">' + bt("fLast", { t: ago(now() - last.t), side: side }) + '</p><p class="muted small">' + bt("fNext", { side: other }) + " · " + bt("fToday", { n: n }) + "</p>" +
+      (long ? '<p class="hint small">' + bt("fLong") + "</p>" : "");
+  }
+  function feedButtons() { return '<div class="row2"><button class="btn feedbtn" data-tool="feed" data-v="L">' + bt("fLeft") + '</button><button class="btn feedbtn" data-tool="feed" data-v="R">' + bt("fRight") + "</button></div>"; }
+  function feedCard() {
+    return '<section class="card toolcard"><div class="row between"><h2 class="b">' + bt("fHome") + '</h2><a class="small" href="#feeds">' + bt("fTitle") + " ›</a></div>" + feedSummary() + feedButtons() + "</section>";
+  }
+  function feeds() {
+    var f = (S().feeds || []).slice(-20).reverse();
+    return X.header(bt("fTitle"), "home") + '<div class="pad stack"><section class="card">' + feedSummary() + feedButtons() + "</section>" +
+      '<p class="muted small">' + bt("fNote") + "</p>" +
+      (f.length ? '<section class="card"><ul class="plain">' + f.map(function (x) { var d = new Date(x.t); return "<li><span>" + X.fmt(d).replace(/^\w+, /, "").replace(/ \d{4}$/, "") + " " + d.toTimeString().slice(0, 5) + "</span><span>" + (x.side === "L" ? bt("fLeft") : bt("fRight")) + "</span></li>"; }).join("") +
+        '</ul><button class="btn ghost" style="margin-top:10px" data-tool="feedUndo">' + bt("fUndo") + "</button></section>" : "") + "</div>";
+  }
+
+  // ---------- family planning ----------
+  function fpCard() { return '<a class="card row toolcard" href="#fp"><span class="toolic violet">' + icon("cal", 24) + '</span><div class="grow"><p class="b">' + bt("fpHome") + '</p><p class="muted small">' + bt("fpHomeSub") + '</p></div><span aria-hidden="true">›</span></a>'; }
+  function fp() {
+    return X.header(bt("fpTitle"), "home") + '<div class="pad stack"><section class="card"><ul class="fplist">' + bt("fp").map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></section>" +
+      '<a class="btn ghost" href="#reminders">' + bt("r6wk") + "</a></div>";
+  }
+
+  // ---------- weekly milestone tip ----------
+  function msCard() {
+    var d = babyAgeDays(); if (d == null || d < 0) return ""; var w = Math.floor(d / 7);
+    var tip = bt("ms").filter(function (r) { return w >= r[0] && w <= r[1]; })[0]; if (!tip) return "";
+    return '<section class="card toolcard ms"><div class="row"><span class="toolic rose">' + icon("baby", 24) + '</span><div><p class="cap" style="margin:0">' + bt("msTitle") + '</p></div></div><p>' + esc(tip[2]) + "</p></section>";
+  }
+
   // ---------- which tools show in which weeks ----------
   function homeCards(p) {
     var s = S(), h = "";
@@ -207,6 +266,13 @@ window.AmmaTools = function (X) {
       if (p.week >= 36) h += ctrHome();
       if (p.week >= 28 && kickOpen(p.week)) h += kickHome();
       if (!s.quickening && p.week < 28) h += quickCard(p.week);
+      if (p.week >= 34) h += bornCard();
+    }
+    if (s.stage === "postpartum") {
+      var d = babyAgeDays();
+      if (d != null && d < 183) h += feedCard();
+      h += msCard();
+      if (d != null && d >= 21 && d <= 84) h += fpCard();
     }
     return h + todayCard();
   }
@@ -238,6 +304,10 @@ window.AmmaTools = function (X) {
     if (a === "ctrStop") { var c = (s.ctr || [])[s.ctr.length - 1]; if (c && !c.e) c.e = now(); }
     if (a === "ctrUndo") (s.ctr || []).pop();
     if (a === "ctrClear") s.ctr = [];
+    if (a === "born") { var bd = document.getElementById("bornDate"); s.stage = "postpartum"; s.babyDob = (bd && bd.value) || X.dkey(new Date()); X.save(); location.hash = "#home"; return X.render(); }
+    if (a === "feed") { s.feeds = (s.feeds || []).concat([{ t: now(), side: v }]).slice(-300); }
+    if (a === "feedUndo") (s.feeds || []).pop();
+    if (a === "who") { who = v; picked = {}; }
     if (a === "tab") { var tk = takenToday(); tk[v] = !tk[v]; }
     if (a === "done") { s.done = s.done || {}; s.done[v] = !s.done[v]; }
     X.save(); X.render();
@@ -256,5 +326,5 @@ window.AmmaTools = function (X) {
     if (c && open && !open.e) { c.textContent = mmss(now() - open.s); var f = document.querySelector("[data-forgot]"); if (f) f.hidden = now() - open.s <= 150000; }
   }, 1000);
 
-  return { views: { kicks: kicks, contractions: contractions, symptoms: symptoms, reminders: reminders }, homeCards: homeCards, weekCards: weekCards, profileFields: profileFields, resetPicked: function () { picked = {}; } };
+  return { views: { kicks: kicks, contractions: contractions, symptoms: symptoms, reminders: reminders, feeds: feeds, fp: fp }, homeCards: homeCards, weekCards: weekCards, profileFields: profileFields, resetPicked: function () { picked = {}; } };
 };
