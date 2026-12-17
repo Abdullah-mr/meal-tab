@@ -1,6 +1,6 @@
 // Settings for the test launch. Fill these in; leave "" to hide that option.
 window.AMMA_CONFIG = {
-  version: "0.9.20-test",
+  version: "0.9.21-test",
   testMode: true,                // shows "Tell us what you think" on Home during the test week
   feedbackWhatsApp: "",          // e.g. "94771234567" (country code, no + or spaces)
   feedbackForm: "",              // e.g. a Google Form link "https://forms.gle/..."

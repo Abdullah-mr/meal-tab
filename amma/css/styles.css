@@ -26,7 +26,7 @@ p { margin: 0; }
 h1, h2 { margin: 0; }
 ul { margin: 8px 0 0; padding-left: 20px; }
 li { margin: 2px 0; }
-.app { max-width: 520px; margin: 0 auto; padding-bottom: calc(96px + env(safe-area-inset-bottom)); min-height: 100vh; }
+.app { max-width: 520px; margin: 0 auto; padding-bottom: calc(96px + env(safe-area-inset-bottom)); min-height: var(--fullh, 100vh); }
 .pad { padding: 16px; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; gap: 12px; align-items: center; }
@@ -156,7 +156,7 @@ details p + p { margin-top: 8px; }
 .linkbtn { background: none; border: none; color: var(--teal); font: 600 15px var(--font); padding: 8px 0; cursor: pointer; text-align: center; }
 
 /* step-by-step setup */
-.obform { min-height: 100vh; padding-top: 16px; }
+.obform { min-height: var(--fullh, 100vh); padding-top: 16px; }
 .obtop { display: flex; align-items: center; justify-content: space-between; }
 .dots { display: flex; gap: 6px; }
 .dots span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
