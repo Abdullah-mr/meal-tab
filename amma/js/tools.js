@@ -8,6 +8,7 @@ window.AmmaTools = function (X) {
   var S = function () { return X.state(); };
   function tt(k, o) { var L = window.TOOLS_TEXT, v = (L[S().lang] || L.en)[k]; if (v == null) v = L.en[k]; for (var x in o) v = v.replace("{" + x + "}", o[x]); return v; }
   function bt(k, o) { var L = window.BABY_TEXT, v = (L[S().lang] || L.en)[k]; if (v == null) v = L.en[k]; if (typeof v === "string") for (var x in o) v = v.replace("{" + x + "}", o[x]); return v; }
+  function bg(k, o) { var L = window.BAG_TEXT, v = (L[S().lang] || L.en)[k]; if (v == null) v = L.en[k]; if (typeof v === "string") for (var x in o) v = v.replace("{" + x + "}", o[x]); return v; }
   var esc = X.esc, icon = X.icon;
   function now() { return Date.now(); }
   function mmss(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
@@ -150,6 +151,11 @@ window.AmmaTools = function (X) {
         if (r[4] === "first" && s.firstBaby === "no") return;
         out.push({ id: r[0], k: r[1], from: new Date(l + r[2] * 7 * DAY), to: new Date(l + (r[3] * 7 + 6) * DAY), when: r[2] === r[3] ? tt("rWeek", { a: r[2] }) : tt("rWeeks", { a: r[2], b: r[3] }) });
       });
+      // hospital bag: pack at 32–34 weeks, or two weeks before an earlier admission date
+      var ad = admitDate(), bagFrom = new Date(l + 32 * 7 * DAY);
+      if (ad && ad - 14 * DAY < bagFrom) bagFrom = new Date(ad.getTime() - 14 * DAY);
+      out.push({ id: "bag", label: bg("rBag"), from: bagFrom, to: new Date(bagFrom.getTime() + 20 * DAY) });
+      if (ad) out.push({ id: "admit" + X.dkey(ad), label: bg("rAdmit"), from: ad, to: ad, when: X.fmt(ad) });
     } else if (s.stage === "postpartum" && s.babyDob) {
       var bd = X.parseDate(s.babyDob), b = bd.getTime();
       POST.forEach(function (r) { out.push({ id: r[0], label: r[1] === "r6wk" ? bt("r6wk") : tt(r[1]), from: new Date(b + r[2] * DAY), to: new Date(b + r[3] * DAY), when: "" }); });
@@ -272,6 +278,8 @@ window.AmmaTools = function (X) {
       if (p.week >= 36) out.push(focusRow("#contractions", "clock", "violet", tt("cHome"), tt("cHomeSub")));
       if (kickOpen(p.week)) out.push(focusRow("#kicks", "heart", "rose", tt("kHome"), tt("kHomeSub")));
       if (p.week >= qWindow().from && (p.week < 28 || s.quickening)) out.push(focusRow("#quick", "heart", "rose", s.quickening ? tt("qaQuick") : tt("qShort"), s.quickening ? X.fmt(X.parseDate(s.quickening)) : tt("qShortSub")));
+      if (p.week >= 28 || admitDate()) out.push(focusRow("#bag", "check", "", bg("title"), (admitDate() ? bg("admitOn", { d: X.fmt(admitDate()) }) + " · " : "") + bagCount()));
+      else if (p.week >= 12) out.push(focusRow("#bag", "cal", "violet", bg("admitAdd"), bg("admitAddSub")));
       if (p.week >= 34) out.push(focusRow("#born", "baby", "", tt("qaBorn"), ""));
     }
     if (s.stage === "postpartum") {
@@ -294,6 +302,27 @@ window.AmmaTools = function (X) {
     h += careRow("#privacy", "lock", "violet", X.t("pvLink"), "");
     return h + '<p class="verline">MaCare ' + X.esc(((window.AMMA_CONFIG || {}).version) || "") + "</p></div>";
   }
+  // ---------- admission date and hospital bag ----------
+  function admitDate() { var s = S(); return s.stage === "pregnant" && s.admitDate ? X.parseDate(s.admitDate) : null; }
+  function admitLine(dl) { return dl === 0 ? bg("admitToday") : dl === 1 ? bg("admitTom") : dl < 0 ? bg("admitPast") : bg("admitIn", { n: dl }); }
+  function bagItems() { return bg("groups").reduce(function (a, g) { return a.concat(g[1]); }, []); }
+  function bagCount() { var b = S().bag || {}, all = bagItems(); return bg("packed", { a: all.filter(function (x) { return b[x[0]]; }).length, b: all.length }); }
+  function bag() {
+    var s = S(), ad = admitDate(), b = s.bag || {}, dl = ad ? Math.round((ad - X.today()) / DAY) : null;
+    var h = X.header(bg("title"), "track") + '<div class="pad stack">';
+    h += '<section class="card"><h2 class="b">' + bg("admitT") + "</h2>" + (ad ? '<p class="admitbig">' + X.fmt(ad) + '</p><p class="muted">' + admitLine(dl) + "</p>" : '<p class="muted small">' + bg("admitHelp") + "</p>") +
+      '<div class="row2" style="margin-top:10px"><input type="date" id="admitIn" value="' + esc(s.admitDate || "") + '"><button class="btn primary" data-tool="admitSave">' + bg("admitSave") + "</button></div>" +
+      (ad && dl >= 0 ? '<a class="btn ghost" style="margin-top:10px" target="_blank" rel="noopener" href="' + esc(gcal("MaCare: " + bg("rAdmit"), ymd(ad), ymd(new Date(ad.getTime() + DAY)))) + '">' + icon("bell", 20) + " " + bg("cal") + "</a>" : "") +
+      (ad ? '<button class="small linkish" style="margin-top:6px" data-tool="admitClear">' + bg("admitClear") + "</button>" : "") + "</section>";
+    h += '<a class="card danger" href="#symptoms"><p class="small">' + bg("goNow") + "</p></a>";
+    h += '<div class="row between"><h2 class="b">' + bg("title") + '</h2><span class="muted small">' + bagCount() + "</span></div>";
+    bg("groups").forEach(function (g) {
+      h += '<section class="card"><h3 class="cap">' + esc(g[0]) + '</h3><div class="checks">' + g[1].map(function (x) {
+        return '<button type="button" class="checkrow" data-tool="bagItem" data-v="' + x[0] + '" aria-pressed="' + !!b[x[0]] + '"><span class="tick">' + icon("check", 18) + "</span>" + esc(x[1]) + "</button>";
+      }).join("") + "</div></section>";
+    });
+    return h + '<p class="muted small">' + bg("draft") + '</p><button class="btn ghost" data-tool="bagClear">' + bg("clear") + "</button></div>";
+  }
   // ---------- compact home ----------
   function focusRow(href, ic, cls, title, sub, extra) {
     return '<div class="focus"><a class="focusmain" href="' + href + '"><span class="toolic ' + cls + '">' + icon(ic, 22) + '</span><span class="grow"><span class="b block">' + title + '</span>' + (sub ? '<span class="muted small block">' + sub + "</span>" : "") + '</span><span class="chev" aria-hidden="true">›</span></a>' + (extra || "") + "</div>";
@@ -302,6 +331,9 @@ window.AmmaTools = function (X) {
   function homeFocus(p) {
     var s = S(), out = [];
     if (s.stage === "pregnant" && p) {
+      var ad = admitDate(), dl = ad ? Math.round((ad - X.today()) / DAY) : null;
+      if (dl != null && dl >= 0 && dl <= 7) out.push(focusRow("#bag", "cal", "violet", admitLine(dl), bagCount()));
+      if (!ad && p.week >= 12 && p.week <= 17) out.push(focusRow("#bag", "cal", "violet", bg("admitAdd"), bg("admitAddSub")));
       if (p.week >= 36) out.push(focusRow("#contractions", "clock", "violet", tt("cHome"), tt("cHomeSub")));
       if (p.week >= 28 && kickOpen(p.week)) out.push(focusRow("#kicks", "heart", "rose", tt("kHome"), tt("kHomeSub")));
       if (!s.quickening && p.week >= qWindow().from && p.week < 28) out.push(focusRow("#quick", "heart", "rose", tt("qShort"), tt("qShortSub")));
@@ -329,6 +361,7 @@ window.AmmaTools = function (X) {
       if (p && p.week >= 34) L.push(qa("#born", "baby", tt("qaBorn")));
       if (p && p.week >= 36) L.push(qa("#contractions", "clock", tt("qaCtr")));
       if (p && kickOpen(p.week)) L.push(qa("#kicks", "heart", tt("qaKicks")));
+      if (p && p.week >= 32) L.push(qa("#bag", "check", bg("qa")));
       if (p && !s.quickening && p.week >= 13 && p.week < 28) L.push(qa("#quick", "heart", tt("qaQuick")));
       L.push(qa("#learn/scans", "scan", tt("qaScans")), qa("#learn/tablets", "pill", tt("qaTabs")), qa("#learn/exercises", "run", tt("qaEx")));
     } else if (s.stage === "postpartum") {
@@ -384,6 +417,7 @@ window.AmmaTools = function (X) {
     var s = S();
     return '<div class="field">' + sexPick("babySex") + "</div>" +'<label class="field">' + tt("pFamily") + '<input name="familyPhone" type="tel" inputmode="tel" value="' + esc(s.familyPhone || "") + '"></label>' +
       '<label class="field">' + tt("pMidwife") + '<input name="midwifePhone" type="tel" inputmode="tel" value="' + esc(s.midwifePhone || "") + '"></label>' +
+      (s.stage === "pregnant" ? '<label class="field">' + bg("admitT") + '<input type="date" name="admitDate" value="' + esc(s.admitDate || "") + '"></label>' : "") +
       (s.stage === "pregnant" ? '<label class="field">' + tt("pQuick") + '<input type="date" name="quickening" value="' + esc(s.quickening || "") + '"></label>' : "");
   }
 
@@ -405,6 +439,10 @@ window.AmmaTools = function (X) {
     if (a === "feedUndo") (s.feeds || []).pop();
     if (a === "who") { who = v; picked = {}; }
     if (a === "tab") { var tk = takenToday(); tk[v] = !tk[v]; }
+    if (a === "bagItem") { s.bag = s.bag || {}; s.bag[v] = !s.bag[v]; }
+    if (a === "bagClear") s.bag = {};
+    if (a === "admitSave") { var ai = document.getElementById("admitIn"); s.admitDate = ai && ai.value ? ai.value : ""; }
+    if (a === "admitClear") s.admitDate = "";
     if (a === "done") { s.done = s.done || {}; s.done[v] = !s.done[v]; }
     X.save(); X.render();
   }
@@ -422,5 +460,5 @@ window.AmmaTools = function (X) {
     if (c && open && !open.e) { c.textContent = mmss(now() - open.s); var f = document.querySelector("[data-forgot]"); if (f) f.hidden = now() - open.s <= 150000; }
   }, 1000);
 
-  return { views: { kicks: kicks, contractions: contractions, symptoms: symptoms, reminders: reminders, feeds: feeds, fp: fp, born: born, quick: quick, track: track, care: care }, tt: tt, homeCards: homeCards, homeFocus: homeFocus, quickActions: quickActions, todayStrip: todayStrip, msText: msText, weekCards: weekCards, profileFields: profileFields, resetPicked: function () { picked = {}; } };
+  return { views: { kicks: kicks, contractions: contractions, symptoms: symptoms, reminders: reminders, feeds: feeds, fp: fp, bag: bag, born: born, quick: quick, track: track, care: care }, tt: tt, homeCards: homeCards, homeFocus: homeFocus, quickActions: quickActions, todayStrip: todayStrip, msText: msText, weekCards: weekCards, profileFields: profileFields, resetPicked: function () { picked = {}; } };
 };

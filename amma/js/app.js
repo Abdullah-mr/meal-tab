@@ -80,18 +80,20 @@
   function obSteps(d) {
     var st = ["lang"];
     if (!d.known) st.push("name", "stage");
-    if (d.stage === "pregnant") st.push("due");
+    if (d.stage === "pregnant") st.push("due", "admit");
     if (d.stage === "postpartum") st.push("dob");
     if (!d.stage) st.push("date"); // not chosen yet: count a date step so "Step x of y" doesn't jump
     return st;
   }
   function startDraft() {
     var known = !!(state.name && state.stage);
-    draft = { i: 0, known: known, name: state.name, stage: state.stage, dateType: state.date ? state.dateType : "", date: state.date, babyDob: state.babyDob, err: "" };
+    draft = { i: 0, known: known, name: state.name, stage: state.stage, dateType: state.date ? state.dateType : "", date: state.date, babyDob: state.babyDob, admitDate: state.admitDate || "", err: "" };
   }
+  function bg(k, o) { var L = window.BAG_TEXT, v = (L[state.lang] || L.en)[k]; if (v == null) v = L.en[k]; for (var x in o) v = v.replace("{" + x + "}", o[x]); return v; }
   function dateLimits(kind) {
     var n = today().getTime();
     if (kind === "edd") return [dkey(new Date(n - 14 * DAY)), dkey(new Date(n + 300 * DAY))];
+    if (kind === "admit") return [dkey(new Date(n - DAY)), dkey(new Date(n + 300 * DAY))];
     if (kind === "lmp") return [dkey(new Date(n - 300 * DAY)), dkey(new Date(n))];
     return [dkey(new Date(n - 730 * DAY)), dkey(new Date(n))];
   }
@@ -124,6 +126,11 @@
         h += '<label class="field">' + t(draft.dateType === "edd" ? "enterEdd" : "enterLmp") + '<input type="date" name="date" class="bigin" min="' + lim[0] + '" max="' + lim[1] + '" value="' + esc(draft.date) + '"></label>' + help(draft.dateType) +
           '<div id="preview" aria-live="polite">' + previewHtml() + "</div>" + err + nextBtn;
       } else h += err;
+    } else if (step === "admit") {
+      var la = dateLimits("admit");
+      h += '<h1 class="big">' + bg("admitT") + '</h1><div class="hint">' + icon("alert", 22) + "<p>" + bg("admitHelp") + "</p></div>" +
+        '<label class="field"><span class="sr">' + bg("admitT") + '</span><input type="date" name="admitDate" class="bigin" min="' + la[0] + '" max="' + la[1] + '" value="' + esc(draft.admitDate) + '"></label>' + err + nextBtn +
+        '<button type="button" class="btn ghost" data-ob="skip">' + bg("admitLater") + "</button>";
     } else if (step === "dob") {
       var l2 = dateLimits("dob");
       h += '<h1 class="big">' + t("enterDob") + '</h1><label class="field"><span class="sr">' + t("babyDob") + '</span><input type="date" name="babyDob" class="bigin" min="' + l2[0] + '" max="' + l2[1] + '" value="' + esc(draft.babyDob) + '"></label>' + err + nextBtn;
@@ -142,11 +149,12 @@
     if (step === "name" && !String(draft.name || "").trim()) draft.err = "needName";
     if (step === "stage" && !draft.stage) draft.err = "chooseStage";
     if (step === "due") { if (!draft.dateType || !draft.date) draft.err = "needDate"; else if (!dateOk(draft.dateType, draft.date)) draft.err = "badDate"; }
+    if (step === "admit" && draft.admitDate && !dateOk("admit", draft.admitDate)) draft.err = "badDate";
     if (step === "dob") { if (!draft.babyDob) draft.err = "needDate"; else if (!dateOk("dob", draft.babyDob)) draft.err = "badDate"; }
     if (draft.err) return render();
     if (draft.i < steps.length - 1) { draft.i++; return render(); }
     state.name = String(draft.name || "").trim(); state.stage = draft.stage;
-    if (draft.stage === "pregnant") { state.dateType = draft.dateType; state.date = draft.date; }
+    if (draft.stage === "pregnant") { state.dateType = draft.dateType; state.date = draft.date; state.admitDate = draft.admitDate || ""; }
     if (draft.stage === "postpartum") state.babyDob = draft.babyDob;
     save(); draft = null; location.hash = "#home";
   }
@@ -163,6 +171,7 @@
         var k = b.getAttribute("data-ob"), v = b.getAttribute("data-v"); draft.err = "";
         if (k === "back") { draft.i = Math.max(0, draft.i - 1); return render(); }
         if (k === "stage") { draft.stage = v; return obNext(); }
+        if (k === "skip") { draft.admitDate = ""; return obNext(); }
         if (k === "dt") { if (draft.dateType !== v) draft.date = ""; draft.dateType = v; render(); var di = document.querySelector("#ob input[name=date]"); if (di) di.focus(); }
       });
     });
@@ -386,7 +395,7 @@
   // ---------- router ----------
   var app = document.getElementById("app"), nav = document.getElementById("nav");
   // Which bottom tab each screen belongs to: Home, Track, Guide (learn), Care.
-  var TAB_OF = { track: "track", kicks: "track", contractions: "track", quick: "track", feeds: "track",
+  var TAB_OF = { track: "track", kicks: "track", contractions: "track", quick: "track", feeds: "track", bag: "track",
     learn: "learn", journey: "learn", week: "learn",
     care: "care", symptoms: "care", reminders: "care", fp: "care", born: "care", profile: "care", feedback: "care", privacy: "care", premium: "care" };
   function render() {
