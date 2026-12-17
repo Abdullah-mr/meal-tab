@@ -47,6 +47,7 @@
   var ICON = {
     back: '<path d="M15 18l-6-6 6-6"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+    home: '<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>', pulse: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', scan: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
     run: '<circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 8M12 13l3 8M8 10h8"/>', pill: '<rect x="7" y="2" width="10" height="20" rx="5"/><path d="M7 12h10"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
@@ -173,12 +174,14 @@
       '<div class="row between hello"><div><p class="muted small">' + t(["gm", "ga", "ge"][hr < 12 ? 0 : hr < 17 ? 1 : 2]) + '</p><h1 class="name">' + esc(state.name || "Amma") + '</h1></div>' +
       '<a class="round" href="#profile" aria-label="' + t("profile") + '">' + icon("baby", 20) + "</a></div>";
     if (p && p.week >= 0 && p.week <= 42) {
-      var pct = Math.min(100, Math.round(p.days / 280 * 100)), toGo = Math.max(0, 40 - p.week);
-      h += '<a class="weekcard" href="#week/' + Math.max(4, p.week) + '">' +
-        '<div class="row between"><span class="tag">' + t("trimester")[p.tri] + '</span><span class="soft">' + toGo + " " + t("toGo") + "</span></div>" +
-        '<p class="wk">' + t("week") + " " + p.week + ' <small>+' + p.dayOfWeek + 'd</small><span class="chev" aria-hidden="true">›</span></p>' +
-        '<p class="size">' + esc(CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin")) + "</p>" +
-        '<div class="prog"><div style="width:' + pct + '%"></div></div><p class="soft">' + t("dueDate") + ": " + fmt(p.edd) + "</p></a>";
+      var pct = Math.min(100, Math.round(p.days / 280 * 100)), toGo = Math.max(0, 40 - p.week), left = Math.max(0, 280 - p.days);
+      var C2 = 263.9, off = (C2 * (1 - pct / 100)).toFixed(1);
+      h += '<a class="weekcard herocard" href="#week/' + Math.max(4, p.week) + '">' +
+        '<div class="herotop"><div class="ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="rbg"/><circle cx="50" cy="50" r="42" class="rfg" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + off + '"/></svg>' +
+        '<div class="ringtxt"><b>' + pct + '%</b><span>' + TOOLS.tt("daysLeft", { n: left }) + "</span></div></div>" +
+        '<div class="grow"><span class="wkpill"><i></i>' + t("week") + " " + p.week + " +" + p.dayOfWeek + "d</span>" +
+        '<p class="herot">' + t("trimester")[p.tri] + '</p><p class="size">' + esc(CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin")) + "</p></div></div>" +
+        '<div class="herofoot"><span>' + TOOLS.tt("weeksLeft", { n: toGo }) + '</span><span class="duepill">' + t("dueDate") + ": " + fmt(p.edd).replace(/ \d{4}$/, "") + "</span></div></a>";
     } else if (state.stage === "pregnant") {
       h += '<a class="card" href="#profile"><p class="b">' + t("addDates") + '</p><p class="muted small">' + t("addDatesSub") + "</p></a>";
     } else if (state.stage === "planning") {
@@ -194,7 +197,7 @@
 
   views.journey = function () {
     var p = preg(), cur = p ? p.week : -1;
-    var h = header(t("journey")) + '<div class="pad stack">' + note() + '<a class="card" href="#learn/prepregnancy"><p class="b">' + t("beforePreg") + '</p><p class="muted">' + t("beforePregSub") + '</p></a>';
+    var h = header(TOOLS.tt("weeksT"), "learn") + '<div class="pad stack">' + note() + '<a class="card" href="#learn/prepregnancy"><p class="b">' + t("beforePreg") + '</p><p class="muted">' + t("beforePregSub") + '</p></a>';
     CL().weeks.forEach(function (r) {
       var on = cur >= r.from && cur <= r.to;
       h += '<a class="card' + (on ? " current" : "") + '" href="#week/' + r.from + '"><p class="b">' + t("weeksLbl") + " " + r.from + "–" + r.to + (on ? " · " + t("youHere") : "") + '</p><p class="muted">' + esc(r.todo) + "</p></a>";
@@ -230,7 +233,8 @@
   function secTitle(k) { return t("secs")[Object.keys(SECTIONS).indexOf(k)]; }
   views.learn = function (arg) {
     if (arg && SECTIONS[arg]) return section(arg);
-    var h = header(t("learn")) + '<div class="pad stack">' + note();
+    var h = header(TOOLS.tt("navGuide")) + '<div class="pad stack">' + note();
+    if (state.stage !== "planning") h += '<a class="card row guidehero" href="#journey">' + icon("cal", 22, "ic teal") + '<div class="grow"><p class="b">' + TOOLS.tt("weeksT") + '</p><p class="muted small">' + TOOLS.tt("weeksSub") + '</p></div><span class="chev" aria-hidden="true">›</span></a>';
     Object.keys(SECTIONS).forEach(function (k) {
       var s = SECTIONS[k], open = !PAID || s.free || state.premium;
       h += '<a class="card row" href="#learn/' + k + '">' + icon(open ? "book" : "lock", 22, "ic teal") + '<div class="grow"><p class="b">' + secTitle(k) + '</p></div>' + (!PAID ? "" : s.free ? '<span class="pill free">FREE</span>' : open ? "" : '<span class="pill">' + t("premium") + "</span>") + "</a>";
@@ -323,7 +327,7 @@
   function applyTheme() {
     var th = state.babySex === "girl" || state.babySex === "boy" ? state.babySex : "both";
     document.documentElement.setAttribute("data-theme", th);
-    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = th === "boy" ? "#BFDBFE" : th === "girl" ? "#F9A8D4" : "#A78BEA";
+    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = th === "boy" ? "#F7F9FF" : th === "girl" ? "#FFF7FA" : "#F4F9F8";
   }
 
   // ---------- test launch: feedback, install prompt, privacy ----------
@@ -373,6 +377,10 @@
 
   // ---------- router ----------
   var app = document.getElementById("app"), nav = document.getElementById("nav");
+  // Which bottom tab each screen belongs to: Home, Track, Guide (learn), Care.
+  var TAB_OF = { track: "track", kicks: "track", contractions: "track", quick: "track", feeds: "track",
+    learn: "learn", journey: "learn", week: "learn",
+    care: "care", symptoms: "care", reminders: "care", fp: "care", born: "care", profile: "care", feedback: "care", privacy: "care", premium: "care" };
   function render() {
     var hash = location.hash.replace(/^#/, "") || "home";
     var parts = hash.split("/"), name = parts[0], arg = parts[1];
@@ -388,8 +396,9 @@
     document.documentElement.lang = state.lang || "en";
     applyTheme();
     nav.hidden = name === "onboarding";
-    nav.innerHTML = [["home", t("home"), "clock"], ["journey", t("journey"), "cal"], ["learn", t("learn"), "book"], ["profile", t("profile"), "baby"]].map(function (n) {
-      return '<a href="#' + n[0] + '"' + (name === n[0] ? ' aria-current="page"' : "") + ">" + icon(n[2], 22) + "<span>" + n[1] + "</span></a>";
+    var tab = TAB_OF[name] || "home";
+    nav.innerHTML = [["home", t("home"), "home"], ["track", TOOLS.tt("navTrack"), "pulse"], ["learn", TOOLS.tt("navGuide"), "book"], ["care", TOOLS.tt("navCare"), "heart"]].map(function (n) {
+      return '<a href="#' + n[0] + '"' + (tab === n[0] ? ' aria-current="page"' : "") + ">" + icon(n[2], 22) + "<span>" + n[1] + "</span></a>";
     }).join("");
     window.scrollTo(0, 0);
     netNote();

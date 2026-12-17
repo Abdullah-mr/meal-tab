@@ -1,15 +1,18 @@
 :root {
-  --bg: #F4EFFF; --card: #FFFFFF; --line: #DDD2F5; --ink: #2A2139; --muted: #625872;
-  --rose: #7E22CE; --rose-soft: #F3E8FF; --peach: #FDBA74; --peach-soft: #FFF1E6; --violet-soft: #EDE9FE; --violet: #6D28D9; --sky-soft: #E0F2FE; --sky: #0369A1;
-  --shadow: 0 1px 2px rgba(90, 50, 30, .05), 0 6px 18px rgba(90, 50, 30, .06);
+  /* Botanical theme (from the Nura design Mohamed chose): deep teal + eucalyptus hero, mint backgrounds,
+     coral and honey accents. No web fonts: system sans for text, the phone's own serif for big headings.
+     Red, amber and green stay for health advice only; the theme never uses them for plain decoration
+     (honey only appears on the dark hero ring, coral only as soft accents). --teal is the main colour.
+     "girl" switches to pink and "boy" to blue after birth (Mohamed's choice). */
+  --bg: #F4F9F8; --card: #FFFFFF; --line: #DCEAE7; --ink: #172A30; --muted: #5C7278;
+  --rose: #C2553A; --rose-soft: #FCEDE8; --peach: #F6BD60; --peach-soft: #FEF4E4; --violet-soft: #E3F0F3; --violet: #1B6B7D; --sky-soft: #E0F2FE; --sky: #0369A1;
+  --shadow: 0 4px 18px rgba(15, 76, 92, .06);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Sinhala", "Iskoola Pota", "Noto Sans Tamil", "Latha", sans-serif;
-  /* Theme: amethyst purple in pregnancy ("both", default). Purple is pink and blue mixed,
-     so it fits before anyone knows the baby's sex. "girl" switches to pink, "boy" to blue.
-     Red, amber and green stay for health advice only. --teal is the theme's main colour.
-     Light surfaces with deep purple text, so everything stays easy to read. */
-  --teal: #4C1D95; --teal-dark: #3B0F7A; --teal-soft: #DED0FB; --tint: #E9E0FF; --tint-line: #BBA6F5;
-  --grad: linear-gradient(140deg, #E6DBFF 0%, #C8B4F6 50%, #A78BEA 100%); --brand-shadow: rgba(76, 29, 149, .22);
-  --btn-bg: #A78BEA; --btn-ink: #1E0B47; --card-ink: #1E0B47; --card-sub: #3B0F7A;
+  --serif: "DM Serif Display", Georgia, "Noto Serif", "Times New Roman", "Noto Sans Sinhala", "Iskoola Pota", "Noto Sans Tamil", "Latha", serif;
+  --teal: #0F4C5C; --teal-dark: #0B3A47; --teal-soft: #E6F2F0; --tint: #EEF6F4; --tint-line: #C9E0DC;
+  --grad: linear-gradient(145deg, #0F4C5C 0%, #155E63 55%, #2D6A4F 100%); --brand-shadow: rgba(15, 76, 92, .22);
+  --btn-bg: #0F4C5C; --btn-ink: #FFFFFF; --card-ink: #FFFFFF; --card-sub: rgba(230, 242, 240, .85);
+  --ring: #F6BD60; --due: #E07A5F; --orb1: rgba(245, 158, 11, .22); --orb2: rgba(224, 122, 95, .22);
   --orange: #EA580C; --orange-soft: #FFEDD5; --orange-ink: #9A3412;
   --red: #DC2626; --red-soft: #FEF2F2; --red-line: #FECACA; --red-ink: #7F1D1D;
   --amber-soft: #FFFBEB; --amber-line: #FCD34D; --amber-ink: #78350F;
@@ -226,15 +229,13 @@ ul.rem li.past, ul.rem li.done { opacity: .55; }
 .fplist { padding-left: 20px; margin: 0; } .fplist li { margin: 8px 0; line-height: 1.6; }
 .card.ms > p { margin-top: 10px; }
 
-/* girl / boy themes */
-[data-theme=girl] { --teal: #BE185D; --teal-dark: #9D174D; --teal-soft: #FCE7F3; --tint: #FDF2F8; --tint-line: #FBCFE8; --bg: #FFF7FA; --line: #F3E1EA;
-  --rose: #DB2777; --rose-soft: #FCE7F3; --grad: linear-gradient(140deg, #FDF2F8 0%, #FCE7F3 45%, #F9A8D4 100%); --brand-shadow: rgba(236, 72, 153, .18);
-  --btn-bg: #F9A8D4; --btn-ink: #831843; --card-ink: #500724; --card-sub: #9D174D; }
-[data-theme=girl] .prog div { background: #F472B6; }
-[data-theme=boy] { --teal: #1D4ED8; --teal-dark: #1E3A8A; --teal-soft: #DBEAFE; --tint: #EFF6FF; --tint-line: #BFDBFE; --bg: #F7F9FF; --line: #E0E7F5;
-  --rose: #0369A1; --rose-soft: #E0F2FE; --grad: linear-gradient(140deg, #EFF6FF 0%, #DBEAFE 45%, #BFDBFE 100%); --brand-shadow: rgba(59, 130, 246, .18);
-  --btn-bg: #BFDBFE; --btn-ink: #1E3A8A; --card-ink: #172554; --card-sub: #1E40AF; }
-[data-theme=boy] .prog div { background: #60A5FA; }
+/* girl / boy themes (after birth): same botanical layout, pink or blue */
+[data-theme=girl] { --teal: #9D174D; --teal-dark: #831843; --teal-soft: #FCE7F3; --tint: #FDF2F8; --tint-line: #FBCFE8; --bg: #FFF7FA; --line: #F3E1EA; --ink: #2B1620; --muted: #6E5562;
+  --rose: #BE185D; --rose-soft: #FCE7F3; --violet: #A21CAF; --violet-soft: #FAE8FF; --grad: linear-gradient(145deg, #9D174D 0%, #BE185D 55%, #DB2777 100%); --brand-shadow: rgba(190, 24, 93, .22);
+  --btn-bg: #BE185D; --btn-ink: #FFFFFF; --card-sub: rgba(253, 242, 248, .88); --ring: #FBCFE8; --due: #F472B6; --orb1: rgba(251, 207, 232, .3); --orb2: rgba(244, 114, 182, .3); }
+[data-theme=boy] { --teal: #1E40AF; --teal-dark: #1E3A8A; --teal-soft: #DBEAFE; --tint: #EFF6FF; --tint-line: #BFDBFE; --bg: #F7F9FF; --line: #E0E7F5; --ink: #152033; --muted: #556078;
+  --rose: #0369A1; --rose-soft: #E0F2FE; --violet: #4338CA; --violet-soft: #E0E7FF; --grad: linear-gradient(145deg, #1E3A8A 0%, #1D4ED8 55%, #2563EB 100%); --brand-shadow: rgba(30, 64, 175, .22);
+  --btn-bg: #1D4ED8; --btn-ink: #FFFFFF; --card-sub: rgba(239, 246, 255, .88); --ring: #BFDBFE; --due: #60A5FA; --orb1: rgba(191, 219, 254, .3); --orb2: rgba(96, 165, 250, .3); }
 .sexpick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .sexpick label { min-height: 50px; display: flex; align-items: center; justify-content: center; text-align: center; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font-weight: 600; font-size: 15px; cursor: pointer; padding: 4px; }
 .sexpick input { position: absolute; opacity: 0; }
@@ -289,3 +290,73 @@ ul.rem li.past, ul.rem li.done { opacity: .55; }
 .banner .x { background: none; border: none; font-size: 22px; color: var(--muted); width: 32px; height: 40px; cursor: pointer; }
 .testbar { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 10px; border-radius: 14px; background: var(--peach-soft); color: var(--orange-ink); font-size: 14px; font-weight: 600; text-align: center; }
 textarea { font: 400 16px var(--font); border: 1.5px solid #E6D3C7; border-radius: 16px; padding: 12px 14px; resize: vertical; }
+
+/* ---------- botanical design (Nura) ---------- */
+body { background: var(--bg); -webkit-tap-highlight-color: transparent; }
+.big, .bar h1, .hello .name, .herot, .weekcard .wk, .welcome .logo, .count { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
+.bar h1 { font-size: 28px; line-height: 1.2; }
+.big { font-size: 30px; }
+.cap { color: #2D6A4F; }
+[data-theme=girl] .cap, [data-theme=boy] .cap { color: var(--teal); }
+.card, .focus, .today, .banner { border-radius: 24px; border-color: rgba(15, 76, 92, .06); box-shadow: var(--shadow); }
+.chev { color: var(--teal); }
+.pad > * { animation: tabFade .28s cubic-bezier(.22, 1, .36, 1); }
+@keyframes tabFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pad > * { animation: none; } }
+
+/* hero week card */
+.weekcard { background: var(--grad); color: var(--card-ink); border-radius: 30px; box-shadow: 0 16px 36px var(--brand-shadow); }
+.weekcard::before { width: 160px; height: 160px; right: -48px; top: -48px; background: var(--orb1); filter: blur(18px); }
+.weekcard::after { width: 140px; height: 140px; left: -40px; right: auto; bottom: -40px; background: var(--orb2); filter: blur(18px); }
+.weekcard .tag { color: var(--ring); }
+.weekcard .chev { color: #fff; }
+.herotop { display: flex; gap: 14px; align-items: center; }
+.ring { position: relative; width: 104px; height: 104px; flex-shrink: 0; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 8; }
+.ring .rbg { stroke: rgba(255, 255, 255, .18); }
+.ring .rfg { stroke: var(--ring); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.4, 0, .2, 1); }
+.ringtxt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ringtxt b { font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1; }
+.ringtxt span { font-size: 10px; font-weight: 700; color: var(--card-sub); margin-top: 4px; line-height: 1.2; max-width: 72px; }
+.wkpill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 12px; font-weight: 700; color: #fff; }
+.wkpill i { width: 6px; height: 6px; border-radius: 50%; background: var(--ring); }
+.herot { font-size: 21px; line-height: 1.25; margin-top: 6px; color: #fff; }
+.herocard .size { font-size: 13.5px; color: var(--card-sub); margin-top: 4px; line-height: 1.45; -webkit-line-clamp: 3; }
+.herofoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .16); font-size: 12.5px; font-weight: 600; color: var(--card-sub); }
+.duepill { background: var(--due); color: #fff; padding: 4px 10px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+.weekcard .size { color: var(--card-sub); }
+.home .weekcard { padding: 18px; border-radius: 28px; }
+
+/* quick actions as pills */
+.qagrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.qa { flex-direction: row; justify-content: flex-start; text-align: left; min-height: 50px; padding: 6px 12px 6px 6px; gap: 8px; border-radius: 999px; background: var(--card); border: 1px solid rgba(15, 76, 92, .1); box-shadow: var(--shadow); color: var(--teal); }
+.qa:active { transform: scale(.97); background: var(--tint); }
+.qaic { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; }
+.qaic svg { width: 19px; height: 19px; }
+.qal { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.qa:nth-child(4n+2) .qaic { background: var(--rose-soft); color: var(--rose); }
+.qa:nth-child(4n+3) .qaic { background: var(--peach-soft); color: #8A5A0B; }
+.qa:nth-child(4n+4) .qaic { background: var(--violet-soft); color: var(--violet); }
+
+/* buttons, pills, chips */
+.btn { border-radius: 18px; }
+.btn.primary { box-shadow: 0 8px 18px var(--brand-shadow); }
+.btn.feedbtn { background: var(--rose-soft); color: var(--rose); }
+.chip { border-radius: 999px; }
+.tpill { border-color: rgba(15, 76, 92, .14); background: var(--tint); }
+.tpill svg { color: var(--muted); }
+.today .cap { color: var(--rose); }
+.toolic.red { background: var(--red-soft); color: var(--red); }
+.carerow { align-items: center; padding: 12px 14px; }
+.guidehero { background: var(--teal-soft); border-color: var(--tint-line); }
+.card.guidehero > .ic { background: var(--teal); color: #fff; width: 46px; height: 46px; padding: 11px; border-radius: 16px; flex-shrink: 0; }
+
+/* bottom tab bar */
+.tabs { border-radius: 26px 26px 0 0; border-top: 1px solid rgba(15, 76, 92, .08); box-shadow: 0 -8px 24px rgba(15, 76, 92, .06); padding: 4px 8px env(safe-area-inset-bottom); }
+.tabs a { font-size: 12.5px; font-weight: 600; }
+.tabs a svg { width: 52px; height: 30px; }
+.tabs a[aria-current=page] svg { background: var(--teal-soft); }
+.round { border-color: rgba(15, 76, 92, .08); }
+.hello .round { background: var(--teal); color: #fff; border: none; box-shadow: 0 8px 18px var(--brand-shadow); }
+@media (max-width: 370px) { .ring { width: 92px; height: 92px; } .ringtxt b { font-size: 24px; } .herot { font-size: 19px; } .qal { font-size: 12.5px; } }

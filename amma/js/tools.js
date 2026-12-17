@@ -264,6 +264,36 @@ window.AmmaTools = function (X) {
     return '<section class="card toolcard ms"><div class="row"><span class="toolic rose">' + icon("baby", 24) + '</span><div><p class="cap" style="margin:0">' + bt("msTitle") + '</p></div></div><p>' + esc(tip[2]) + "</p></section>";
   }
 
+  // ---------- Track and Care tabs ----------
+  // Track: only the tools that are open in her weeks now (same week rules as Home).
+  function track() {
+    var s = S(), p = X.preg(), out = [];
+    if (s.stage === "pregnant" && p) {
+      if (p.week >= 36) out.push(focusRow("#contractions", "clock", "violet", tt("cHome"), tt("cHomeSub")));
+      if (kickOpen(p.week)) out.push(focusRow("#kicks", "heart", "rose", tt("kHome"), tt("kHomeSub")));
+      if (p.week >= qWindow().from && (p.week < 28 || s.quickening)) out.push(focusRow("#quick", "heart", "rose", s.quickening ? tt("qaQuick") : tt("qShort"), s.quickening ? X.fmt(X.parseDate(s.quickening)) : tt("qShortSub")));
+      if (p.week >= 34) out.push(focusRow("#born", "baby", "", tt("qaBorn"), ""));
+    }
+    if (s.stage === "postpartum") {
+      out.push('<div class="focus"><a class="focusmain" href="#feeds"><span class="toolic rose">' + icon("baby", 22) + '</span><span class="grow">' + feedLine() + '</span><span class="chev" aria-hidden="true">›</span></a>' + feedButtons() + "</div>");
+    }
+    var today = todayStrip();
+    return X.header(tt("navTrack")) + '<div class="pad stack"><p class="muted">' + tt("trackSub") + "</p>" + out.join("") + today +
+      (!out.length && !today ? '<div class="card dim">' + tt("trackNone") + "</div>" : "") + "</div>";
+  }
+  function careRow(href, ic, cls, title, sub) { return '<a class="card row carerow" href="' + href + '"><span class="toolic ' + cls + '">' + icon(ic, 22) + '</span><span class="grow"><span class="b block">' + title + '</span>' + (sub ? '<span class="muted small block">' + sub + "</span>" : "") + '</span><span class="chev" aria-hidden="true">›</span></a>'; }
+  function care() {
+    var s = S(), p = X.preg(), h = X.header(tt("navCare")) + '<div class="pad stack"><p class="muted">' + tt("careSub") + "</p>";
+    h += careRow("#symptoms", "warn", "red", tt("qaDanger"), "");
+    h += careRow("#reminders", "bell", "", tt("qaRem"), "");
+    if (s.stage === "pregnant" && p && p.week >= 34) h += careRow("#born", "baby", "rose", tt("qaBorn"), "");
+    if (s.stage === "postpartum") h += careRow("#fp", "cal", "violet", tt("qaFP"), "");
+    h += '<h2 class="cap" style="margin-top:8px">' + tt("setLbl") + "</h2>";
+    h += careRow("#profile", "baby", "", X.t("profile"), "");
+    h += careRow("#feedback", "heart", "rose", X.t("fbTitle"), "");
+    h += careRow("#privacy", "lock", "violet", X.t("pvLink"), "");
+    return h + "</div>";
+  }
   // ---------- compact home ----------
   function focusRow(href, ic, cls, title, sub, extra) {
     return '<div class="focus"><a class="focusmain" href="' + href + '"><span class="toolic ' + cls + '">' + icon(ic, 22) + '</span><span class="grow"><span class="b block">' + title + '</span>' + (sub ? '<span class="muted small block">' + sub + "</span>" : "") + '</span><span class="chev" aria-hidden="true">›</span></a>' + (extra || "") + "</div>";
@@ -307,7 +337,7 @@ window.AmmaTools = function (X) {
       L.push(qa("#learn/prepregnancy", "book", tt("qaPrep")), qa("#learn/tablets", "pill", tt("qaTabs")), qa("#learn/exercises", "run", tt("qaEx")));
     }
     L.push(qa("#reminders", "bell", tt("qaRem")));
-    return '<nav class="qagrid" aria-label="' + tt("tools") + '">' + L.slice(0, 8).join("") + "</nav>";
+    return '<nav class="qagrid" aria-label="' + tt("tools") + '">' + L.slice(0, 6).join("") + "</nav>";
   }
   var SHORT = { f: "sF", c: "sC", i: "sI" };
   function todayStrip() {
@@ -392,5 +422,5 @@ window.AmmaTools = function (X) {
     if (c && open && !open.e) { c.textContent = mmss(now() - open.s); var f = document.querySelector("[data-forgot]"); if (f) f.hidden = now() - open.s <= 150000; }
   }, 1000);
 
-  return { views: { kicks: kicks, contractions: contractions, symptoms: symptoms, reminders: reminders, feeds: feeds, fp: fp, born: born, quick: quick }, homeCards: homeCards, homeFocus: homeFocus, quickActions: quickActions, todayStrip: todayStrip, msText: msText, weekCards: weekCards, profileFields: profileFields, resetPicked: function () { picked = {}; } };
+  return { views: { kicks: kicks, contractions: contractions, symptoms: symptoms, reminders: reminders, feeds: feeds, fp: fp, born: born, quick: quick, track: track, care: care }, tt: tt, homeCards: homeCards, homeFocus: homeFocus, quickActions: quickActions, todayStrip: todayStrip, msText: msText, weekCards: weekCards, profileFields: profileFields, resetPicked: function () { picked = {}; } };
 };
