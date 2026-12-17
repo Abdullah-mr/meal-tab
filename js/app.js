@@ -2,6 +2,8 @@
   "use strict";
   var C = window.CONTENT;
   var KEY = "amma_state_v1";
+  // Everything is free for now. Set PAID = true later to bring back the LKR 999 paywall.
+  var PAID = false;
   var DAY = 86400000;
 
   // ---------- state ----------
@@ -69,12 +71,12 @@
       '<div class="field"><p>' + t("chooseLang") + " · භාෂාව · மொழி</p>" + langPicker() + "</div>" +
       '<form id="ob" class="stack">' +
       '<label class="field">' + t("yourName") + '<input name="name" required autocomplete="given-name" value="' + esc(state.name) + '"></label>' +
-      '<fieldset class="field"><legend>' + t("whereNow") + "</legend>" + help("stage") +
+      '<fieldset class="field"><legend>' + t("whereNow") + "</legend>" +
       radio("stage", "planning", t("planning")) + radio("stage", "pregnant", t("pregnant")) + radio("stage", "postpartum", t("postpartum")) + "</fieldset>" +
       '<div id="pregFields" class="stack" hidden><fieldset class="field"><legend>' + t("whichDate") + "</legend>" +
       radio("dateType", "lmp", t("lmp")) + help("lmp") + radio("dateType", "edd", t("edd")) + help("edd") + "</fieldset>" +
       '<label class="field">' + t("date") + '<input type="date" name="date" value="' + esc(state.date) + '"></label></div>' +
-      '<div id="dobField" class="field" hidden><label class="field">' + t("babyDob") + '<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label>' + help("babyDob") + "</div>" +
+      '<div id="dobField" class="field" hidden><label class="field">' + t("babyDob") + '<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label></div>' +
       '<p id="obmsg" class="redtext" hidden>' + t("chooseStage") + '</p><button class="btn primary" type="submit">' + t("cont") + "</button>" +
       '<p class="muted small">' + t("privacy") + "</p>" +
       "</form></div>";
@@ -146,7 +148,7 @@
       '<section class="card note"><h2 class="cap">To do now</h2><p>' + esc(info.todo) + "</p></section>" +
       '<div class="grid2"><section class="card ok"><h2 class="b">Usually normal</h2><p class="small">' + C.symptoms.green.slice(0, 3).join(", ") + '</p></section>' +
       '<a class="card danger" href="#symptoms"><h2 class="b">See a doctor</h2><p class="small">Bleeding, fewer baby movements, bad headache, leaking fluid</p></a></div>' +
-      (state.premium ? '<a class="card row" href="#learn/exercises">' + icon("run", 24, "ic teal") + '<div><p class="b">Exercises for this stage</p><p class="muted">Safe moves by trimester</p></div></a>' : locked("Exercises and videos for this week")) +
+      (!PAID || state.premium ? '<a class="card row" href="#learn/exercises">' + icon("run", 24, "ic teal") + '<div><p class="b">Exercises for this stage</p><p class="muted">Safe moves by trimester</p></div></a>' : locked("Exercises and videos for this week")) +
       "</div>";
   };
 
@@ -163,10 +165,10 @@
     if (arg && SECTIONS[arg]) return section(arg);
     var h = header(t("learn")) + '<div class="pad stack">' + note();
     Object.keys(SECTIONS).forEach(function (k) {
-      var s = SECTIONS[k], open = s.free || state.premium;
-      h += '<a class="card row" href="#learn/' + k + '">' + icon(open ? "book" : "lock", 22, "ic teal") + '<div class="grow"><p class="b">' + s.title + '</p></div>' + (s.free ? '<span class="pill free">FREE</span>' : open ? "" : '<span class="pill">' + t("premium") + "</span>") + "</a>";
+      var s = SECTIONS[k], open = !PAID || s.free || state.premium;
+      h += '<a class="card row" href="#learn/' + k + '">' + icon(open ? "book" : "lock", 22, "ic teal") + '<div class="grow"><p class="b">' + s.title + '</p></div>' + (!PAID ? "" : s.free ? '<span class="pill free">FREE</span>' : open ? "" : '<span class="pill">' + t("premium") + "</span>") + "</a>";
     });
-    h += '<a class="card row" href="#symptoms">' + icon("warn", 22, "ic red") + '<div class="grow"><p class="b">Symptom checker</p></div><span class="pill free">FREE</span></a>';
+    h += '<a class="card row" href="#symptoms">' + icon("warn", 22, "ic red") + '<div class="grow"><p class="b">Symptom checker</p></div></a>';
     return h + '<p class="muted small">Content reviewed by ' + esc(C.reviewer) + ".</p></div>";
   };
 
@@ -176,11 +178,11 @@
     if (k === "prepregnancy") items = C.prePregnancy.map(function (x) { return [x.t, "<p>" + esc(x.d) + "</p>"]; });
     if (k === "scans") items = C.scans.map(function (x) { return [x.t, '<p class="muted">When: ' + esc(x.when) + "</p><p>" + esc(x.why) + '</p><p class="small"><b>Before you go:</b> ' + esc(x.prep) + "</p>"]; });
     if (k === "tablets") items = C.tablets.map(function (x) { return [x.t, "<p><b>Why:</b> " + esc(x.why) + "</p><p><b>How:</b> " + esc(x.how) + "</p>" + (x.note ? '<p class="small">' + esc(x.note) + "</p>" : "")]; });
-    if (k === "exercises") items = C.exercises.map(function (x) { return [x.tri, "<ul>" + x.items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + '</ul><div class="video">' + icon("lock", 18) + " Video coming soon</div>"]; });
+    if (k === "exercises") items = C.exercises.map(function (x) { return [x.tri, "<ul>" + x.items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + '</ul><div class="video">' + icon("clock", 18) + " Video coming soon</div>"]; });
     if (k === "complications") items = C.complications.map(function (x) { return [x.t, "<p>" + esc(x.d) + '</p><p class="redtext"><b>When to get help:</b> ' + esc(x.see) + "</p>"]; });
     if (k === "postpartum") items = C.postpartum.map(function (x) { return [x.t, "<p>" + esc(x.d) + "</p>"]; });
 
-    var open = s.free || state.premium;
+    var open = !PAID || s.free || state.premium;
     items.forEach(function (it, i) {
       if (open || i === 0) h += '<details class="card"' + (i === 0 ? " open" : "") + "><summary>" + esc(it[0]) + "</summary>" + it[1] + "</details>";
       else h += '<div class="card dim row">' + icon("lock", 18) + "<p class=\"b\">" + esc(it[0]) + "</p></div>";
@@ -192,7 +194,7 @@
   views.symptoms = function () {
     function list(a) { return "<ul>" + a.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
     var S = I.SYMPTOMS[state.lang] || C.symptoms;
-    return header(t("isNormal"), "home", '<span class="pill free">FREE</span>') + '<div class="pad stack">' +
+    return header(t("isNormal"), "home") + '<div class="pad stack">' +
       '<section class="card red"><h2>' + t("goNow") + "</h2>" + list(S.red) +
       '<a class="btn red" href="tel:1990">' + icon("phone", 20) + " " + t("call") + "</a></section>" +
       '<section class="card amber"><h2>' + t("tellToday") + "</h2>" + list(S.amber) + "</section>" +
@@ -230,11 +232,11 @@
     return header(t("profile"), "home") + '<div class="pad stack"><div class="field"><p>' + t("language") + " · භාෂාව · மொழி</p>" + langPicker() + "</div></div>" +
       '<form id="pf" class="pad stack" style="padding-top:0">' +
       '<label class="field">' + t("yourName") + '<input name="name" value="' + esc(state.name) + '"></label>' +
-      '<fieldset class="field"><legend>' + t("stage") + "</legend>" + help("stage") + radio("stage", "planning", t("planning")) + radio("stage", "pregnant", t("pregnant")) + radio("stage", "postpartum", t("postpartum")) + "</fieldset>" +
+      '<fieldset class="field"><legend>' + t("stage") + "</legend>" + radio("stage", "planning", t("planning")) + radio("stage", "pregnant", t("pregnant")) + radio("stage", "postpartum", t("postpartum")) + "</fieldset>" +
       '<fieldset class="field"><legend>' + t("pregDate") + "</legend>" + radio("dateType", "lmp", t("lmp")) + help("lmp") + radio("dateType", "edd", t("edd")) + help("edd") + '<input type="date" name="date" aria-label="' + t("date") + '" value="' + esc(state.date) + '"></fieldset>' +
       (p ? '<p class="muted small">' + t("dueDate") + ": " + fmt(p.edd) + "</p>" : "") +
-      '<div class="field"><label class="field">' + t("babyDob") + '<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label>' + help("babyDob") + "</div>" +
-      '<div class="field"><label class="field">' + t("clinicDate") + '<input type="date" name="clinicDate" value="' + esc(state.clinicDate) + '"></label>' + help("clinicDate") + "</div>" +
+      '<div class="field"><label class="field">' + t("babyDob") + '<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label></div>' +
+      '<div class="field"><label class="field">' + t("clinicDate") + '<input type="date" name="clinicDate" value="' + esc(state.clinicDate) + '"></label></div>' +
       '<label class="field">' + t("clinicName") + '<input name="clinicPlace" placeholder="' + t("clinicPh") + '" value="' + esc(state.clinicPlace) + '"></label>' +
       '<button class="btn primary" type="submit">' + t("save") + "</button>" +
       '<button class="btn ghost" type="button" data-act="reset">' + t("deleteData") + "</button></form>";
@@ -246,6 +248,7 @@
     var hash = location.hash.replace(/^#/, "") || "home";
     var parts = hash.split("/"), name = parts[0], arg = parts[1];
     if (!state.stage && name !== "onboarding") { location.replace("#onboarding"); return; }
+    if (name === "premium" && !PAID) name = "home";
     var v = views[name] || views.home;
     app.innerHTML = v(arg);
     document.documentElement.lang = state.lang || "en";

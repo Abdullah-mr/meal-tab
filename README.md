@@ -11,16 +11,14 @@ This first version is a **Progressive Web App (PWA)**: plain HTML, CSS and JavaS
 
 ## What's in it
 
-| Screen | Access |
-|---|---|
-| Onboarding (planning / pregnant / after birth, LMP or due date) | Free |
-| Home: current week, due date, progress, next clinic reminder | Free |
-| Journey: week ranges 4–42 and week detail (baby size, body changes, to-do) | Free |
-| Symptom checker: go now / tell your doctor today / usually normal, with a 1990 call button | **Always free** |
-| Before pregnancy guide | Free |
-| Kick counter (from week 28) | Free |
-| Scans & tests, tablets & vaccines, exercises, complications, after birth | Premium (first topic free as a preview) |
-| Paywall: LKR 999 one time | Demo: the button unlocks without payment |
+**Everything is free in this version.** The LKR 999 paywall code is kept but switched off: set `PAID = true` at the top of `js/app.js` to bring it back later.
+
+- Onboarding in English, Sinhala or Tamil (planning / pregnant / after birth, LMP or due date), with "What does this mean?" help on the harder questions (last period date, due date)
+- Home: current week, due date, progress, next clinic reminder
+- Journey: week ranges 4–42 and week detail (baby size, body changes, to-do)
+- Symptom checker in all three languages: go now / tell your doctor today / usually normal, with a 1990 call button
+- Learn: before pregnancy, scans & tests, tablets & vaccines, exercises, complications, after birth
+- Kick counter (from week 28)
 
 Data stays on the phone (`localStorage`). There is no server and no account yet.
 
@@ -36,7 +34,7 @@ Data stays on the phone (`localStorage`). There is no server and no account yet.
 
 1. **Medical review:** a consultant obstetrician must review and approve everything in `js/content.js`. Replace `[DOCTOR NAME]`.
 2. **Translations:** Sinhala and Tamil versions of the medical content, by a qualified translator, checked by the doctor. The UI labels already have Sinhala.
-3. **Payments:** connect a real gateway (e.g. PayHere, carrier billing) through a small backend that verifies payment. Remove the demo unlock.
+3. **Payments (later):** when you add the paid version, connect a real gateway (e.g. PayHere, carrier billing) through a small backend that verifies payment, and remove the demo unlock.
 4. **Accounts and backup:** add sign-in so premium access and data survive a phone change.
 5. **Videos:** record and host the exercise and explainer videos.
 6. **Privacy:** add a privacy policy covering Sri Lanka's Personal Data Protection Act before collecting any data on a server.
