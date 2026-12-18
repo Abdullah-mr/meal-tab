@@ -1,9 +1,9 @@
 // Offline and low data: every file is saved on the phone the first time and then
 // served from the phone. Nothing is downloaded again until this file changes
 // (bump CACHE when any app file changes, so phones fetch the new version once).
-var CACHE = "amma-v28";
+var CACHE = "amma-v29";
 var FILES = ["./", "./index.html", "./css/styles.css", "./js/config.js", "./js/content.js", "./js/content_si.js", "./js/content_ta.js", "./js/i18n.js", "./js/videos.js", "./js/app_text.js",
-  "./js/firebase-config.js", "./js/auth.js", "./js/tools_text.js", "./js/baby_text.js", "./js/bag_text.js", "./js/fruit.js", "./js/tools.js", "./js/app.js", "./manifest.json", "./icon.svg", "./icon-192.png", "./img/baby-8.webp", "./img/baby-10.webp", "./img/baby-12.webp", "./img/baby-14.webp", "./img/baby-16.webp", "./img/baby-20.webp", "./img/baby-24.webp", "./img/baby-28.webp", "./img/baby-32.webp", "./img/baby-36.webp", "./img/baby-40.webp"];
+  "./js/firebase-config.js", "./js/auth.js", "./js/tools_text.js", "./js/baby_text.js", "./js/bag_text.js", "./js/fruit.js", "./js/tools.js", "./js/app.js", "./manifest.json", "./icon.svg", "./icon-192.png"];
 // Login library, kept once downloaded (only fetched by phones that need to log in)
 var SDK_HOST = "www.gstatic.com";
 
