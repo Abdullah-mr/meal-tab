@@ -201,7 +201,7 @@
           '<circle cx="50" cy="50" r="42" class="rfg" stroke="url(#rgS)" filter="url(#rgF)" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + (C2 * (1 - pct / 100)).toFixed(1) + '"/>' +
           '<g class="rknob" style="transform:rotate(' + (pct * 3.6).toFixed(1) + 'deg)"><circle cx="92" cy="50" r="6.2" class="rknobo" filter="url(#rgF)"/><circle cx="92" cy="50" r="3.2" class="rdot"/></g></svg>' +
         '<div class="ringtxt"><b>' + pct + "%</b><span>" + TOOLS.tt("dayOf", { d: Math.max(1, p.days) }) + "</span></div></div>" +
-        '<div class="hfruit">' + window.AMMA_FRUIT(p.week, 120) + "<p>" + esc(CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin")) + "</p></div></div>" +
+        '<div class="hfruit"><div class="hpics">' + window.AMMA_BABY(p.week, 92) + window.AMMA_FRUIT(p.week, 64) + "</div>" + "<p>" + esc(CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin")) + "</p></div></div>" +
         '<span class="duechip">' + t("dueDate") + ": " + fmt(p.edd) + (state.dateType === "edd" ? " · EDD" : "") + "</span></a>";
     } else if (state.stage === "pregnant") {
       h += '<a class="card" href="#profile"><p class="b">' + t("addDates") + '</p><p class="muted small">' + t("addDatesSub") + "</p></a>";
@@ -235,7 +235,7 @@
     for (var i = Math.max(4, w - 2); i <= Math.min(42, w + 2); i++) chips += '<a class="chip' + (i === w ? " on" : "") + '" href="#week/' + i + '">' + i + "</a>";
     return header(t("week") + " " + w, "journey") +
       '<div class="pad stack">' + note() + '<nav class="chips" aria-label="' + t("chooseWeek") + '">' + chips + "</nav>" +
-      (CL().sizes[w] ? '<section class="card"><h2 class="cap">' + t("yourBaby") + "</h2><p>" + esc(tf("sizeWeek", { x: CL().sizes[w] })) + " " + esc(info.baby) + "</p></section>" : "") +
+      (CL().sizes[w] ? '<section class="card"><h2 class="cap">' + t("yourBaby") + '</h2><div class="weekpics">' + window.AMMA_BABY(w, 150) + window.AMMA_FRUIT(w, 96) + "</div><p>" + esc(tf("sizeWeek", { x: CL().sizes[w] })) + " " + esc(info.baby) + "</p></section>" : "") +
       '<section class="card"><h2 class="cap">' + t("yourBody") + '</h2><p>' + esc(info.body) + "</p></section>" +
       '<section class="card note"><h2 class="cap">' + t("todoNow") + '</h2><p>' + esc(info.todo) + "</p></section>" +
       '<div class="grid2"><section class="card ok"><h2 class="b">' + t("usuallyNormal") + '</h2><p class="small">' + esc((I.SYMPTOMS[state.lang] || C.symptoms).green.slice(0, 3).join(", ")) + '</p></section>' +

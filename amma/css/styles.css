@@ -591,3 +591,14 @@ a.card, .qa, .focusmain, .checkrow, .sign, .tpill, .carerow, .hero2, .choice { t
 .hero2 .wleft { font-size: 13.5px; }
 .hero2 .hgrid { margin-top: 2px; }
 .hero2 .duechip { margin-top: 4px; }
+
+/* ===== Baby in the womb next to the fruit (Mohamed, 2026-12-18) ===== */
+.hpics { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.hfruit .hpics svg.baby { width: 92px; height: 92px; animation: none; filter: drop-shadow(0 6px 8px rgba(194,86,126,.15)); }
+.hfruit .hpics svg.fruit { width: 58px; height: 58px; margin-top: 18px; }
+.home.tight .hfruit .hpics svg.baby { width: 80px; height: 80px; } .home.tight .hfruit .hpics svg.fruit { width: 50px; height: 50px; }
+.home.tighter .hfruit .hpics svg.baby { width: 70px; height: 70px; } .home.tighter .hfruit .hpics svg.fruit { width: 44px; height: 44px; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+svg.baby image { transform-box: fill-box; }
+.hfruit .hpics svg.baby { animation: breathe 6s ease-in-out infinite; }
+.weekpics { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin: 6px 0 8px; }

@@ -23,7 +23,7 @@
       '<feComponentTransfer in="x" result="y"><feFuncR type="linear" slope="1.08"/><feFuncG type="linear" slope="1.08"/><feFuncB type="linear" slope="1.08"/></feComponentTransfer><feComposite in="y" in2="SourceAlpha" operator="in"/></filter>' +
       '<filter id="' + id + 's" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter>' +
       '<filter id="' + id + 'h" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.8"/></filter></defs>';
-    var gr = o.ground || [50, 93, 30];
+    var gr = o.ground === null ? null : (o.ground || [50, 93, 30]);
     if (gr) s += '<ellipse cx="' + gr[0] + '" cy="' + gr[1] + '" rx="' + gr[2] + '" ry="' + Math.max(3, gr[2] * .16) + '" fill="#1C3A3E" opacity=".22" filter="url(#' + id + 's)"/>';
     s += '<g filter="url(#' + id + 't)"><path d="' + d + '" fill="url(#' + id + 'b)"/><g clip-path="url(#' + id + 'c)">' + (o.inner || "") + "</g></g>" + '<g clip-path="url(#' + id + 'c)">' +
       '<path d="' + d + '" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="7" filter="url(#' + id + 'h)" transform="translate(2.5 3)"/>' +
@@ -126,6 +126,26 @@
     var w = Math.max(4, Math.min(40, week || 4)), body2 = (W[w] || W[40])(), s = size || 120, k = 0.55 + 0.45 * (w - 4) / 36;
     if (w < 9) k = 1; // seeds and beans are drawn small already
     return '<svg class="fruit" width="' + s + '" height="' + s + '" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 54) scale(' + k.toFixed(2) + ') translate(-50 -54)">' + body2 + "</g></svg>";
+  };
+
+  // ---------- baby in the womb ----------
+  // A real 3D-rendered baby (curled, no facial detail) from img/baby-N.webp (about 3 KB each, rendered from a
+  // sculpted 3D model), inside a soft 3D womb drawn here. Head turns down from about 32 weeks.
+  var STAGES = [8, 10, 12, 14, 16, 20, 24, 28, 32, 36, 40];
+  window.AMMA_BABY = function (week, size) {
+    var w = Math.min(42, week || 0); if (w < 8) return "";
+    var st = STAGES.reduce(function (a, x) { return Math.abs(x - w) < Math.abs(a - w) ? x : a; }, 8), k = Math.min(1, (w - 8) / 32);
+    var s = size || 120, id = "wb" + (++N), im = 40 + 32 * k, rot = 0;
+    return '<svg class="baby" width="' + s + '" height="' + s + '" viewBox="0 0 100 100" aria-hidden="true"><defs>' +
+      '<radialGradient id="' + id + 'w" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#FFF3F4"/><stop offset=".72" stop-color="#F9D0D8"/><stop offset="1" stop-color="#E49AAB"/></radialGradient>' +
+      '<radialGradient id="' + id + 'f" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#FFF9F8" stop-opacity=".8"/><stop offset="1" stop-color="#FFF9F8" stop-opacity="0"/></radialGradient>' +
+      '<filter id="' + id + 's" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>' +
+      '<clipPath id="' + id + 'c"><circle cx="50" cy="51" r="42"/></clipPath></defs>' +
+      '<ellipse cx="50" cy="96" rx="34" ry="4" fill="#1C3A3E" opacity=".16" filter="url(#' + id + 's)"/>' +
+      '<circle cx="50" cy="51" r="45" fill="url(#' + id + 'w)"/><circle cx="50" cy="52" r="34" fill="url(#' + id + 'f)"/>' +
+      '<path d="M66 12c11 3 20 11 23 21-7 1-15-3-20-9-3-4-5-8-3-12z" fill="#D9718A"/><path d="M68 14c8 3 15 9 18 16" stroke="#F3A8BA" stroke-width="1.2" fill="none"/>' +
+      '<g clip-path="url(#' + id + 'c)"><image href="img/baby-' + st + '.webp" x="' + (50 - im / 2).toFixed(1) + '" y="' + (52 - im / 2).toFixed(1) + '" width="' + im.toFixed(1) + '" height="' + im.toFixed(1) + '" transform="rotate(' + rot + ' 50 52)"/></g>' +
+      '<ellipse cx="32" cy="24" rx="13" ry="6" transform="rotate(-35 32 24)" fill="#fff" opacity=".4"/><circle cx="50" cy="51" r="45" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1"/></svg>';
   };
   window.AMMA_SPROUT = function (s) {
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 100 100" aria-hidden="true">' + body("M24 78h52l-6 18H30z", ["#F6BE88", "#E39A5A", "#A8602A"], { tex: "pore", gloss: 0, ground: [50, 97, 26] }) +
