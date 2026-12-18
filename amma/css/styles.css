@@ -508,3 +508,58 @@ body { background: var(--bg); }
 .home.tighter .ring2 .ringtxt span { display: none; }
 .admitbig { font-size: 22px; font-weight: 800; color: var(--teal); margin-top: 6px; }
 button.linkish { background: none; border: none; padding: 0; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; }
+
+/* ===== Soft 3D + calm, satisfying motion (Mohamed, 2026-12-18: "3D, relaxing like satisfying videos") =====
+   CSS only, transforms/opacity so cheap phones stay smooth. Everything stops for "reduce motion". */
+.card, .focus, .today, .carerow, .qa, .checkrow, .sign, .banner {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -2px 0 rgba(28,60,64,.05), 0 6px 14px -8px rgba(28,60,64,.22), 0 1px 3px rgba(28,60,64,.06);
+}
+.hero2 { position: relative; overflow: hidden; box-shadow: inset 0 2px 0 rgba(255,255,255,.95), inset 0 -3px 0 rgba(28,60,64,.05), 0 16px 30px -14px var(--brand-shadow), 0 3px 8px rgba(28,60,64,.06); }
+.qaic { box-shadow: inset 0 -2px 0 rgba(0,0,0,.06), inset 0 2px 0 rgba(255,255,255,.7); }
+.btn { transition: transform .14s ease, box-shadow .14s ease; }
+.btn.primary { background-image: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0)); box-shadow: 0 4px 0 var(--teal-dark), 0 12px 20px -8px var(--brand-shadow); }
+.btn.primary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--teal-dark), 0 4px 8px -4px var(--brand-shadow); }
+.btn.ghost:active, a.card:active, .qa:active, .focusmain:active, .checkrow:active, .sign:active, .tpill:active, .carerow:active, .hero2:active, .choice:active, .lsw button:active, .tabs a:active { transform: scale(.975) translateY(1px); }
+a.card, .qa, .focusmain, .checkrow, .sign, .tpill, .carerow, .hero2, .choice { transition: transform .16s ease, background-color .3s; }
+
+/* page entry: things rise softly into place, one after another */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.app.enter .pad > * { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+.app.enter .pad > *:nth-child(2) { animation-delay: .05s; } .app.enter .pad > *:nth-child(3) { animation-delay: .1s; } .app.enter .pad > *:nth-child(4) { animation-delay: .15s; }
+.app.enter .pad > *:nth-child(5) { animation-delay: .2s; } .app.enter .pad > *:nth-child(6) { animation-delay: .25s; } .app.enter .pad > *:nth-child(n+7) { animation-delay: .3s; }
+.app.enter .qagrid .qa { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+.app.enter .qagrid .qa:nth-child(2) { animation-delay: .25s; } .app.enter .qagrid .qa:nth-child(3) { animation-delay: .3s; } .app.enter .qagrid .qa:nth-child(4) { animation-delay: .35s; } .app.enter .qagrid .qa:nth-child(5) { animation-delay: .4s; } .app.enter .qagrid .qa:nth-child(6) { animation-delay: .45s; }
+
+/* the week ring fills smoothly; a soft light sweeps across the card, like wiping a board clean */
+@keyframes ringfill { from { stroke-dashoffset: 263.9; } }
+.app.enter .ring2 .rfg { animation: ringfill 1.4s cubic-bezier(.25,.8,.25,1) .15s both; }
+@keyframes sweep { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(260%) skewX(-18deg); } }
+.hero2::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0)); transform: translateX(-120%); pointer-events: none; }
+.app.enter .hero2::after { animation: sweep 1.5s ease-in-out .5s both; }
+/* the fruit floats gently */
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+.hfruit svg { animation: float 5s ease-in-out infinite; filter: drop-shadow(0 8px 6px rgba(28,60,64,.16)); }
+
+/* ticks: colour wipes across from the left, the box pops, the check draws itself */
+@keyframes wipe { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.checkrow[aria-pressed=true] { background: linear-gradient(90deg, var(--tint), var(--tint)) no-repeat 0 0 / 100% 100%, #fff; }
+.sign.red[aria-pressed=true] { background: linear-gradient(90deg, var(--red-soft), var(--red-soft)) no-repeat 0 0 / 100% 100%, #fff; }
+.sign.amber[aria-pressed=true] { background: linear-gradient(90deg, var(--amber-soft), var(--amber-soft)) no-repeat 0 0 / 100% 100%, #fff; }
+.just[aria-pressed=true].checkrow, .just[aria-pressed=true].sign { animation: wipe .65s cubic-bezier(.3,.7,.2,1) both; }
+.just[aria-pressed=true] .tick, .tpill.just[aria-pressed=true] svg, .checkbtn.just[aria-pressed=true] { animation: pop .45s cubic-bezier(.3,.7,.2,1) both; }
+.just[aria-pressed=true] svg path { stroke-dasharray: 24; animation: draw .45s ease-out .12s both; }
+
+/* kick counter: a soft ripple, and the number bounces */
+.bigbtn { position: relative; }
+@keyframes ripple { from { transform: scale(1); opacity: .55; } to { transform: scale(1.22, 1.5); opacity: 0; } }
+.bigbtn.just::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 3px solid var(--teal); animation: ripple .8s ease-out both; pointer-events: none; }
+.count.just { animation: pop .4s cubic-bezier(.3,.7,.2,1); }
+
+/* hospital bag: a progress bar that slides to its new length */
+.pbar { height: 10px; border-radius: 10px; background: var(--teal-soft); box-shadow: inset 0 1px 2px rgba(28,60,64,.12); overflow: hidden; }
+.pbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--teal), var(--mint-btn)); animation: grow .7s cubic-bezier(.3,.7,.2,1) both; }
+@keyframes grow { from { width: var(--from); } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

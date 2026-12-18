@@ -398,6 +398,22 @@
   var TAB_OF = { track: "track", kicks: "track", contractions: "track", quick: "track", feeds: "track", bag: "track",
     learn: "learn", journey: "learn", week: "learn",
     care: "care", symptoms: "care", reminders: "care", fp: "care", born: "care", profile: "care", feedback: "care", privacy: "care", premium: "care" };
+  var lastHash = null, enterT = 0, lastTap = null;
+  // the week ring's % counts up as the ring fills
+  function countUp() {
+    var b = app.querySelector(".ring2 .ringtxt b"); if (!b || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var to = parseInt(b.textContent, 10), t0 = performance.now(); if (!(to > 0)) return;
+    (function step(t) { var k = Math.min(1, (t - t0) / 1300), e = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(to * e) + "%"; if (k < 1 && b.isConnected) requestAnimationFrame(step); })(t0);
+  }
+  // remember what was tapped, so the new copy of it (after the screen redraws) can play its little "done" animation
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest && e.target.closest("[data-tool],[data-sign]"); if (!el) return;
+    var sel = el.hasAttribute("data-sign") ? '[data-sign="' + el.getAttribute("data-sign") + '"]' : '[data-tool="' + el.getAttribute("data-tool") + '"]' + (el.hasAttribute("data-v") ? '[data-v="' + el.getAttribute("data-v") + '"]' : "");
+    setTimeout(function () {
+      var n = document.querySelector(sel); if (n) { n.classList.remove("just"); void n.offsetWidth; n.classList.add("just"); }
+      if (sel.indexOf('"kick"]') > 0) { var c = document.querySelector(".count"); if (c) c.classList.add("just"); }
+    }, 0);
+  }, true);
   function render() {
     var hash = location.hash.replace(/^#/, "") || "home";
     var parts = hash.split("/"), name = parts[0], arg = parts[1];
@@ -417,7 +433,10 @@
     nav.innerHTML = [["home", t("home"), "home"], ["track", TOOLS.tt("navTrack"), "pulse"], ["learn", TOOLS.tt("navGuide"), "book"], ["care", TOOLS.tt("navCare"), "heart"]].map(function (n) {
       return '<a href="#' + n[0] + '"' + (tab === n[0] ? ' aria-current="page"' : "") + ">" + icon(n[2], 22) + "<span>" + n[1] + "</span></a>";
     }).join("");
-    window.scrollTo(0, 0);
+    // a new screen scrolls to the top and plays its gentle entry; a tick on the same screen keeps its place
+    var entering = hash !== lastHash; lastHash = hash;
+    if (entering) { window.scrollTo(0, 0); app.classList.add("enter"); clearTimeout(enterT); enterT = setTimeout(function () { app.classList.remove("enter"); }, 1600); countUp(); }
+    else app.classList.remove("enter");
     app.classList.toggle("homefit", name === "home");
     if (name === "home") fitHome();
     netNote();

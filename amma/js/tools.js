@@ -303,6 +303,7 @@ window.AmmaTools = function (X) {
     return h + '<p class="verline">MaCare ' + X.esc(((window.AMMA_CONFIG || {}).version) || "") + "</p></div>";
   }
   // ---------- admission date and hospital bag ----------
+  var prevBag = null;
   function admitDate() { var s = S(); return s.stage === "pregnant" && s.admitDate ? X.parseDate(s.admitDate) : null; }
   function admitLine(dl) { return dl === 0 ? bg("admitToday") : dl === 1 ? bg("admitTom") : dl < 0 ? bg("admitPast") : bg("admitIn", { n: dl }); }
   function bagItems() { return bg("groups").reduce(function (a, g) { return a.concat(g[1]); }, []); }
@@ -315,7 +316,10 @@ window.AmmaTools = function (X) {
       (ad && dl >= 0 ? '<a class="btn ghost" style="margin-top:10px" target="_blank" rel="noopener" href="' + esc(gcal("MaCare: " + bg("rAdmit"), ymd(ad), ymd(new Date(ad.getTime() + DAY)))) + '">' + icon("bell", 20) + " " + bg("cal") + "</a>" : "") +
       (ad ? '<button class="small linkish" style="margin-top:6px" data-tool="admitClear">' + bg("admitClear") + "</button>" : "") + "</section>";
     h += '<a class="card danger" href="#symptoms"><p class="small">' + bg("goNow") + "</p></a>";
-    h += '<div class="row between"><h2 class="b">' + bg("title") + '</h2><span class="muted small">' + bagCount() + "</span></div>";
+    var all = bagItems(), pct = Math.round(all.filter(function (x) { return b[x[0]]; }).length / all.length * 100);
+    h += '<div class="row between"><h2 class="b">' + bg("title") + '</h2><span class="muted small">' + bagCount() + "</span></div>" +
+      '<div class="pbar" aria-hidden="true"><i style="--from:' + (prevBag == null ? 0 : prevBag) + "%;width:" + pct + '%"></i></div>';
+    prevBag = pct;
     bg("groups").forEach(function (g) {
       h += '<section class="card"><h3 class="cap">' + esc(g[0]) + '</h3><div class="checks">' + g[1].map(function (x) {
         return '<button type="button" class="checkrow" data-tool="bagItem" data-v="' + x[0] + '" aria-pressed="' + !!b[x[0]] + '"><span class="tick">' + icon("check", 18) + "</span>" + esc(x[1]) + "</button>";
