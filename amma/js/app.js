@@ -192,8 +192,14 @@
     if (p && p.week >= 0 && p.week <= 42) {
       var pct = Math.min(100, Math.round(p.days / 280 * 100)), toGo = Math.max(0, 40 - p.week), C2 = 263.9;
       h += '<a class="hero2" href="#week/' + Math.max(4, p.week) + '"><div class="row between"><div><p class="hw">' + t("week") + " " + p.week + " <small>+" + p.dayOfWeek + "d</small></p>" +
-        '<p class="muted small">' + TOOLS.tt("weeksLeft", { n: toGo }) + '</p></div><span class="chev" aria-hidden="true">›</span></div>' +
-        '<div class="hgrid"><div class="ring2"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="rbg"/><circle cx="50" cy="50" r="42" class="rfg" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + (C2 * (1 - pct / 100)).toFixed(1) + '"/></svg>' +
+        '<p class="muted small wleft">' + TOOLS.tt("weeksLeft", { n: toGo }) + '</p></div><span class="chev" aria-hidden="true">›</span></div>' +
+        '<div class="hgrid"><div class="ring2"><svg viewBox="0 0 100 100"><defs><linearGradient id="rgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="rs1"/><stop offset="1" class="rs2"/></linearGradient>' +
+          '<radialGradient id="rgD" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset="1" class="rs3"/></radialGradient>' +
+          '<filter id="rgF" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.2" dy="2" stdDeviation="1.6" flood-color="#0E3A3E" flood-opacity=".28"/></filter></defs>' +
+          '<circle cx="50" cy="50" r="42" class="rbg"/><circle cx="50" cy="50" r="46.5" class="rrim"/><circle cx="50" cy="50" r="37.2" class="rrim"/>' +
+          '<circle cx="50" cy="50" r="33" class="rdisc" filter="url(#rgF)"/>' +
+          '<circle cx="50" cy="50" r="42" class="rfg" stroke="url(#rgS)" filter="url(#rgF)" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + (C2 * (1 - pct / 100)).toFixed(1) + '"/>' +
+          '<g class="rknob" style="transform:rotate(' + (pct * 3.6).toFixed(1) + 'deg)"><circle cx="92" cy="50" r="6.2" class="rknobo" filter="url(#rgF)"/><circle cx="92" cy="50" r="3.2" class="rdot"/></g></svg>' +
         '<div class="ringtxt"><b>' + pct + "%</b><span>" + TOOLS.tt("dayOf", { d: Math.max(1, p.days) }) + "</span></div></div>" +
         '<div class="hfruit">' + window.AMMA_FRUIT(p.week, 120) + "<p>" + esc(CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin")) + "</p></div></div>" +
         '<span class="duechip">' + t("dueDate") + ": " + fmt(p.edd) + (state.dateType === "edd" ? " · EDD" : "") + "</span></a>";

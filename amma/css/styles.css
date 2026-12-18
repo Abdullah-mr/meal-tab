@@ -563,3 +563,31 @@ a.card, .qa, .focusmain, .checkrow, .sign, .tpill, .carerow, .hero2, .choice { t
 @keyframes grow { from { width: var(--from); } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ===== Bigger 3D week ring (Mohamed, 2026-12-18): raised centre, gradient progress, glowing marker; fruit column narrower ===== */
+.hgrid { gap: 6px; }
+.ring2 { width: 156px; height: 156px; }
+.ring2 circle.rbg { stroke: var(--ring-track); stroke-width: 10; }
+.ring2 .rrim { fill: none; stroke: rgba(14,58,62,.10); stroke-width: .8; }
+.ring2 .rfg { stroke-width: 10; }
+.rs1 { stop-color: var(--mint-btn); } .rs2 { stop-color: var(--teal-dark); } .rs3 { stop-color: var(--teal-soft); }
+.rdot { fill: var(--teal); }
+.rknob { transform-origin: 50px 50px; }
+@keyframes knob { from { transform: rotate(0deg); } }
+.app.enter .rknob { animation: knob 1.4s cubic-bezier(.25,.8,.25,1) .15s both; }
+.ring2 .ringtxt b { font-size: 30px; letter-spacing: -.5px; }
+.ring2 .ringtxt span { font-size: 10.5px; max-width: 78px; line-height: 1.2; }
+.hfruit { flex: 1 1 0; padding-left: 6px; }
+.hfruit svg { width: 84px; height: 84px; }
+.hfruit p { font-size: 13px; }
+.home.tight .ring2 { width: 132px; height: 132px; } .home.tight .ring2 .ringtxt b { font-size: 26px; } .home.tight .ring2 .ringtxt span { font-size: 9.5px; max-width: 66px; display: block; }
+.home.tight .hfruit svg { width: 72px; height: 72px; }
+.home.tighter .ring2 { width: 116px; height: 116px; } .home.tighter .ring2 .ringtxt b { font-size: 23px; }
+@media (max-width: 370px) { .ring2 { width: 136px; height: 136px; } }
+.ring2 circle.rdisc { fill: url(#rgD); stroke: none; }
+.ring2 circle.rknobo { fill: #fff; stroke: none; }
+.ring2 circle.rdot { fill: var(--teal); stroke: none; }
+.hero2 > .row > div { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.hero2 .wleft { font-size: 13.5px; }
+.hero2 .hgrid { margin-top: 2px; }
+.hero2 .duechip { margin-top: 4px; }
