@@ -498,6 +498,17 @@
     window.AMMA_AUTH.onSignup(function (u) { state.name = u.name; state.stage = u.stage; save(); draft = null; location.hash = "#onboarding"; });
     window.AMMA_AUTH.onChange(function () { var u = window.AMMA_AUTH.user; if (u && u.name && !state.name) { state.name = u.name; save(); } render(); }); window.AMMA_AUTH.start(); }
   render();
+  // User count only (no personal data): one tiny ping per phone per day, plus one "new phone" ping the first time.
+  // GoatCounter counts visitors without cookies. If offline, it simply tries again next time the app opens.
+  function countUse() {
+    var code = String(CFG.statsCode || "").replace(/[^a-z0-9-]/gi, ""); if (!code || navigator.onLine === false) return;
+    var day = new Date().toISOString().slice(0, 10), seen = {}; try { seen = JSON.parse(localStorage.getItem("amma_ping") || "{}"); } catch (e) {}
+    function ping(path, done) { var i = new Image(); i.onload = done; i.src = "https://" + code + ".goatcounter.com/count?p=" + encodeURIComponent(path) + "&t=MaCare&rnd=" + Math.random().toString(36).slice(2); }
+    function keep() { try { localStorage.setItem("amma_ping", JSON.stringify(seen)); } catch (e) {} }
+    if (!seen.first) ping("/new-phone", function () { seen.first = 1; keep(); });
+    if (seen.day !== day) ping("/daily-open", function () { seen.day = day; keep(); });
+  }
+  setTimeout(countUse, 3000);
   // Service worker: offline copy. When a new version has been saved on the phone, show "Update ready, tap to refresh".
   try {
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

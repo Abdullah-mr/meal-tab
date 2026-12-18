@@ -12,6 +12,7 @@
       "If you create an account, your mobile number is stored securely by Google Firebase so you can log in. We never share or sell it.",
       "Feedback is sent only when you choose to, and only what you type.",
       "Videos open on YouTube, which has its own privacy policy.",
+      "To count how many people use MaCare, the app sends one tiny \"app opened\" signal a day. It has no name, phone number, dates or health details.",
       "To delete everything, go to Profile and tap \"{del}\"."
     ], pvContact: "Questions:"
   });
@@ -27,6 +28,7 @@
       "ඔබ ගිණුමක් සාදන්නේ නම්, ඇතුල් වීමට හැකි වන සේ ඔබේ ජංගම අංකය Google Firebase මගින් ආරක්ෂිතව ගබඩා කෙරේ. අපි එය කිසිවිටෙක බෙදා හරින්නේ හෝ විකුණන්නේ නැත.",
       "අදහස් යවන්නේ ඔබ තෝරාගත් විට පමණක්, ඔබ ලියන දේ පමණි.",
       "වීඩියෝ YouTube හි විවෘත වේ; එයට තමන්ගේම පෞද්ගලිකත්ව ප්‍රතිපත්තියක් ඇත.",
+      "MaCare භාවිතා කරන ගණන දැන ගැනීමට, යෙදුම දිනකට එක් කුඩා \"යෙදුම විවෘත විය\" සංඥාවක් යවයි. එහි නම, දුරකථන අංකය, දින හෝ සෞඛ්‍ය තොරතුරු නැත.",
       "සියල්ල මකා දැමීමට Profile වෙත ගොස් \"{del}\" ඔබන්න."
     ], pvContact: "ප්‍රශ්න:"
   });
@@ -42,6 +44,7 @@
       "நீங்கள் கணக்கு உருவாக்கினால், உள்நுழைவதற்காக உங்கள் கைபேசி எண் Google Firebase-இல் பாதுகாப்பாகச் சேமிக்கப்படும். அதை நாங்கள் ஒருபோதும் பகிரவோ விற்கவோ மாட்டோம்.",
       "நீங்கள் விரும்பும்போது மட்டுமே, நீங்கள் எழுதுவது மட்டுமே கருத்தாக அனுப்பப்படும்.",
       "காணொளிகள் YouTube-இல் திறக்கும்; அதற்குத் தனியான தனியுரிமைக் கொள்கை உள்ளது.",
+      "MaCare-ஐ எத்தனை பேர் பயன்படுத்துகிறார்கள் என்று அறிய, செயலி நாளுக்கு ஒரு சிறிய \"செயலி திறக்கப்பட்டது\" சமிக்ஞையை அனுப்பும். அதில் பெயர், தொலைபேசி எண், தேதிகள் அல்லது உடல்நலத் தகவல் இல்லை.",
       "அனைத்தையும் அழிக்க, Profile-க்குச் சென்று \"{del}\" என்பதை அழுத்துங்கள்."
     ], pvContact: "கேள்விகள்:"
   });
