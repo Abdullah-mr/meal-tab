@@ -149,8 +149,11 @@
     } else if (step === "due") {
       h += '<h1 class="big">' + t("askDue") + '</h1><div class="hint">' + icon("alert", 22) + "<p>" + t("eddHint") + "</p></div>" +
         '<div class="stack"><button type="button" class="choice' + (draft.dateType === "edd" ? " on" : "") + '" data-ob="dt" data-v="edd"><span class="choiceic">' + icon("check", 24) + '</span><span class="b">' + t("yesEdd") + "</span></button>" +
-        '<button type="button" class="choice' + (draft.dateType === "lmp" ? " on" : "") + '" data-ob="dt" data-v="lmp"><span class="choiceic">' + icon("cal", 24) + '</span><span class="b">' + t("noEdd") + "</span></button></div>";
-      if (draft.dateType) {
+        '<button type="button" class="choice' + (draft.dateType === "lmp" ? " on" : "") + '" data-ob="dt" data-v="lmp"><span class="choiceic">' + icon("cal", 24) + '</span><span class="b">' + t("noEdd") + "</span></button>" +
+        (GROW ? '<button type="button" class="choice' + (draft.dateType === "ivf" ? " on" : "") + '" data-ob="dt" data-v="ivf"><span class="choiceic">' + icon("heart", 24) + '</span><span class="b">' + esc(GROW.T("ivfBtn")) + "</span></button>" : "") + "</div>";
+      if (draft.dateType === "ivf" && GROW) {
+        h += '<div class="stack">' + GROW.ivfFields(draft.ivfDate, draft.ivfDay, "ivf") + '</div><div id="preview" aria-live="polite">' + previewHtml() + "</div>" + err + nextBtn;
+      } else if (draft.dateType) {
         var lim = dateLimits(draft.dateType);
         h += '<label class="field">' + t(draft.dateType === "edd" ? "enterEdd" : "enterLmp") + '<input type="date" name="date" class="bigin" min="' + lim[0] + '" max="' + lim[1] + '" value="' + esc(draft.date) + '"></label>' + help(draft.dateType) +
           '<div id="preview" aria-live="polite">' + previewHtml() + "</div>" + err + nextBtn;
@@ -171,8 +174,9 @@
       '<label class="field">' + pt("herName") + '<input name="herName" autocomplete="off" value="' + esc(her) + '"></label>';
   }
   function previewHtml() {
-    if (!dateOk(draft.dateType, draft.date)) return "";
-    var d = parseDate(draft.date), l = draft.dateType === "edd" ? new Date(d.getTime() - 280 * DAY) : d;
+    var dt = draft.dateType === "ivf" ? "edd" : draft.dateType;
+    if (!dateOk(dt, draft.date)) return "";
+    var d = parseDate(draft.date), l = dt === "edd" ? new Date(d.getTime() - 280 * DAY) : d;
     var days = Math.round((today() - l) / DAY);
     return '<div class="card ok"><p class="b">' + (days >= 0 ? tf("preview", { w: Math.floor(days / 7), d: days % 7 }) : "") + "</p><p>" + tf("previewDue", { date: fmt(new Date(l.getTime() + 280 * DAY)) }) + "</p></div>";
   }
@@ -183,13 +187,16 @@
     if (step === "link" && !draft.noCode) { draft.linkInfo = PT.readCode(draft.code); if (!draft.linkInfo) draft.err = "badCode"; }
     if (step === "name" && !String(draft.name || "").trim()) draft.err = "needName";
     if (step === "stage" && !draft.stage) draft.err = "chooseStage";
-    if (step === "due") { if (!draft.dateType || !draft.date) draft.err = "needDate"; else if (!dateOk(draft.dateType, draft.date)) draft.err = "badDate"; }
+    if (step === "due") { if (!draft.dateType || !draft.date) draft.err = "needDate"; else if (!dateOk(draft.dateType === "ivf" ? "edd" : draft.dateType, draft.date)) draft.err = "badDate"; }
     if (step === "admit" && draft.admitDate && !dateOk("admit", draft.admitDate)) draft.err = "badDate";
     if (step === "dob") { if (!draft.babyDob) draft.err = "needDate"; else if (!dateOk("dob", draft.babyDob)) draft.err = "badDate"; }
     if (draft.err) return render();
     if (draft.i < steps.length - 1) { draft.i++; return render(); }
     state.name = String(draft.name || "").trim(); state.stage = draft.stage; state.role = draft.role || "mother";
-    if (draft.stage === "pregnant") { state.dateType = draft.dateType; state.date = draft.date; state.admitDate = draft.admitDate || ""; }
+    if (draft.stage === "pregnant") {
+      state.dateType = draft.dateType === "ivf" ? "edd" : draft.dateType; state.date = draft.date; state.admitDate = draft.admitDate || "";
+      if (draft.dateType === "ivf") state.ivf = { transfer: draft.ivfDate, day: draft.ivfDay || "5" };
+    }
     if (draft.stage === "postpartum") state.babyDob = draft.babyDob;
     if (state.role !== "mother") { state.herName = String(draft.herName || "").trim(); if (!draft.noCode && draft.linkInfo) applyLink(draft.linkInfo); else state.linkCode = ""; }
     pendingLink = null;
@@ -201,7 +208,8 @@
       var el = e.target; if (!el.name) return;
       draft[el.name] = el.value; draft.err = "";
       var al = ob.querySelector("[role=alert]"); if (al) al.remove();
-      var pv = document.getElementById("preview"); if (pv && el.name === "date") pv.innerHTML = previewHtml();
+      if ((el.name === "ivfDate" || el.name === "ivfDay") && GROW) { var dq = ob.querySelector("[name=ivfDay]"); draft.ivfDay = dq ? dq.value : "5"; draft.date = draft.ivfDate ? GROW.ivfEdd(draft.ivfDate, draft.ivfDay) : ""; }
+      var pv = document.getElementById("preview"); if (pv && (el.name === "date" || el.name === "ivfDate" || el.name === "ivfDay")) pv.innerHTML = previewHtml();
     });
     ob.querySelectorAll("[data-ob]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -278,16 +286,16 @@
         '<div class="pad stack">' + note() + '<nav class="chips" aria-label="' + t("chooseWeek") + '">' + chips + "</nav>" +
         '<section class="card note"><h2 class="cap">' + pt("howHelp") + "</h2><p>" + esc(pw.help) + "</p></section>" +
         '<section class="card"><h2 class="cap">' + pt("herBody") + "</h2><p>" + esc(pw.her) + "</p></section>" +
-        (CL().sizes[w] ? '<section class="card"><h2 class="cap">' + t("yourBaby") + "</h2><p>" + esc(tf("sizeWeek", { x: CL().sizes[w] })) + " " + esc(info.baby) + "</p></section>" : "") +
+        (CL().sizes[w] ? '<section class="card"><h2 class="cap">' + t("yourBaby") + "</h2><p>" + esc(tf("sizeWeek", { x: CL().sizes[w] })) + " " + esc(info.baby) + "</p></section>" : "") + (GROW ? GROW.sizeCard(w) : "") +
         '<section class="card"><h2 class="cap">' + pt("atClinic") + "</h2><p>" + esc(info.todo) + "</p></section>" +
         '<a class="card danger" href="#symptoms"><h2 class="b">' + t("seeDoctor") + '</h2><p class="small">' + t("seeDoctorText") + "</p></a>" +
         TOOLS.weekCards(w) + '<p class="muted small">' + pt("draft") + "</p></div>";
     }
     return header(t("week") + " " + w, "journey") +
       '<div class="pad stack">' + note() + '<nav class="chips" aria-label="' + t("chooseWeek") + '">' + chips + "</nav>" +
-      (CL().sizes[w] ? '<section class="card"><h2 class="cap">' + t("yourBaby") + "</h2><p>" + esc(tf("sizeWeek", { x: CL().sizes[w] })) + " " + esc(info.baby) + "</p></section>" : "") +
+      (CL().sizes[w] ? '<section class="card"><h2 class="cap">' + t("yourBaby") + "</h2><p>" + esc(tf("sizeWeek", { x: CL().sizes[w] })) + " " + esc(info.baby) + "</p></section>" : "") + (GROW ? GROW.sizeCard(w) : "") +
       '<section class="card"><h2 class="cap">' + t("yourBody") + '</h2><p>' + esc(info.body) + "</p></section>" +
-      '<section class="card note"><h2 class="cap">' + t("todoNow") + '</h2><p>' + esc(info.todo) + "</p></section>" +
+      '<section class="card note"><h2 class="cap">' + t("todoNow") + '</h2><p>' + esc(info.todo) + "</p></section>" + (GROW ? GROW.dietRow() : "") +
       '<div class="grid2"><section class="card ok"><h2 class="b">' + t("usuallyNormal") + '</h2><p class="small">' + esc((I.SYMPTOMS[state.lang] || C.symptoms).green.slice(0, 3).join(", ")) + '</p></section>' +
       '<a class="card danger" href="#symptoms"><h2 class="b">' + t("seeDoctor") + '</h2><p class="small">' + t("seeDoctorText") + '</p></a></div>' +
       (!PAID || state.premium ? '<a class="card row" href="#learn/exercises">' + icon("run", 24, "ic teal") + '<div><p class="b">' + t("exStage") + '</p><p class="muted">' + t("exStageSub") + '</p></div></a>' : locked("Exercises and videos for this week")) +
@@ -309,6 +317,7 @@
     var h = appbar() + header(TOOLS.tt("navGuide")) + '<div class="pad stack">' + note();
     if (state.stage !== "planning") h += '<a class="card row guidehero" href="#journey">' + icon("cal", 22, "ic teal") + '<div class="grow"><p class="b">' + TOOLS.tt("weeksT") + '</p><p class="muted small">' + TOOLS.tt("weeksSub") + '</p></div><span class="chev" aria-hidden="true">›</span></a>';
     if (CARD) h += CARD.guideRow();
+    if (GROW) h += GROW.dietRow();
     Object.keys(SECTIONS).forEach(function (k) {
       var s = SECTIONS[k], open = !PAID || s.free || state.premium;
       h += '<a class="card row" href="#learn/' + k + '">' + icon(open ? "book" : "lock", 22, "ic teal") + '<div class="grow"><p class="b">' + secTitle(k) + '</p></div>' + (!PAID ? "" : s.free ? '<span class="pill free">FREE</span>' : open ? "" : '<span class="pill">' + t("premium") + "</span>") + "</a>";
@@ -368,6 +377,9 @@
   var CARD = window.AmmaCard && window.CARD_TEXT ? window.AmmaCard({ state: function () { return state; }, save: save, render: function () { render(); }, esc: esc, icon: icon, header: header, preg: preg, fmt: fmt, dkey: dkey, parseDate: parseDate }) : null;
   window.MACARE_CARD = CARD;
   if (CARD) Object.assign(views, CARD.views);
+  // IVF due date, baby size by week, food plan (js/grow.js)
+  var GROW = window.AmmaGrow && window.GROW_TEXT ? window.AmmaGrow({ state: function () { return state; }, save: save, render: function () { render(); }, esc: esc, icon: icon, header: header, preg: preg, fmt: fmt, dkey: dkey, parseDate: parseDate }) : null;
+  if (GROW) Object.assign(views, GROW.views);
 
   views.premium = function () {
     if (state.premium) return header("Full access", "home") + '<div class="pad stack"><section class="card ok"><h2>You have full access</h2><p>Thank you. Everything in the app is unlocked for your whole journey.</p></section></div>';
@@ -422,7 +434,7 @@
       '<fieldset class="field"><legend>' + pt("roleLbl") + "</legend>" + radio("role", "mother", pt("whoMom")) + radio("role", "partner", pt("whoPartner")) + radio("role", "family", pt("whoFamily")) + "</fieldset>" +
       (!isMom() ? '<label class="field">' + pt("herName") + '<input name="herName" value="' + esc(state.herName || "") + '"></label>' : "") +
       '<fieldset class="field"><legend>' + t("stage") + "</legend>" + radio("stage", "planning", t("planning")) + radio("stage", "pregnant", t("pregnant")) + radio("stage", "postpartum", t("postpartum")) + "</fieldset>" +
-      '<fieldset class="field"><legend>' + t("pregDate") + "</legend>" + radio("dateType", "edd", t("edd")) + help("edd") + radio("dateType", "lmp", t("lmp")) + help("lmp") + '<p class="hint small">' + t("eddHint") + '</p><input type="date" name="date" aria-label="' + t("date") + '" value="' + esc(state.date) + '"></fieldset>' +
+      '<fieldset class="field"><legend>' + t("pregDate") + "</legend>" + radio("dateType", "edd", t("edd")) + help("edd") + radio("dateType", "lmp", t("lmp")) + help("lmp") + '<p class="hint small">' + t("eddHint") + '</p><input type="date" name="date" aria-label="' + t("date") + '" value="' + esc(state.date) + '"></fieldset>' + (GROW ? GROW.ivfProfile() : "") +
       (p ? '<p class="muted small">' + t("dueDate") + ": " + fmt(p.edd) + "</p>" : "") +
       '<div class="field"><label class="field">' + t("babyDob") + '<input type="date" name="babyDob" value="' + esc(state.babyDob) + '"></label></div>' +
       '<div class="field"><label class="field">' + t("clinicDate") + '<input type="date" name="clinicDate" value="' + esc(state.clinicDate) + '"></label></div>' +
@@ -507,7 +519,7 @@
   var app = document.getElementById("app"), nav = document.getElementById("nav");
   // Which bottom tab each screen belongs to: Home, Track, Guide (learn), Care.
   var TAB_OF = { track: "track", kicks: "track", contractions: "track", quick: "track", feeds: "track", bag: "track",
-    learn: "learn", journey: "learn", week: "learn", cx: "learn", card: "learn", plan: "care",
+    learn: "learn", journey: "learn", week: "learn", cx: "learn", card: "learn", plan: "care", diet: "learn", size: "learn",
     care: "care", link: "care", pphelp: "care", symptoms: "care", reminders: "care", fp: "care", born: "care", profile: "care", feedback: "care", privacy: "care", premium: "care" };
   var lastHash = null, enterT = 0, lastTap = null;
   // the week ring's % counts up as the ring fills
@@ -582,7 +594,7 @@
     app.querySelectorAll("[data-copy]").forEach(function (b) { b.addEventListener("click", function () {
       var c = b.getAttribute("data-copy"); try { navigator.clipboard.writeText(c).then(function () { b.textContent = pt("copied"); }); } catch (e) {} }); });
     var pf = document.getElementById("pf");
-    if (pf) pf.addEventListener("submit", function (e) { e.preventDefault(); Object.assign(state, formData(pf)); save(); location.hash = "#home"; });
+    if (pf) pf.addEventListener("submit", function (e) { e.preventDefault(); Object.assign(state, formData(pf)); delete state.ivfpDate; delete state.ivfpDay; save(); location.hash = "#home"; });
     app.querySelectorAll("[data-act]").forEach(function (b) {
       b.addEventListener("click", function () {
         var a = b.getAttribute("data-act");
