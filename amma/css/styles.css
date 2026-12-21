@@ -722,3 +722,47 @@ a.card, .qa, .focusmain, .checkrow, .sign, .tpill, .carerow, .hero2, .choice { t
 .redcap { color: #991B1B; }
 .selin, .field select { font: 400 16px var(--font); min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); }
 .ivfbox { margin-top: 4px; }
+
+/* ---------- photo food plan (#diet, v0.9.39) ---------- */
+.ph { display: block; position: relative; overflow: hidden; background: linear-gradient(135deg, #E6F3F1, #F4F1E8); }
+.ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.plateCard { text-align: center; }
+.plateWrap { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 12px 0 6px; }
+.plate { position: relative; width: 190px; height: 190px; border-radius: 50%; background: #fff; flex: none;
+  box-shadow: 0 0 0 7px #fff, 0 0 0 8px #E3E8E7, 0 10px 24px rgba(20, 60, 60, .18); overflow: hidden; }
+.pq { position: absolute; overflow: hidden; }
+.pq .ph { position: absolute; inset: 0; }
+.pq b { position: absolute; z-index: 1; background: rgba(255, 255, 255, .92); color: var(--teal-dark, #1F5F64); font-size: 13px; border-radius: 999px; padding: 1px 7px; }
+.pq-veg { left: 0; top: 0; width: calc(50% - 1.5px); height: 100%; } .pq-veg b { left: 10px; top: 50%; transform: translateY(-50%); }
+.pq-rice { right: 0; top: 0; width: calc(50% - 1.5px); height: calc(50% - 1.5px); } .pq-rice b { right: 10px; top: 10px; }
+.pq-prot { right: 0; bottom: 0; width: calc(50% - 1.5px); height: calc(50% - 1.5px); } .pq-prot b { right: 10px; bottom: 10px; }
+.sides { display: flex; flex-direction: column; gap: 12px; }
+.ph.side { width: 66px; height: 66px; border-radius: 50%; box-shadow: 0 0 0 4px #fff, 0 6px 14px rgba(20, 60, 60, .16); }
+.plateKey { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; }
+.plateKey li { display: flex; align-items: center; gap: 8px; }
+.kdot { flex: none; min-width: 26px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; }
+.k-veg { background: #3F8F5A; } .k-rice { background: #B88A3B; } .k-prot { background: #2A7F86; } .k-side { background: #8AA6A3; }
+.mealStrip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 10px; margin: 0 -2px; -webkit-overflow-scrolling: touch; }
+.mealCard { flex: 0 0 148px; scroll-snap-align: start; background: var(--card, #fff); border: 1px solid var(--line, #E3E8E7); border-radius: 16px; overflow: hidden; position: relative; }
+.mealCard .ph { height: 112px; }
+.mealCard .mealt { margin: 8px 10px 0; font-size: 12px; }
+.mealCard .b { margin: 2px 10px 10px; font-size: 14px; line-height: 1.3; }
+.mtag { position: absolute; top: 8px; left: 8px; background: rgba(255, 255, 255, .94); color: #1F5F64; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; }
+details.more > summary { cursor: pointer; font-weight: 600; color: var(--teal-dark, #1F5F64); list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+.focusList { display: flex; flex-direction: column; gap: 8px; }
+.focusPh { padding: 10px 12px; }
+.focusPh > summary { display: flex; align-items: center; gap: 12px; list-style: none; cursor: pointer; }
+.focusPh > summary::-webkit-details-marker { display: none; }
+.focusPh .grow { display: flex; flex-direction: column; }
+.focusPh > summary { margin-bottom: 0; }
+.focusPh > p { margin: 8px 0 0 70px; }
+.ph.round { flex: none; width: 58px; height: 58px; border-radius: 50%; }
+.avoidGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.avoidTile { text-align: center; position: relative; }
+.avoidTile .ph { aspect-ratio: 1; border-radius: 14px; filter: saturate(.75); }
+.avoidTile p { font-size: 11.5px; line-height: 1.25; margin: 5px 0 0; }
+.nox { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: #B91C1C; box-shadow: 0 0 0 2px #fff; }
+.nox::before, .nox::after { content: ""; position: absolute; left: 5px; top: 10px; width: 12px; height: 2.4px; background: #fff; border-radius: 2px; transform: rotate(45deg); }
+.nox::after { transform: rotate(-45deg); }
+@media (max-width: 340px) { .avoidGrid { grid-template-columns: repeat(3, 1fr); } .plate { width: 160px; height: 160px; } }

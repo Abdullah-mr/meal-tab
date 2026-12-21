@@ -53,6 +53,27 @@ window.AmmaGrow = function (X) {
     var w = p ? p.week : 0; return w < 14 ? "t1" : w < 28 ? "t2" : "t3";
   }
   function bmi() { var wt = S().wt; return wt && wt.h && wt.w0 ? wt.w0 / Math.pow(wt.h / 100, 2) : 0; }
+  // Food photos live in img/diet/<id>.webp. They are not precached: the service worker keeps each one
+  // after it is first seen, so the page works offline after one visit. Missing photos show a soft tint.
+  var FOCUS_IMG = { plan: ["f_tabs", "f_veg", "f_greens"], t1: ["f_greens", "f_ginger", "f_water"], t2: ["f_sprats", "f_curd", "f_egg"],
+    t3: ["f_egg", "f_fibre", "f_small"], bf: ["f_water", "f_tabs", "f_variety"] };
+  var MEAL_IMG = ["m_crackers", "m_stringhoppers", "p_fruit", "m_ricecurry", "m_kadala", "m_pittu", "m_milk"];
+  var AVOID_IMG = ["a_alcohol", "a_raw", "a_rawmilk", "a_fish", "a_liver", "a_coffee", "a_papaya", "a_wash"];
+  function ph(id, alt, cls) {
+    return '<span class="ph ' + (cls || "") + '"><img src="img/diet/' + id + '.webp" alt="' + esc(alt || "") + '" loading="lazy" decoding="async" onerror="this.remove()"></span>';
+  }
+  function plate(veg) {
+    var L = T("plate")[veg ? "v" : "n"];
+    var h = '<section class="card plateCard"><h2 class="cap">' + esc(T("plateT")) + '</h2><p class="muted small">' + esc(T("plateSub")) + "</p>";
+    h += '<div class="plateWrap"><div class="plate" role="img" aria-label="' + esc(L.slice(0, 3).join(", ")) + '">' +
+      '<span class="pq pq-veg">' + ph("p_veg") + '<b>' + esc(T("half")) + "</b></span>" +
+      '<span class="pq pq-rice">' + ph("p_rice") + '<b>' + esc(T("quarter")) + "</b></span>" +
+      '<span class="pq pq-prot">' + ph(veg ? "p_dhal" : "p_prot") + '<b>' + esc(T("quarter")) + "</b></span></div>" +
+      '<div class="sides">' + ph("p_fruit", L[3], "side") + ph("p_milk", L[4], "side") + "</div></div>";
+    h += '<ul class="plateKey">' + [["k-veg", T("half")], ["k-rice", T("quarter")], ["k-prot", T("quarter")], ["k-side", T("plus")], ["k-side", T("plus")]].map(function (k, i) {
+      return '<li><span class="kdot ' + k[0] + '">' + esc(k[1]) + "</span>" + esc(L[i]) + "</li>"; }).join("") + "</ul></section>";
+    return h;
+  }
   function diet() {
     var s = S(), st = stage(), veg = !!s.veg, M = T("menu"), r = s.risks || [], b = bmi();
     var h = X.header(esc(T("dietT")), "learn") + '<div class="pad stack">';
@@ -66,17 +87,30 @@ window.AmmaGrow = function (X) {
     if (r.indexOf("vomit") >= 0 && (st === "t1" || st === "t2")) tips.push(T("tips").vomit);
     if (b && b < 18.5) tips.push(T("tips").low); if (b >= 30 || r.indexOf("bmi") >= 0) tips.push(T("tips").high);
     if (tips.length) h += '<section class="card note"><h2 class="cap">' + esc(T("forYouT")) + '</h2><ul class="cxlist plainlist">' + tips.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></section>";
-    // sample day
-    var base = M.base[veg ? "v" : "n"], rice = r.indexOf("sugar") >= 0 ? M.riceSugar : M.rice[st];
+    h += plate(veg);
+    // sample day: photo cards in a sideways strip; full wording behind "Read more"
+    var base = M.base[veg ? "v" : "n"], rice = r.indexOf("sugar") >= 0 ? M.riceSugar : M.rice[st], D = T("dish")[veg ? "v" : "n"];
     var items = [];
-    if (st === "t1" || st === "plan") items.push([0, M.early[veg ? "v" : "n"][0]]);
-    for (var i = 1; i <= 5; i++) items.push([i, base[i].replace("{rice}", rice)]);
-    if (st === "t2" || st === "t3" || st === "bf") items.push([6, M.bed]);
-    h += '<section class="card"><h2 class="cap">' + esc(T("menuT")) + '</h2><ul class="meals">' + items.map(function (x) {
-      return '<li><span class="mealt">' + esc(T("meals")[x[0]]) + "</span><span>" + esc(x[1].charAt(0).toUpperCase() + x[1].slice(1)) + "</span></li>"; }).join("") + "</ul></section>";
-    h += '<h2 class="cap">' + esc(T("focusT")) + '</h2><div class="grid2">' + T("focus")[st].map(function (f) { return '<div class="card focusf"><p class="b">' + esc(f[0]) + '</p><p class="small">' + esc(f[1]) + "</p></div>"; }).join("") + "</div>";
-    if (st !== "bf") h += '<section class="card danger"><h2 class="cap redcap">' + esc(T("avoidT")) + '</h2><ul class="plainlist">' + T("avoid").map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></section>";
-    return h + '<p class="muted small">' + esc(T("draft")) + "</p></div>";
+    if (st === "t1" || st === "plan") items.push(0);
+    for (var i = 1; i <= 5; i++) items.push(i);
+    if (st === "t2" || st === "t3" || st === "bf") items.push(6);
+    var full = function (i) { var t = i === 0 ? M.early[veg ? "v" : "n"][0] : i === 6 ? M.bed : base[i].replace("{rice}", rice); return t.charAt(0).toUpperCase() + t.slice(1); };
+    h += '<h2 class="cap">' + esc(T("menuT")) + '</h2><div class="mealStrip">' + items.map(function (i) {
+      var tag = i === 3 ? '<span class="mtag">' + esc(T("riceAmt", { rice: rice })) + "</span>" : i === 0 ? '<span class="mtag">' + esc(T("early")) + "</span>" : "";
+      return '<div class="mealCard">' + ph(MEAL_IMG[i], D[i]) + tag + '<p class="mealt">' + esc(T("meals")[i]) + '</p><p class="b">' + esc(D[i]) + "</p></div>"; }).join("") + "</div>";
+    h += '<details class="card more"><summary>' + esc(T("more")) + '</summary><ul class="meals">' + items.map(function (i) {
+      return '<li><span class="mealt">' + esc(T("meals")[i]) + "</span><span>" + esc(full(i)) + "</span></li>"; }).join("") + "</ul></details>";
+    // most important now
+    var FS = T("focusS")[st], FL = T("focus")[st];
+    h += '<h2 class="cap">' + esc(T("focusT")) + '</h2><div class="focusList">' + FS.map(function (f, i) {
+      return '<details class="card focusPh"><summary>' + ph(FOCUS_IMG[st][i], f[0], "round") + '<span class="grow"><span class="b">' + esc(f[0]) + '</span><span class="small muted">' + esc(f[1]) + '</span></span></summary><p class="small">' + esc(FL[i][1]) + "</p></details>"; }).join("") + "</div>";
+    // avoid: photo tiles with a red cross
+    if (st !== "bf") {
+      h += '<h2 class="cap redcap">' + esc(T("avoidT")) + '</h2><div class="avoidGrid">' + T("avoidS").map(function (x, i) {
+        return '<div class="avoidTile">' + ph(AVOID_IMG[i], x) + '<span class="nox" aria-hidden="true"></span><p>' + esc(x) + "</p></div>"; }).join("") + "</div>";
+      h += '<details class="card more danger"><summary>' + esc(T("more")) + '</summary><ul class="plainlist">' + T("avoid").map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>";
+    }
+    return h + '<p class="muted small">' + esc(T("photoNote")) + " " + esc(T("draft")) + "</p></div>";
   }
   function dietRowHtml() { return '<a class="card row" href="#diet">' + icon("heart", 24, "ic teal") + '<div class="grow"><p class="b">' + esc(T("dietRow")) + '</p><p class="muted small">' + esc(T("stageLbl")[stage()]) + '</p></div><span class="chev" aria-hidden="true">›</span></a>'; }
 
