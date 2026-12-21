@@ -341,3 +341,31 @@ Object.assign(window.CARD_TEXT.ta, {
   moodOk: "நன்றி. உங்கள் பதில்களில் மனச்சோர்வின் அறிகுறிகள் இல்லை. தேவைப்படும்போது எப்போதும் உதவி கேளுங்கள்.", moodHelp: "உங்களுக்குக் கூடுதல் ஆதரவு தேவைப்படலாம் என்று பதில்கள் காட்டுகின்றன. இது பொதுவானது, சிகிச்சை அளிக்கக்கூடியது. அடுத்த வருகையில் அல்லது விரைவில் மருத்துவமாது அல்லது மருத்துவரிடம் சொல்லுங்கள்.",
   moodUrgent: "உங்களை அல்லது குழந்தையைக் காயப்படுத்தும் எண்ணங்கள் இருந்தால், 1926-ஐ அழையுங்கள் அல்லது இப்போதே மருத்துவமனைக்குச் செல்லுங்கள்.", moodAgain: "மீண்டும் செய்", moodDone: "{d} அன்று பரிசோதிக்கப்பட்டது"
 });
+// ---- Snap my card ----
+Object.assign(window.CARD_TEXT.en, {
+  snapT: "Snap my card", snapSub: "Photos of your card, kept on this phone", snapIntro: "Take a photo of each page. MaCare shows the right part of the photo next to each box, so you can copy your dates and details exactly.",
+  snapPrivate: "Your photos stay on this phone only. They are never uploaded or sent anywhere. If you delete MaCare or clear its data, the photos are deleted too.",
+  snapPages: ["Page 1 (front)", "Page 3 (clinic care)", "Page 4 (charts, plan)", "Page 5 (referrals, scans)"], snapTake: "Take photo", snapFail: "Try again",
+  snapTip: "Tip: lay the book flat in good light, and let the page fill the whole photo.", snapDel: "Delete this photo", snapSure: "Tap again to delete", snapShow: "Show my card photos",
+  copyT: "Copy from my card", copyIntro: "Each box shows that part of your photo. Copy what is written, then tap Save. Leave a box empty if it is blank on your card.",
+  copyUsedd: "US corrected EDD (if written, this is the date to use)", copyEdd: "EDD", copyLrmp: "LRMP", copyBlood: "Blood group", copyClinic: "Date of next clinic visit",
+  copyRisk: "Risk conditions written on your card", copyNoPhoto: "Take a photo of this page to see it here"
+});
+Object.assign(window.CARD_TEXT.si, {
+  snapT: "මගේ කාඩ්පත ඡායාරූප ගන්න", snapSub: "ඔබේ කාඩ්පතේ ඡායාරූප, මෙම දුරකථනයේ පමණක්", snapIntro: "සෑම පිටුවකම ඡායාරූපයක් ගන්න. සෑම කොටුවක් අසලම MaCare ඡායාරූපයේ අදාළ කොටස පෙන්වයි, එවිට ඔබට දින සහ විස්තර නිවැරදිව පිටපත් කළ හැක.",
+  snapPrivate: "ඔබේ ඡායාරූප මෙම දුරකථනයේ පමණක් පවතී. ඒවා කිසිවිටෙක උඩුගත කිරීම හෝ කොහේවත් යැවීම සිදු නොවේ. ඔබ MaCare මකා දැමුවහොත් හෝ එහි දත්ත ඉවත් කළහොත්, ඡායාරූපද මැකේ.",
+  snapPages: ["පිටුව 1 (මුල් පිටුව)", "පිටුව 3 (සායනික සත්කාර)", "පිටුව 4 (සටහන්, සැලැස්ම)", "පිටුව 5 (යොමු කිරීම්, ස්කෑන්)"], snapTake: "ඡායාරූපය ගන්න", snapFail: "නැවත උත්සාහ කරන්න",
+  snapTip: "ඉඟිය: පොත හොඳ එළියක පැතලිව තබා, පිටුව මුළු ඡායාරූපයම පුරවන්න.", snapDel: "මෙම ඡායාරූපය මකන්න", snapSure: "මැකීමට නැවත තට්ටු කරන්න", snapShow: "මගේ කාඩ්පතේ ඡායාරූප පෙන්වන්න",
+  copyT: "මගේ කාඩ්පතෙන් පිටපත් කරන්න", copyIntro: "සෑම කොටුවකම ඔබේ ඡායාරූපයේ එම කොටස පෙන්වයි. ලියා ඇති දේ පිටපත් කර, සුරකින්න තට්ටු කරන්න. ඔබේ කාඩ්පතේ හිස් නම් කොටුව හිස්ව තබන්න.",
+  copyUsedd: "US corrected EDD (ලියා ඇත්නම්, භාවිතා කළ යුතු දිනය මෙයයි)", copyEdd: "EDD", copyLrmp: "LRMP", copyBlood: "රුධිර වර්ගය", copyClinic: "ඊළඟ සායන දිනය",
+  copyRisk: "ඔබේ කාඩ්පතේ ලියා ඇති අවදානම් තත්ත්ව", copyNoPhoto: "මෙහි බැලීමට මෙම පිටුවේ ඡායාරූපයක් ගන්න"
+});
+Object.assign(window.CARD_TEXT.ta, {
+  snapT: "என் அட்டையைப் படம் எடு", snapSub: "உங்கள் அட்டையின் படங்கள், இந்தத் தொலைபேசியில் மட்டும்", snapIntro: "ஒவ்வொரு பக்கத்தையும் படம் எடுங்கள். ஒவ்வொரு பெட்டிக்கும் அருகில் படத்தின் சரியான பகுதியை MaCare காட்டும், எனவே திகதிகளையும் விவரங்களையும் சரியாகப் பதியலாம்.",
+  snapPrivate: "உங்கள் படங்கள் இந்தத் தொலைபேசியில் மட்டுமே இருக்கும். அவை ஒருபோதும் பதிவேற்றப்படவோ அனுப்பப்படவோ மாட்டாது. MaCare-ஐ நீக்கினால் அல்லது அதன் தரவை அழித்தால், படங்களும் அழியும்.",
+  snapPages: ["பக்கம் 1 (முன்பக்கம்)", "பக்கம் 3 (கிளினிக் பராமரிப்பு)", "பக்கம் 4 (அட்டவணைகள், திட்டம்)", "பக்கம் 5 (பரிந்துரைகள், ஸ்கான்)"], snapTake: "படம் எடு", snapFail: "மீண்டும் முயலுங்கள்",
+  snapTip: "குறிப்பு: புத்தகத்தை நல்ல வெளிச்சத்தில் தட்டையாக வைத்து, பக்கம் முழுப் படத்தையும் நிரப்பட்டும்.", snapDel: "இந்தப் படத்தை நீக்கு", snapSure: "நீக்க மீண்டும் தட்டுங்கள்", snapShow: "என் அட்டைப் படங்களைக் காட்டு",
+  copyT: "என் அட்டையிலிருந்து பதி", copyIntro: "ஒவ்வொரு பெட்டியும் உங்கள் படத்தின் அந்தப் பகுதியைக் காட்டும். எழுதியிருப்பதைப் பதிந்து, சேமி என்பதைத் தட்டுங்கள். அட்டையில் வெறுமையாக இருந்தால் பெட்டியை வெறுமையாக விடுங்கள்.",
+  copyUsedd: "US corrected EDD (எழுதியிருந்தால், பயன்படுத்த வேண்டிய திகதி இதுவே)", copyEdd: "EDD", copyLrmp: "LRMP", copyBlood: "இரத்த வகை", copyClinic: "அடுத்த கிளினிக் திகதி",
+  copyRisk: "உங்கள் அட்டையில் எழுதப்பட்ட ஆபத்து நிலைகள்", copyNoPhoto: "இங்கு பார்க்க இந்தப் பக்கத்தைப் படம் எடுங்கள்"
+});
