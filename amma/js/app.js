@@ -7,7 +7,7 @@
   var DAY = 86400000;
 
   // ---------- state ----------
-  var defaults = { name: "", stage: "", dateType: "lmp", date: "", babyDob: "", clinicDate: "", clinicPlace: "", premium: false, lang: "en", kicks: [], familyPhone: "", midwifePhone: "", firstBaby: "", quickening: "", babySex: "" };
+  var defaults = { name: "", stage: "", dateType: "lmp", date: "", babyDob: "", clinicDate: "", clinicPlace: "", premium: false, lang: "en", kicks: [], familyPhone: "", midwifePhone: "", firstBaby: "", quickening: "", babySex: "", role: "mother", herName: "", linkCode: "" };
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); return Object.assign({}, defaults, s); }
     catch (e) { return Object.assign({}, defaults); }
@@ -18,6 +18,18 @@
   // ---------- labels (UI only; medical content stays in content.js) ----------
   var I = window.I18N, L = I.L;
   function t(k) { var d = L[state.lang] || L.en; return d[k] != null ? d[k] : L.en[k]; }
+  // Partner / family mode (js/partner.js): same app, his own text, linked to her dates by a code.
+  var PT = window.MACARE_PARTNER;
+  function pt(k, o) { return PT.t(state.lang, k, o); }
+  function isMom() { return !state.role || state.role === "mother"; }
+  function errText(k) { var v = t(k); return v != null ? v : pt(k); }
+  var pendingLink = null; // a "#link/CODE/Name" opened before setup
+  function applyLink(r, herName) {
+    state.stage = r.stage; state.linkCode = r.code;
+    if (r.stage === "pregnant") { state.dateType = "edd"; state.date = r.edd; state.admitDate = r.admit || ""; }
+    else state.babyDob = r.babyDob;
+    if (herName != null && String(herName).trim()) state.herName = String(herName).trim();
+  }
   function help(key) { var h = I.HELP[key]; if (!h) return ""; var txt = h[state.lang] || h.en;
     return '<button type="button" class="helpbtn" data-help="' + key + '" aria-expanded="false" aria-controls="h-' + key + '">' + icon("q", 18) + "<span>" + t("help") + "</span></button>" +
       '<div class="helptext" id="h-' + key + '" hidden>' + esc(txt) + "</div>"; }
@@ -79,6 +91,13 @@
   var draft = null;
   function obSteps(d) {
     var st = ["lang"];
+    if (!d.known) st.push("who");
+    if (d.role && d.role !== "mother") {
+      if (!d.known) st.push("name");
+      st.push("link");
+      if (d.noCode) st.push("due", "admit");
+      return st;
+    }
     if (!d.known) st.push("name", "stage");
     if (d.stage === "pregnant") st.push("due", "admit");
     if (d.stage === "postpartum") st.push("dob");
@@ -87,7 +106,9 @@
   }
   function startDraft() {
     var known = !!(state.name && state.stage);
-    draft = { i: 0, known: known, name: state.name, stage: state.stage, dateType: state.date ? state.dateType : "", date: state.date, babyDob: state.babyDob, admitDate: state.admitDate || "", err: "" };
+    draft = { i: 0, known: known, name: state.name, stage: state.stage, dateType: state.date ? state.dateType : "", date: state.date, babyDob: state.babyDob, admitDate: state.admitDate || "", err: "",
+      role: known ? (state.role || "mother") : "", code: "", herName: state.herName || "", noCode: false };
+    if (pendingLink) { draft.code = pendingLink.code; draft.herName = pendingLink.herName || draft.herName; }
   }
   function bg(k, o) { var L = window.BAG_TEXT, v = (L[state.lang] || L.en)[k]; if (v == null) v = L.en[k]; for (var x in o) v = v.replace("{" + x + "}", o[x]); return v; }
   function dateLimits(kind) {
@@ -105,7 +126,7 @@
     if (!draft) startDraft();
     var steps = obSteps(draft), step = steps[draft.i] || "lang", n = draft.i + 1, m = steps.length;
     var top = draft.i > 0 ? '<div class="obtop"><button type="button" class="round" data-ob="back" aria-label="' + t("back") + '">' + icon("back", 20) + '</button><span class="muted small">' + tf("stepOf", { n: n, m: m }) + '</span></div><div class="dots">' + steps.map(function (x, i) { return "<span" + (i <= draft.i ? ' class="on"' : "") + "></span>"; }).join("") + "</div>" : "";
-    var err = draft.err ? '<p class="redtext" role="alert">' + t(draft.err) + "</p>" : "";
+    var err = draft.err ? '<p class="redtext" role="alert">' + errText(draft.err) + "</p>" : "";
     var last = draft.i === m - 1, nextBtn = '<button class="btn primary" type="submit">' + (last ? t("finish") : t("next")) + "</button>";
     var h = '<form id="ob" class="pad stack obform" novalidate>' + top;
     if (step === "lang") {
@@ -113,6 +134,14 @@
         '<div class="field"><p>' + t("chooseLang") + " · භාෂාව · மொழி</p>" + langPicker() + "</div>" + err +
         '<button class="btn primary" type="submit">' + (m === 1 ? t("finish") : t("start")) + "</button>" +
         '<p class="muted small center">' + t("privacy") + "</p>";
+    } else if (step === "who") {
+      h += '<h1 class="big">' + pt("whoQ") + '</h1><div class="stack">' + [["mother", "heart", "whoMom"], ["partner", "baby", "whoPartner"], ["family", "home", "whoFamily"]].map(function (r) {
+        return '<button type="button" class="choice' + (draft.role === r[0] ? " on" : "") + '" data-ob="role" data-v="' + r[0] + '"><span class="choiceic">' + icon(r[1], 26) + '</span><span><span class="b">' + pt(r[2]) + '</span><span class="muted small block">' + pt(r[2] + "Sub") + "</span></span></button>";
+      }).join("") + "</div>" + err;
+    } else if (step === "link") {
+      h += '<h1 class="big">' + pt("linkT") + '</h1><div class="hint">' + icon("alert", 22) + "<p>" + pt("linkSub") + "</p></div>" + linkFields(draft.code, draft.herName) + err +
+        '<button class="btn primary" type="submit">' + pt("linkBtn") + "</button>" +
+        '<button type="button" class="btn ghost" data-ob="nocode">' + pt("noCode") + "</button>";
     } else if (step === "name") {
       h += '<h1 class="big">' + t("askName") + '</h1><label class="field"><span class="sr">' + t("yourName") + '</span><input name="name" class="bigin" autocomplete="given-name" placeholder="' + t("namePh") + '" value="' + esc(draft.name) + '"></label>' + err + nextBtn;
     } else if (step === "stage") {
@@ -137,6 +166,10 @@
     }
     return h + "</form>";
   };
+  function linkFields(code, her) {
+    return '<label class="field">' + pt("codeLbl") + '<input name="code" class="bigin codein" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="10" placeholder="' + pt("codePh") + '" value="' + esc(code) + '"></label>' +
+      '<label class="field">' + pt("herName") + '<input name="herName" autocomplete="off" value="' + esc(her) + '"></label>';
+  }
   function previewHtml() {
     if (!dateOk(draft.dateType, draft.date)) return "";
     var d = parseDate(draft.date), l = draft.dateType === "edd" ? new Date(d.getTime() - 280 * DAY) : d;
@@ -146,6 +179,8 @@
   function obNext() {
     var steps = obSteps(draft), step = steps[draft.i];
     draft.err = "";
+    if (step === "who" && !draft.role) draft.err = "chooseStage";
+    if (step === "link" && !draft.noCode) { draft.linkInfo = PT.readCode(draft.code); if (!draft.linkInfo) draft.err = "badCode"; }
     if (step === "name" && !String(draft.name || "").trim()) draft.err = "needName";
     if (step === "stage" && !draft.stage) draft.err = "chooseStage";
     if (step === "due") { if (!draft.dateType || !draft.date) draft.err = "needDate"; else if (!dateOk(draft.dateType, draft.date)) draft.err = "badDate"; }
@@ -153,9 +188,11 @@
     if (step === "dob") { if (!draft.babyDob) draft.err = "needDate"; else if (!dateOk("dob", draft.babyDob)) draft.err = "badDate"; }
     if (draft.err) return render();
     if (draft.i < steps.length - 1) { draft.i++; return render(); }
-    state.name = String(draft.name || "").trim(); state.stage = draft.stage;
+    state.name = String(draft.name || "").trim(); state.stage = draft.stage; state.role = draft.role || "mother";
     if (draft.stage === "pregnant") { state.dateType = draft.dateType; state.date = draft.date; state.admitDate = draft.admitDate || ""; }
     if (draft.stage === "postpartum") state.babyDob = draft.babyDob;
+    if (state.role !== "mother") { state.herName = String(draft.herName || "").trim(); if (!draft.noCode && draft.linkInfo) applyLink(draft.linkInfo); else state.linkCode = ""; }
+    pendingLink = null;
     save(); draft = null; location.hash = "#home";
   }
   function wireOb(ob) {
@@ -171,6 +208,8 @@
         var k = b.getAttribute("data-ob"), v = b.getAttribute("data-v"); draft.err = "";
         if (k === "back") { draft.i = Math.max(0, draft.i - 1); return render(); }
         if (k === "stage") { draft.stage = v; return obNext(); }
+        if (k === "role") { draft.role = v; draft.noCode = false; draft.stage = v === "mother" ? (draft.known ? draft.stage : "") : ""; return obNext(); }
+        if (k === "nocode") { draft.noCode = true; draft.stage = "pregnant"; draft.i++; return render(); }
         if (k === "skip") { draft.admitDate = ""; return obNext(); }
         if (k === "dt") { if (draft.dateType !== v) draft.date = ""; draft.dateType = v; render(); var di = document.querySelector("#ob input[name=date]"); if (di) di.focus(); }
       });
@@ -178,7 +217,7 @@
   }
 
   function radio(name, val, label) {
-    var cur = state[name] || (name === "dateType" ? "lmp" : "");
+    var cur = state[name] || (name === "dateType" ? "lmp" : name === "role" ? "mother" : "");
     return '<label class="opt"><input type="radio" name="' + name + '" value="' + val + '"' + (cur === val ? " checked" : "") + "> " + label + "</label>";
   }
 
@@ -202,7 +241,7 @@
           '<g class="rknob" style="transform:rotate(' + (pct * 3.6).toFixed(1) + 'deg)"><circle cx="92" cy="50" r="6.2" class="rknobo" filter="url(#rgF)"/><circle cx="92" cy="50" r="3.2" class="rdot"/></g></svg>' +
         '<div class="ringtxt"><b>' + pct + "%</b><span>" + TOOLS.tt("dayOf", { d: Math.max(1, p.days) }) + "</span></div></div>" +
         '<div class="hfruit">' + window.AMMA_FRUIT(p.week, 120) + "<p>" + esc(CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin")) + "</p></div></div>" +
-        '<span class="duechip">' + t("dueDate") + ": " + fmt(p.edd) + (state.dateType === "edd" ? " · EDD" : "") + "</span></a>";
+        '<span class="duechip">' + (!isMom() && state.herName ? esc(pt("dueFor", { n: state.herName })) : t("dueDate")) + ": " + fmt(p.edd) + (state.dateType === "edd" ? " · EDD" : "") + "</span></a>";
     } else if (state.stage === "pregnant") {
       h += '<a class="card" href="#profile"><p class="b">' + t("addDates") + '</p><p class="muted small">' + t("addDatesSub") + "</p></a>";
     } else if (state.stage === "planning") {
@@ -233,6 +272,17 @@
     var info = weekInfo(w);
     var chips = "";
     for (var i = Math.max(4, w - 2); i <= Math.min(42, w + 2); i++) chips += '<a class="chip' + (i === w ? " on" : "") + '" href="#week/' + i + '">' + i + "</a>";
+    if (!isMom()) {
+      var pw = PT.week(state.lang, w) || {};
+      return header(t("week") + " " + w, "journey") +
+        '<div class="pad stack">' + note() + '<nav class="chips" aria-label="' + t("chooseWeek") + '">' + chips + "</nav>" +
+        '<section class="card note"><h2 class="cap">' + pt("howHelp") + "</h2><p>" + esc(pw.help) + "</p></section>" +
+        '<section class="card"><h2 class="cap">' + pt("herBody") + "</h2><p>" + esc(pw.her) + "</p></section>" +
+        (CL().sizes[w] ? '<section class="card"><h2 class="cap">' + t("yourBaby") + "</h2><p>" + esc(tf("sizeWeek", { x: CL().sizes[w] })) + " " + esc(info.baby) + "</p></section>" : "") +
+        '<section class="card"><h2 class="cap">' + pt("atClinic") + "</h2><p>" + esc(info.todo) + "</p></section>" +
+        '<a class="card danger" href="#symptoms"><h2 class="b">' + t("seeDoctor") + '</h2><p class="small">' + t("seeDoctorText") + "</p></a>" +
+        TOOLS.weekCards(w) + '<p class="muted small">' + pt("draft") + "</p></div>";
+    }
     return header(t("week") + " " + w, "journey") +
       '<div class="pad stack">' + note() + '<nav class="chips" aria-label="' + t("chooseWeek") + '">' + chips + "</nav>" +
       (CL().sizes[w] ? '<section class="card"><h2 class="cap">' + t("yourBaby") + "</h2><p>" + esc(tf("sizeWeek", { x: CL().sizes[w] })) + " " + esc(info.baby) + "</p></section>" : "") +
@@ -323,11 +373,44 @@
       '<p class="oktext small center">Danger signs and the symptom checker stay free for every mother.</p></div>';
   };
 
+  // Link: the mother shares her code; the husband or family enters it.
+  var linkMsg = "", linkErr = "";
+  views.link = function (arg, nameArg) {
+    var h = header(isMom() ? pt("shareT") : pt("linkT"), "care") + '<div class="pad stack">';
+    if (isMom()) {
+      var p = preg(), code = PT.makeCode({ stage: state.stage, edd: p ? dkey(p.edd) : "", admit: state.admitDate || "", babyDob: state.babyDob });
+      h += '<p class="muted">' + pt("shareSub") + "</p>";
+      if (!code || (state.stage !== "pregnant" && state.stage !== "postpartum")) return h + '<a class="card" href="#profile"><p>' + pt("needDates") + "</p></a></div>";
+      var url = location.href.split("#")[0] + "#link/" + code + (state.name ? "/" + encodeURIComponent(state.name) : "");
+      h += '<section class="card center"><p class="cap">' + pt("yourCode") + '</p><p class="bigcode">' + code + "</p></section>" +
+        '<a class="btn primary" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(pt("waMsg", { c: code, u: url })) + '">' + icon("phone", 20) + " " + pt("shareWa") + "</a>" +
+        '<button class="btn ghost" type="button" data-copy="' + code + '">' + pt("copy") + "</button>" +
+        '<p class="muted small">' + pt("codeChange") + "</p>";
+      return h + "</div>";
+    }
+    // husband / family: a link like #link/CODE/Name fills the code in for them
+    var pre = arg ? String(arg) : "", her = nameArg ? decodeURIComponent(nameArg) : (state.herName || "");
+    if (pre && !linkMsg && !linkErr) { var r0 = PT.readCode(pre); if (r0 && r0.code !== state.linkCode) { applyLink(r0, her); save(); linkMsg = r0.stage === "pregnant" ? pt("linkDone", { w: Math.max(0, (preg() || {}).week || 0) }) : pt("linkDoneBaby"); } }
+    if (state.linkCode) h += '<section class="card ok"><p class="b">' + (state.herName ? esc(pt("linked", { n: state.herName })) : pt("linkedNoName")) + '</p><p class="muted small">' + state.linkCode + "</p></section>";
+    if (linkMsg) h += '<p class="oktext" role="status">' + esc(linkMsg) + "</p>";
+    h += '<form id="lk" class="stack"><p class="b">' + (state.linkCode ? pt("relink") : pt("linkSub")) + "</p>" + linkFields(pre && !state.linkCode ? pre : "", her) +
+      (linkErr ? '<p class="redtext" role="alert">' + pt(linkErr) + "</p>" : "") + '<button class="btn primary" type="submit">' + pt("linkBtn") + "</button></form>" +
+      '<p class="muted small">' + pt("partnerChanged") + "</p>";
+    linkMsg = ""; linkErr = "";
+    return h + "</div>";
+  };
+  views.pphelp = function () {
+    return header(pt("ppT"), "home") + '<div class="pad stack"><section class="card"><ul class="fplist">' + PT.after(state.lang).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></section>" +
+      '<a class="card danger" href="#symptoms"><h2 class="b">' + t("seeDoctor") + "</h2></a>" + '<p class="muted small">' + pt("draft") + "</p></div>";
+  };
+
   views.profile = function () {
     var p = preg();
     return header(t("profile"), "home") + '<div class="pad stack"><div class="field"><p>' + t("language") + " · භාෂාව · மொழி</p>" + langPicker() + "</div></div>" +
       '<form id="pf" class="pad stack" style="padding-top:0">' +
       '<label class="field">' + t("yourName") + '<input name="name" value="' + esc(state.name) + '"></label>' +
+      '<fieldset class="field"><legend>' + pt("roleLbl") + "</legend>" + radio("role", "mother", pt("whoMom")) + radio("role", "partner", pt("whoPartner")) + radio("role", "family", pt("whoFamily")) + "</fieldset>" +
+      (!isMom() ? '<label class="field">' + pt("herName") + '<input name="herName" value="' + esc(state.herName || "") + '"></label>' : "") +
       '<fieldset class="field"><legend>' + t("stage") + "</legend>" + radio("stage", "planning", t("planning")) + radio("stage", "pregnant", t("pregnant")) + radio("stage", "postpartum", t("postpartum")) + "</fieldset>" +
       '<fieldset class="field"><legend>' + t("pregDate") + "</legend>" + radio("dateType", "edd", t("edd")) + help("edd") + radio("dateType", "lmp", t("lmp")) + help("lmp") + '<p class="hint small">' + t("eddHint") + '</p><input type="date" name="date" aria-label="' + t("date") + '" value="' + esc(state.date) + '"></fieldset>' +
       (p ? '<p class="muted small">' + t("dueDate") + ": " + fmt(p.edd) + "</p>" : "") +
@@ -381,7 +464,7 @@
   });
   views.privacy = function () {
     return header(t("pvTitle"), "profile") + '<div class="pad stack"><section class="card red"><p class="b">' + t("disc") + '</p></section><section class="card"><ul class="fplist">' +
-      t("pv").map(function (x) { return "<li>" + esc(x.replace("{del}", t("deleteData"))) + "</li>"; }).join("") + "</ul>" +
+      t("pv").concat([pt("pvLine")]).map(function (x) { return "<li>" + esc(x.replace("{del}", t("deleteData"))) + "</li>"; }).join("") + "</ul>" +
       (CFG.contactEmail ? '<p style="margin-top:10px">' + t("pvContact") + ' <a href="mailto:' + esc(CFG.contactEmail) + '">' + esc(CFG.contactEmail) + "</a></p>" : "") + "</section></div>";
   };
   // "Install app" prompt: Android Chrome gives an install event; iPhone needs Share > Add to Home Screen.
@@ -403,7 +486,7 @@
   // Which bottom tab each screen belongs to: Home, Track, Guide (learn), Care.
   var TAB_OF = { track: "track", kicks: "track", contractions: "track", quick: "track", feeds: "track", bag: "track",
     learn: "learn", journey: "learn", week: "learn",
-    care: "care", symptoms: "care", reminders: "care", fp: "care", born: "care", profile: "care", feedback: "care", privacy: "care", premium: "care" };
+    care: "care", link: "care", pphelp: "care", symptoms: "care", reminders: "care", fp: "care", born: "care", profile: "care", feedback: "care", privacy: "care", premium: "care" };
   var lastHash = null, enterT = 0, lastTap = null;
   // the week ring's % counts up as the ring fills
   function countUp() {
@@ -428,10 +511,11 @@
       app.innerHTML = AU.view(state.lang, { langPicker: langPicker(), stages: [["planning", t("planning")], ["pregnant", t("pregnant")], ["postpartum", t("postpartum")]] }); nav.hidden = true; nav.innerHTML = "";
       document.documentElement.lang = state.lang || "en"; AU.wire(); wire("login"); return;
     }
+    if (!state.stage && name === "link" && arg) { pendingLink = { code: arg, herName: parts[2] ? decodeURIComponent(parts[2]) : "" }; draft = null; }
     if (!state.stage && name !== "onboarding") { location.replace("#onboarding"); return; }
     if (name === "premium" && !PAID) name = "home";
     var v = views[name] || views.home;
-    app.innerHTML = v(arg);
+    app.innerHTML = v(arg, parts[2]);
     document.documentElement.lang = state.lang || "en";
     applyTheme();
     nav.hidden = name === "onboarding";
@@ -464,6 +548,16 @@
   function wire(name) {
     var ob = document.getElementById("ob");
     if (ob) wireOb(ob);
+    var lk = document.getElementById("lk");
+    if (lk) lk.addEventListener("submit", function (e) {
+      e.preventDefault(); var f = formData(lk), r = PT.readCode(f.code);
+      if (!r) { linkErr = "badCode"; return render(); }
+      applyLink(r, f.herName); save();
+      linkMsg = r.stage === "pregnant" ? pt("linkDone", { w: Math.max(0, (preg() || {}).week || 0) }) : pt("linkDoneBaby");
+      if (location.hash !== "#link") location.hash = "#link"; else render();
+    });
+    app.querySelectorAll("[data-copy]").forEach(function (b) { b.addEventListener("click", function () {
+      var c = b.getAttribute("data-copy"); try { navigator.clipboard.writeText(c).then(function () { b.textContent = pt("copied"); }); } catch (e) {} }); });
     var pf = document.getElementById("pf");
     if (pf) pf.addEventListener("submit", function (e) { e.preventDefault(); Object.assign(state, formData(pf)); save(); location.hash = "#home"; });
     app.querySelectorAll("[data-act]").forEach(function (b) {

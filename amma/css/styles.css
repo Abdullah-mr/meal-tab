@@ -591,3 +591,9 @@ a.card, .qa, .focusmain, .checkrow, .sign, .tpill, .carerow, .hero2, .choice { t
 .hero2 .wleft { font-size: 13.5px; }
 .hero2 .hgrid { margin-top: 2px; }
 .hero2 .duechip { margin-top: 4px; }
+
+/* Partner / family link code */
+.bigcode { font: 700 2.1rem/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .12em; color: var(--teal); margin: 6px 0 2px; }
+.codein { text-transform: uppercase; letter-spacing: .1em; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.card.center { text-align: center; }
+.codein::placeholder { text-transform: none; letter-spacing: normal; }

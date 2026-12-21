@@ -11,6 +11,9 @@ window.AmmaTools = function (X) {
   function bg(k, o) { var L = window.BAG_TEXT, v = (L[S().lang] || L.en)[k]; if (v == null) v = L.en[k]; if (typeof v === "string") for (var x in o) v = v.replace("{" + x + "}", o[x]); return v; }
   var esc = X.esc, icon = X.icon;
   function now() { return Date.now(); }
+  // Husband / family mode: her own trackers (kick counter, quickening, tablets, feeding log) are left out.
+  function mom() { var r = S().role; return !r || r === "mother"; }
+  function pt(k, o) { return window.MACARE_PARTNER.t(S().lang, k, o); }
   function mmss(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
   function telBtn(num, label, cls) { return num ? '<a class="btn ' + (cls || "ghost") + '" href="tel:' + esc(String(num).replace(/[^\d+]/g, "")) + '">' + icon("phone", 20) + " " + label + "</a>" : ""; }
   function callButtons() {
@@ -37,7 +40,7 @@ window.AmmaTools = function (X) {
 
   // ---------- kick counter ----------
   var KICK_WINDOW = 2 * 60 * MIN;
-  function kickOpen(week) { return !!S().quickening || week >= 24; }
+  function kickOpen(week) { return mom() && (!!S().quickening || week >= 24); }
   function kickHome() {
     return '<a class="card row toolcard" href="#kicks"><span class="toolic rose">' + icon("heart", 24) + '</span><div class="grow"><p class="b">' + tt("kHome") + '</p><p class="muted small">' + tt("kHomeSub") + '</p></div><span aria-hidden="true">›</span></a>';
   }
@@ -117,7 +120,7 @@ window.AmmaTools = function (X) {
     function btns(kind) { return Sy[kind].map(function (x, i) { var id = kind + i; return '<button type="button" class="sign ' + kind + '" data-sign="' + id + '" aria-pressed="' + !!picked[id] + '"><span class="tick">' + icon("check", 18) + "</span>" + esc(x) + "</button>"; }).join(""); }
     return X.header(tt("dTitle"), "home") + '<div class="pad stack">' +
       (pp ? '<div class="langs two" role="group"><button type="button" class="langbtn" data-tool="who" data-v="me" aria-pressed="' + (who === "me") + '">' + bt("dMe") + '</button><button type="button" class="langbtn" data-tool="who" data-v="baby" aria-pressed="' + (who === "baby") + '">' + bt("dBaby") + "</button></div>" : "") +
-      '<p class="b">' + tt("dHow") + "</p>" +
+      '<p class="b">' + (mom() ? tt("dHow") : pt("dPartner")) + "</p>" +
       '<section class="sgroup red"><p class="sgh">' + icon("warn", 18) + " " + tt("dRed") + '</p><div class="signs">' + btns("red") + '</div></section><section class="sgroup amber"><p class="sgh">' + icon("warn", 18) + " " + tt("dAmber") + '</p><div class="signs">' + btns("amber") + "</div></section>" + '<div id="dResult" aria-live="polite">' + dResult() + "</div>" +
       '<details class="card ok"><summary>' + tt("dNormal") + "</summary><ul>" + Sy.green.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>" +
       '<p class="muted small">' + tt("dNote") + " " + X.t("awareness") + "</p></div>";
@@ -167,6 +170,7 @@ window.AmmaTools = function (X) {
   function upcoming() { var t = X.today(), d = S().done || {}; return schedule().filter(function (x) { return x.to >= t && !d[x.id]; }); }
   function tablets() {
     var s = S(), p = X.preg();
+    if (!mom()) return [];
     if (s.stage === "planning") return ["f"];
     if (s.stage === "pregnant") return p && p.week >= 12 ? ["f", "c", "i"] : ["f"];
     if (s.stage === "postpartum") { var b = X.parseDate(s.babyDob); return !b || X.today() - b < 182 * DAY ? ["f", "c", "i"] : []; }
@@ -277,12 +281,12 @@ window.AmmaTools = function (X) {
     if (s.stage === "pregnant" && p) {
       if (p.week >= 36) out.push(focusRow("#contractions", "clock", "violet", tt("cHome"), tt("cHomeSub")));
       if (kickOpen(p.week)) out.push(focusRow("#kicks", "heart", "rose", tt("kHome"), tt("kHomeSub")));
-      if (p.week >= qWindow().from && (p.week < 28 || s.quickening)) out.push(focusRow("#quick", "heart", "rose", s.quickening ? tt("qaQuick") : tt("qShort"), s.quickening ? X.fmt(X.parseDate(s.quickening)) : tt("qShortSub")));
+      if (mom() && p.week >= qWindow().from && (p.week < 28 || s.quickening)) out.push(focusRow("#quick", "heart", "rose", s.quickening ? tt("qaQuick") : tt("qShort"), s.quickening ? X.fmt(X.parseDate(s.quickening)) : tt("qShortSub")));
       if (p.week >= 28 || admitDate()) out.push(focusRow("#bag", "check", "", bg("title"), (admitDate() ? bg("admitOn", { d: X.fmt(admitDate()) }) + " · " : "") + bagCount()));
       else if (p.week >= 12) out.push(focusRow("#bag", "cal", "violet", bg("admitAdd"), bg("admitAddSub")));
       if (p.week >= 34) out.push(focusRow("#born", "baby", "", tt("qaBorn"), ""));
     }
-    if (s.stage === "postpartum") {
+    if (s.stage === "postpartum" && mom()) {
       out.push('<div class="focus"><a class="focusmain" href="#feeds"><span class="toolic rose">' + icon("baby", 22) + '</span><span class="grow">' + feedLine() + '</span><span class="chev" aria-hidden="true">›</span></a>' + feedButtons() + "</div>");
     }
     var today = todayStrip();
@@ -294,6 +298,9 @@ window.AmmaTools = function (X) {
     var s = S(), p = X.preg(), h = X.appbar() + X.header(tt("navCare")) + '<div class="pad stack"><p class="muted">' + tt("careSub") + "</p>";
     h += careRow("#symptoms", "warn", "red", tt("qaDanger"), "");
     h += careRow("#reminders", "bell", "", tt("qaRem"), "");
+    if (mom()) { if (s.stage === "pregnant" || s.stage === "postpartum") h += careRow("#link", "heart", "rose", pt("careLinkMom"), pt("careLinkMomSub")); }
+    else h += careRow("#link", "heart", "rose", s.linkCode ? (s.herName ? X.esc(pt("linked", { n: s.herName })) : pt("linkedNoName")) : pt("linkT"), s.linkCode || "");
+    if (!mom() && s.stage === "postpartum") h += careRow("#pphelp", "baby", "", pt("ppT"), pt("ppSub"));
     if (s.stage === "pregnant" && p && p.week >= 34) h += careRow("#born", "baby", "rose", tt("qaBorn"), "");
     if (s.stage === "postpartum") h += careRow("#fp", "cal", "violet", tt("qaFP"), "");
     h += '<h2 class="cap" style="margin-top:8px">' + tt("setLbl") + "</h2>";
@@ -334,6 +341,13 @@ window.AmmaTools = function (X) {
   // The one or two things that matter most this week.
   function homeFocus(p) {
     var s = S(), out = [];
+    if (!mom()) {
+      var ad2 = admitDate(), dl2 = ad2 ? Math.round((ad2 - X.today()) / DAY) : null;
+      if (s.stage === "pregnant" && dl2 != null && dl2 >= 0 && dl2 <= 7) out.push(focusRow("#bag", "cal", "violet", admitLine(dl2), bagCount()));
+      if (s.stage === "pregnant" && p && p.week >= 0 && p.week <= 42) { var pw = window.MACARE_PARTNER.week(S().lang, p.week); if (pw) out.push(focusRow("#week/" + Math.max(4, p.week), "heart", "rose", pt("forYou"), esc(pw.help.split(". ")[0].replace(/\.?$/, ".")))); }
+      if (s.stage === "postpartum") out.push(focusRow("#pphelp", "baby", "rose", pt("ppT"), pt("ppSub")));
+      return out.slice(0, 1).join("");
+    }
     if (s.stage === "pregnant" && p) {
       var ad = admitDate(), dl = ad ? Math.round((ad - X.today()) / DAY) : null;
       if (dl != null && dl >= 0 && dl <= 7) out.push(focusRow("#bag", "cal", "violet", admitLine(dl), bagCount()));
@@ -360,6 +374,18 @@ window.AmmaTools = function (X) {
   function quickActions(p) {
     var s = S(), L = [];
     L.push(qa("#symptoms", "warn", tt("qaDanger"), "danger"));
+    if (!mom()) {
+      if (s.stage === "pregnant" && p) {
+        L.push(qa("#week/" + Math.max(4, Math.min(42, p.week)), "clock", tt("qaWeek")));
+        if (p.week >= 36) L.push(qa("#contractions", "clock", tt("qaCtr")));
+        if (p.week >= 34) L.push(qa("#born", "baby", tt("qaBorn")));
+        if (p.week >= 28) L.push(qa("#bag", "check", bg("qa")));
+        L.push(qa("#learn/scans", "scan", tt("qaScans")));
+      } else if (s.stage === "postpartum") L.push(qa("#pphelp", "heart", pt("ppT").split(":")[0]), qa("#learn/postpartum", "book", tt("qaBaby")), qa("#fp", "cal", tt("qaFP")));
+      if (!s.linkCode) L.push(qa("#link", "heart", pt("linkT")));
+      L.push(qa("#reminders", "bell", tt("qaRem")));
+      return '<nav class="qagrid" aria-label="' + tt("tools") + '">' + L.slice(0, 6).join("") + "</nav>";
+    }
     if (s.stage === "pregnant") {
       if (p) L.push(qa("#week/" + Math.max(4, Math.min(42, p.week)), "clock", tt("qaWeek")));
       if (p && p.week >= 34) L.push(qa("#born", "baby", tt("qaBorn")));
@@ -398,12 +424,12 @@ window.AmmaTools = function (X) {
     if (s.stage === "pregnant" && p) {
       if (p.week >= 36) h += ctrHome();
       if (p.week >= 28 && kickOpen(p.week)) h += kickHome();
-      if (!s.quickening && p.week < 28) h += quickCard(p.week);
+      if (mom() && !s.quickening && p.week < 28) h += quickCard(p.week);
       if (p.week >= 34) h += bornCard();
     }
     if (s.stage === "postpartum") {
       var d = babyAgeDays();
-      if (d != null && d < 183) h += feedCard();
+      if (mom() && d != null && d < 183) h += feedCard();
       h += msCard();
       if (d != null && d >= 21 && d <= 84) h += fpCard();
     }
@@ -412,8 +438,8 @@ window.AmmaTools = function (X) {
   function weekCards(w) {
     var s = S(), h = "";
     if (s.stage !== "pregnant") return "";
-    if (!s.quickening && w >= 13 && w <= 26) h += focusRow("#quick", "heart", "rose", tt("qShort"), tt("qShortSub"));
-    if (w >= 28) h += focusRow("#kicks", "heart", "rose", tt("kHome"), tt("kHomeSub"));
+    if (mom() && !s.quickening && w >= 13 && w <= 26) h += focusRow("#quick", "heart", "rose", tt("qShort"), tt("qShortSub"));
+    if (mom() && w >= 28) h += focusRow("#kicks", "heart", "rose", tt("kHome"), tt("kHomeSub"));
     if (w >= 36) h += focusRow("#contractions", "clock", "violet", tt("cHome"), tt("cHomeSub"));
     return h;
   }
@@ -422,7 +448,7 @@ window.AmmaTools = function (X) {
     return '<div class="field">' + sexPick("babySex") + "</div>" +'<label class="field">' + tt("pFamily") + '<input name="familyPhone" type="tel" inputmode="tel" value="' + esc(s.familyPhone || "") + '"></label>' +
       '<label class="field">' + tt("pMidwife") + '<input name="midwifePhone" type="tel" inputmode="tel" value="' + esc(s.midwifePhone || "") + '"></label>' +
       (s.stage === "pregnant" ? '<label class="field">' + bg("admitT") + '<input type="date" name="admitDate" value="' + esc(s.admitDate || "") + '"></label>' : "") +
-      (s.stage === "pregnant" ? '<label class="field">' + tt("pQuick") + '<input type="date" name="quickening" value="' + esc(s.quickening || "") + '"></label>' : "");
+      (s.stage === "pregnant" && mom() ? '<label class="field">' + tt("pQuick") + '<input type="date" name="quickening" value="' + esc(s.quickening || "") + '"></label>' : "");
   }
 
   // ---------- actions ----------
