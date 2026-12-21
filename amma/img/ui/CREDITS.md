@@ -1,24 +1,24 @@
 # Menu and Home tile photos
 
-All photos are from Pixabay under the Pixabay Content License (free for commercial use, no credit required). Objects only, no people. Kept here for our records.
+All photos are from Pixabay under the Pixabay Content License (free for commercial use, no credit required). Objects only, no faces. Kept here for our records.
 
 | File | Pixabay page | By |
 |---|---|---|
-| after.webp | https://pixabay.com/photos/cuddly-toys-teddy-bear-teddy-bear-7596017/ | Mylene2401 |
+| after.webp | https://pixabay.com/photos/booties-baby-girl-clothes-pink-2047596/ | TerriC |
 | bag.webp | https://pixabay.com/photos/suitcase-to-travel-luggage-64355/ | Hans |
-| before.webp | https://pixabay.com/photos/tool-pregnancy-test-motherhood-317111/ | Steid |
-| born.webp | https://pixabay.com/photos/bouquet-flowers-roses-142876/ | ArtTower |
-| card.webp | https://pixabay.com/photos/new-year-background-organizer-791939/ | olkbp |
-| clock.webp | https://pixabay.com/photos/clock-pointer-clock-face-wall-939978/ | Felix_Hu |
-| cx.webp | https://pixabay.com/photos/medical-appointment-doctor-563427/ | DarkoStojanovic |
+| before.webp | https://pixabay.com/photos/pregnant-pregnancy-test-infant-2277768/ | JuliaFiedler |
+| born.webp | https://pixabay.com/photos/feet-baby-birth-child-blanket-718146/ | kelin |
+| card.webp | https://pixabay.com/photos/medical-record-health-patient-form-781422/ | vjohns1580 |
+| clock.webp | https://pixabay.com/photos/time-time-management-stopwatch-3216282/ | geralt |
+| cx.webp | https://pixabay.com/photos/hypertension-high-blood-pressure-867855/ | stevepb |
 | ex.webp | https://pixabay.com/photos/sports-shoe-running-shoe-sports-4542014/ | birgl |
 | food.webp | https://pixabay.com/photos/rice-food-dish-sri-lankan-cuisine-6319366/ | KavindaF |
-| fp.webp | https://pixabay.com/photos/pink-cherry-blossoms-flowers-branch-324175/ | Hans |
-| kicks.webp | https://pixabay.com/photos/baby-girl-child-cute-baby-girl-2047595/ | TerriC |
-| link.webp | https://pixabay.com/photos/cup-heart-romance-valentines-day-647990/ | Alexas_Fotos |
-| plan.webp | https://pixabay.com/photos/calendar-meeting-planning-10045176/ | Ralf1403 |
-| quick.webp | https://pixabay.com/photos/infant-boy-congratulation-birth-1512014/ | congerdesign |
-| rem.webp | https://pixabay.com/photos/meeting-calendar-saturday-weekend-273857/ | Basti93 |
-| scans.webp | https://pixabay.com/photos/stethoscope-medical-health-doctor-2617701/ | StockSnap |
+| fp.webp | https://pixabay.com/photos/pills-birth-control-pills-control-1354782/ | GabiSanda |
+| kicks.webp | https://pixabay.com/photos/infant-feet-baby-feet-toes-small-1595389/ | sherwood |
+| link.webp | https://pixabay.com/photos/mom-family-woman-daughter-portrait-9034408/ | Moroznaya_Photo |
+| plan.webp | https://pixabay.com/photos/building-hospital-white-modern-2654823/ | djedj |
+| quick.webp | https://pixabay.com/photos/butterfly-white-white-butterfly-3491446/ | Pezibear |
+| rem.webp | https://pixabay.com/photos/new-year-alarm-clock-cup-morning-2116007/ | congerdesign |
+| scans.webp | https://pixabay.com/photos/medicine-ultrasound-monitor-doctor-1166206/ | falco |
 | tabs.webp | https://pixabay.com/photos/tablets-medicine-supplement-vitamin-5620566/ | HeungSoon |
-| week.webp | https://pixabay.com/photos/crib-nursery-baby-bedroom-890565/ | ErikaWittlieb |
+| week.webp | https://pixabay.com/photos/meeting-calendar-saturday-weekend-273857/ | Basti93 |
