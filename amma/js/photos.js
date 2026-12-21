@@ -1,4 +1,4 @@
-// Small object photos (no people, no faces) on menu rows and Home tiles. Files: img/ui/<name>.webp,
+// Small object photos (no people, no faces) on menu rows (not on Home). Files: img/ui/<name>.webp,
 // about 2–10 KB each, loaded lazily and kept by the service worker after the first view.
 // Danger and symptom rows keep their red icons on purpose: safety must stand out, not look pretty.
 // Sources: Pixabay (free licence), see img/ui/CREDITS.md.
@@ -13,7 +13,7 @@ window.MACARE_PHOTOS = (function () {
   }
   function img(name) { var i = document.createElement("img"); i.src = "img/ui/" + name + ".webp"; i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.onerror = function () { i.remove(); }; return i; }
   function apply(root) {
-    if (!root) return;
+    if (!root || root.querySelector(".home")) return; // Home keeps its icons (Mohamed, 2026-12-21)
     root.querySelectorAll("a.card.row, a.focusmain").forEach(function (a) {
       var n = pick(a.getAttribute("href")); if (!n || a.classList.contains("hasph")) return;
       var ic = a.querySelector(":scope > svg.ic, :scope > .toolic"); if (!ic || (ic.classList && ic.classList.contains("red"))) return;
