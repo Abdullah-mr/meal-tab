@@ -308,6 +308,7 @@
     if (arg && SECTIONS[arg]) return section(arg);
     var h = appbar() + header(TOOLS.tt("navGuide")) + '<div class="pad stack">' + note();
     if (state.stage !== "planning") h += '<a class="card row guidehero" href="#journey">' + icon("cal", 22, "ic teal") + '<div class="grow"><p class="b">' + TOOLS.tt("weeksT") + '</p><p class="muted small">' + TOOLS.tt("weeksSub") + '</p></div><span class="chev" aria-hidden="true">›</span></a>';
+    if (CARD) h += CARD.guideRow();
     Object.keys(SECTIONS).forEach(function (k) {
       var s = SECTIONS[k], open = !PAID || s.free || state.premium;
       h += '<a class="card row" href="#learn/' + k + '">' + icon(open ? "book" : "lock", 22, "ic teal") + '<div class="grow"><p class="b">' + secTitle(k) + '</p></div>' + (!PAID ? "" : s.free ? '<span class="pill free">FREE</span>' : open ? "" : '<span class="pill">' + t("premium") + "</span>") + "</a>";
@@ -340,7 +341,7 @@
     if (k === "exercises") items = D.exercises.map(function (x) { return [x.tri, "<ul>" + x.items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" + videoCards((window.VIDEOS.exercises || [])[D.exercises.indexOf(x)])]; });
     if (k === "exercises") h += '<div class="hint">' + icon("alert", 22) + "<p>" + t("vSafety") + "</p></div>";
     // Complications: illustrated one-page guides (js/cx.js); the old text list stays in content*.js as a fallback
-    if (k === "complications" && CX) h += CX.list();
+    if (k === "complications" && CX) h += CX.list(CARD ? CARD.forYou() : []);
     else if (k === "complications") items = D.complications.map(function (x) { return [x.t, "<p>" + esc(x.d) + '</p><p class="redtext"><b>' + t("getHelp") + "</b> " + esc(x.see) + "</p>"]; });
     if (k === "postpartum") items = D.postpartum.map(function (x) { return [x.t, "<p>" + esc(x.d) + "</p>"]; });
 
@@ -362,6 +363,11 @@
   Object.assign(views, TOOLS.views);
   var CX = window.AmmaCX && window.CX_TEXT ? window.AmmaCX({ lang: function () { return state.lang || "en"; }, esc: esc, icon: icon, header: header }) : null;
   views.cx = function (arg) { return CX ? CX.page(arg) : views.learn("complications"); };
+  window.MACARE_CX = CX;
+  // "My pregnancy card" companion (js/card.js): explain the FHB card, card colour + risks, birth plan
+  var CARD = window.AmmaCard && window.CARD_TEXT ? window.AmmaCard({ state: function () { return state; }, save: save, render: function () { render(); }, esc: esc, icon: icon, header: header }) : null;
+  window.MACARE_CARD = CARD;
+  if (CARD) Object.assign(views, CARD.views);
 
   views.premium = function () {
     if (state.premium) return header("Full access", "home") + '<div class="pad stack"><section class="card ok"><h2>You have full access</h2><p>Thank you. Everything in the app is unlocked for your whole journey.</p></section></div>';
@@ -501,7 +507,7 @@
   var app = document.getElementById("app"), nav = document.getElementById("nav");
   // Which bottom tab each screen belongs to: Home, Track, Guide (learn), Care.
   var TAB_OF = { track: "track", kicks: "track", contractions: "track", quick: "track", feeds: "track", bag: "track",
-    learn: "learn", journey: "learn", week: "learn", cx: "learn",
+    learn: "learn", journey: "learn", week: "learn", cx: "learn", card: "learn", plan: "care",
     care: "care", link: "care", pphelp: "care", symptoms: "care", reminders: "care", fp: "care", born: "care", profile: "care", feedback: "care", privacy: "care", premium: "care" };
   var lastHash = null, enterT = 0, lastTap = null;
   // the week ring's % counts up as the ring fills
@@ -547,6 +553,7 @@
     if (name === "home") fitHome();
     netNote();
     wire(name);
+    if (CARD) CARD.after();
   }
 
   // Home should fit one screen with no scrolling: step down to .tight, then .tighter, if a short phone needs it.

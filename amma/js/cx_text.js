@@ -5,7 +5,7 @@
 // Each item: t title, when, what, signs [[title, line]], urgent [], risks [], care [].
 // Arrays must keep the same length and order as the drawings in js/cx.js.
 window.CX_TEXT = { en: {
-  title: "Complications explained", listIntro: "Tap a topic to see its signs in pictures, when to rush to hospital, and who is at higher risk.",
+  title: "Complications explained", allT: "All topics", listIntro: "Tap a topic to see its signs in pictures, when to rush to hospital, and who is at higher risk.",
   howSpot: "How to spot the signs", signs: "Early signs", signsMind: "Signs to look for", urgent: "Go to hospital straight away if you have",
   urgentSub: "Any one of these is enough. Do not wait for your next clinic.", call1990: "Call 1990 Suwa Seriya ambulance", risk: "Who is at higher risk?",
   helps: "What helps", call1926: "Call 1926 Mental Health Helpline", prev: "Previous", next: "Next",
@@ -73,7 +73,7 @@ window.CX_TEXT = { en: {
       care: ["Tell your PHM midwife or doctor. Talking support works, and some medicines are safe with breastfeeding.", "Let family help so you can rest and eat well.", "Call 1926, the free National Mental Health Helpline, any time.", "Fathers and partners can get it too."] }
   } },
 si: {
-  title: "සංකූලතා සරලව", listIntro: "මාතෘකාවක් තට්ටු කර එහි ලක්ෂණ පින්තූර සමඟ, වහාම රෝහලට යා යුතු අවස්ථා සහ වැඩි අවදානමක් ඇත්තේ කාටද යන්න බලන්න.",
+  title: "සංකූලතා සරලව", allT: "සියලු මාතෘකා", listIntro: "මාතෘකාවක් තට්ටු කර එහි ලක්ෂණ පින්තූර සමඟ, වහාම රෝහලට යා යුතු අවස්ථා සහ වැඩි අවදානමක් ඇත්තේ කාටද යන්න බලන්න.",
   howSpot: "ලක්ෂණ හඳුනාගන්නේ කෙසේද", signs: "මුල් ලක්ෂණ", signsMind: "බලාපොරොත්තු විය යුතු ලක්ෂණ", urgent: "මේවායින් එකක් හෝ ඇත්නම් වහාම රෝහලට යන්න",
   urgentSub: "එකක් වුවද ප්‍රමාණවත්. ඊළඟ සායනය තෙක් බලා නොසිටින්න.", call1990: "1990 සුව සැරිය ගිලන් රථය අමතන්න", risk: "වැඩි අවදානමක් ඇත්තේ කාටද?",
   helps: "උදව් වන දේ", call1926: "1926 මානසික සෞඛ්‍ය උපකාරක අංකය අමතන්න", prev: "පෙර", next: "ඊළඟ",
@@ -141,7 +141,7 @@ si: {
       care: ["ඔබේ PHM නිලධාරිනියට හෝ වෛද්‍යවරයාට කියන්න. කතා කිරීමේ සහාය ප්‍රතිඵල දෙන අතර, සමහර ඖෂධ මව්කිරි දීමේදී ආරක්ෂිතයි.", "විවේක ගැනීමට සහ හොඳින් කෑමට පවුලේ අයට උදව් කරන්න ඉඩ දෙන්න.", "ඕනෑම වේලාවක 1926 නොමිලේ ජාතික මානසික සෞඛ්‍ය උපකාරක අංකය අමතන්න.", "පියවරුන්ටත් සහකරුවන්ටත් එය ඇති විය හැක."] }
   } },
 ta: {
-  title: "சிக்கல்கள் எளிமையாக", listIntro: "ஒரு தலைப்பைத் தட்டி அதன் அறிகுறிகளைப் படங்களுடன், உடனே மருத்துவமனைக்குச் செல்ல வேண்டிய நேரம், யாருக்கு அதிக ஆபத்து என்பதைப் பாருங்கள்.",
+  title: "சிக்கல்கள் எளிமையாக", allT: "அனைத்துத் தலைப்புகள்", listIntro: "ஒரு தலைப்பைத் தட்டி அதன் அறிகுறிகளைப் படங்களுடன், உடனே மருத்துவமனைக்குச் செல்ல வேண்டிய நேரம், யாருக்கு அதிக ஆபத்து என்பதைப் பாருங்கள்.",
   howSpot: "அறிகுறிகளைக் கண்டறிவது எப்படி", signs: "ஆரம்ப அறிகுறிகள்", signsMind: "கவனிக்க வேண்டிய அறிகுறிகள்", urgent: "இவற்றில் ஏதேனும் ஒன்று இருந்தால் உடனே மருத்துவமனைக்குச் செல்லுங்கள்",
   urgentSub: "ஒன்று இருந்தாலே போதும். அடுத்த கிளினிக் வரை காத்திருக்க வேண்டாம்.", call1990: "1990 சுவ செரிய ஆம்புலன்ஸை அழையுங்கள்", risk: "யாருக்கு அதிக ஆபத்து?",
   helps: "உதவுபவை", call1926: "1926 மனநல உதவி எண்ணை அழையுங்கள்", prev: "முந்தையது", next: "அடுத்தது",

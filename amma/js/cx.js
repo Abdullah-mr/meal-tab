@@ -87,11 +87,17 @@ window.AmmaCX = function (X) {
   function ui(k) { var v = L()[k]; return v == null ? window.CX_TEXT.en[k] : v; }
 
   // Grid of all guides (Guide > Complications explained)
-  function list() {
-    return '<p class="muted">' + esc(ui("listIntro")) + '</p><div class="cxgrid">' + LIST.map(function (c) {
-      var x = txt(c.id);
-      return '<a class="cxtile ' + c.tone + '" href="#cx/' + c.id + '"><span class="cxi">' + svg(c.ic, 40) + '</span><b>' + esc(x.t) + '</b><span class="small muted">' + esc(x.when) + "</span></a>";
-    }).join("") + "</div>";
+  function tile(c, mine) {
+    var x = txt(c.id);
+    return '<a class="cxtile ' + c.tone + (mine ? " mine" : "") + '" href="#cx/' + c.id + '"><span class="cxi">' + svg(c.ic, 40) + '</span><b>' + esc(x.t) + '</b><span class="small muted">' + esc(x.when) + "</span></a>";
+  }
+  function tiles(ids) { return '<div class="cxgrid">' + LIST.filter(function (c) { return ids.indexOf(c.id) >= 0; }).map(function (c) { return tile(c, true); }).join("") + "</div>"; }
+  // mine = guide ids matching the mother's card risks (js/card.js); they come first
+  function list(mine) {
+    mine = mine || [];
+    var h = '<p class="muted">' + esc(ui("listIntro")) + "</p>";
+    if (mine.length) h += '<h2 class="cap">' + esc(window.MACARE_CARD ? window.MACARE_CARD.T("forYou") : "") + '</h2><p class="muted small">' + esc(window.MACARE_CARD ? window.MACARE_CARD.T("forYouSub") : "") + "</p>" + tiles(mine) + '<h2 class="cap" style="margin-top:6px">' + esc(ui("allT")) + "</h2>";
+    return h + '<div class="cxgrid">' + LIST.filter(function (c) { return mine.indexOf(c.id) < 0; }).map(function (c) { return tile(c, false); }).join("") + "</div>";
   }
 
   // One illustrated guide
@@ -114,5 +120,5 @@ window.AmmaCX = function (X) {
     return h + '<p class="muted small">' + esc(ui("draft")) + "</p></div>";
   }
 
-  return { list: list, page: page, ids: LIST.map(function (c) { return c.id; }) };
+  return { list: list, tiles: tiles, page: page, ids: LIST.map(function (c) { return c.id; }) };
 };

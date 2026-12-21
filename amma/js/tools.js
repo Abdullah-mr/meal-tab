@@ -298,6 +298,8 @@ window.AmmaTools = function (X) {
     var s = S(), p = X.preg(), h = X.appbar() + X.header(tt("navCare")) + '<div class="pad stack"><p class="muted">' + tt("careSub") + "</p>";
     h += careRow("#symptoms", "warn", "red", tt("qaDanger"), "");
     h += careRow("#reminders", "bell", "", tt("qaRem"), "");
+    var CD = window.MACARE_CARD;
+    if (CD && s.stage === "pregnant") { h += careRow("#plan", "home", "", CD.T("planT"), esc((s.plan && s.plan.hosp) || CD.T("planSub"))); h += careRow("#card", "book", "", CD.T("hubT"), CD.T("exSub")); }
     if (mom()) { if (s.stage === "pregnant" || s.stage === "postpartum") h += careRow("#link", "heart", "rose", pt("careLinkMom"), pt("careLinkMomSub")); }
     else h += careRow("#link", "heart", "rose", s.linkCode ? (s.herName ? X.esc(pt("linked", { n: s.herName })) : pt("linkedNoName")) : pt("linkT"), s.linkCode || "");
     if (!mom() && s.stage === "postpartum") h += careRow("#pphelp", "baby", "", pt("ppT"), pt("ppSub"));
@@ -323,6 +325,7 @@ window.AmmaTools = function (X) {
       (ad && dl >= 0 ? '<a class="btn ghost" style="margin-top:10px" target="_blank" rel="noopener" href="' + esc(gcal("MaCare: " + bg("rAdmit"), ymd(ad), ymd(new Date(ad.getTime() + DAY)))) + '">' + icon("bell", 20) + " " + bg("cal") + "</a>" : "") +
       (ad ? '<button class="small linkish" style="margin-top:6px" data-tool="admitClear">' + bg("admitClear") + "</button>" : "") + "</section>";
     h += '<a class="card danger" href="#symptoms"><p class="small">' + bg("goNow") + "</p></a>";
+    if (window.MACARE_CARD) h += window.MACARE_CARD.bagCard();
     var all = bagItems(), pct = Math.round(all.filter(function (x) { return b[x[0]]; }).length / all.length * 100);
     h += '<div class="row between"><h2 class="b">' + bg("title") + '</h2><span class="muted small">' + bagCount() + "</span></div>" +
       '<div class="pbar" aria-hidden="true"><i style="--from:' + (prevBag == null ? 0 : prevBag) + "%;width:" + pct + '%"></i></div>';
