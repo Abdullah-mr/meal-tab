@@ -550,6 +550,7 @@
     if (name === "premium" && !PAID) name = "home";
     var v = views[name] || views.home;
     app.innerHTML = v(arg, parts[2]);
+    if (window.MACARE_PHOTOS) window.MACARE_PHOTOS.apply(app);
     document.documentElement.lang = state.lang || "en";
     applyTheme();
     nav.hidden = name === "onboarding";
