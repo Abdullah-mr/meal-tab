@@ -54,7 +54,7 @@ window.CARD_TEXT.en = {
       ["Blood sugar", "A blood sugar test, often 2 hours after a meal (PPBS). If it is high, you are sent for an OGTT."],
       ["Haemoglobin", "Hb in g/dL. 11 or more is normal in pregnancy. Below 11 means anaemia."],
       ["Antihelminthic drugs", "The deworming tablet, given after the first trimester."],
-      ["Date of issuing kick count chart", "The date you got the kick count chart, usually around 28 weeks."],
+      ["Date of issuing kick count chart", "The date the clinic gave you the kick count chart. Use it with the kick counter in MaCare."],
       ["Syphilis screening", "A blood test. NR = non-reactive, which is normal. R = reactive: treatment is simple and protects the baby."],
       ["HIV screening", "A free, private blood test to protect the baby. The date you were told the result is written here."],
       ["Tetanus Toxoid Immunization", "Tetanus vaccine doses (TT or aTd). They protect you and your newborn. Ticks show the doses you had."]
@@ -151,7 +151,7 @@ window.CARD_TEXT.si = {
       ["Blood sugar", "රුධිර සීනි පරීක්ෂාව, බොහෝ විට ආහාරයෙන් පැය 2කට පසු (PPBS). ඉහළ නම්, ඔබව OGTT සඳහා යොමු කරයි."],
       ["Haemoglobin", "Hb, g/dL වලින්. ගැබ් කාලයේ 11 හෝ ඊට වැඩි සාමාන්‍යයි. 11ට අඩු නම් රක්තහීනතාවයයි."],
       ["Antihelminthic drugs", "පළමු ත්‍රෛමාසිකයෙන් පසු දෙන පණු පෙත්ත."],
-      ["Date of issuing kick count chart", "පයින් ගැසීම් ගණන් කිරීමේ සටහන ලැබුණු දිනය, සාමාන්‍යයෙන් සති 28 පමණ."],
+      ["Date of issuing kick count chart", "සායනයෙන් පයින් ගැසීම් ගණන් කිරීමේ සටහන ලැබුණු දිනය. එය MaCare හි පයින් ගැසීම් ගණකය සමඟ භාවිතා කරන්න."],
       ["Syphilis screening", "රුධිර පරීක්ෂාවකි. NR = non-reactive, සාමාන්‍යයි. R = reactive: ප්‍රතිකාර සරල වන අතර දරුවා ආරක්ෂා කරයි."],
       ["HIV screening", "දරුවා ආරක්ෂා කිරීමට නොමිලේ, රහසිගත රුධිර පරීක්ෂාවකි. ප්‍රතිඵලය ඔබට කී දිනය මෙහි ලියා ඇත."],
       ["Tetanus Toxoid Immunization", "පිටගැස්ම එන්නත් මාත්‍රා (TT හෝ aTd). ඒවා ඔබ සහ අලුත උපන් දරුවා ආරක්ෂා කරයි. ලකුණු මගින් ලැබුණු මාත්‍රා පෙන්වයි."]
@@ -246,7 +246,7 @@ window.CARD_TEXT.ta = {
       ["Blood sugar", "இரத்தச் சர்க்கரைப் பரிசோதனை, பெரும்பாலும் உணவுக்கு 2 மணி நேரத்திற்குப் பின் (PPBS). அதிகமெனில், OGTT-க்கு அனுப்பப்படுவீர்கள்."],
       ["Haemoglobin", "Hb, g/dL-இல். கர்ப்பத்தில் 11 அல்லது அதற்கு மேல் இயல்பானது. 11-க்குக் கீழ் என்றால் இரத்தச் சோகை."],
       ["Antihelminthic drugs", "முதல் மூன்று மாதங்களுக்குப் பின் தரப்படும் புழு மாத்திரை."],
-      ["Date of issuing kick count chart", "உதை எண்ணும் அட்டை கிடைத்த திகதி, பொதுவாக சுமார் 28 வாரங்களில்."],
+      ["Date of issuing kick count chart", "கிளினிக் உதை எண்ணும் அட்டையைத் தந்த திகதி. அதை MaCare-இன் உதை எண்ணியுடன் பயன்படுத்துங்கள்."],
       ["Syphilis screening", "இரத்தப் பரிசோதனை. NR = non-reactive, இயல்பானது. R = reactive: சிகிச்சை எளிது, குழந்தையைப் பாதுகாக்கும்."],
       ["HIV screening", "குழந்தையைப் பாதுகாக்க இலவச, இரகசிய இரத்தப் பரிசோதனை. முடிவு உங்களுக்குச் சொல்லப்பட்ட திகதி இங்கு எழுதப்படும்."],
       ["Tetanus Toxoid Immunization", "ஏற்பு நோய்த் தடுப்பூசி அளவுகள் (TT அல்லது aTd). உங்களையும் புதிதாகப் பிறந்த குழந்தையையும் பாதுகாக்கும். குறிகள் பெற்ற அளவுகளைக் காட்டும்."]
@@ -289,3 +289,55 @@ window.CARD_TEXT.ta = {
   pEdit: "திட்டத்தை மாற்று", pEmpty: "இன்னும் திட்டம் இல்லை. ஒரு நிமிடம் ஆகும்.", pShare: "குடும்பத்திற்கு WhatsApp-இல் அனுப்பு", pShareHead: "எனது பிரசவத் திட்டம் (MaCare)", pCalls: "அழைக்க வேண்டிய எண்கள்",
   call1990: "1990 ஆம்புலன்ஸை அழை", callFam: "குடும்பத்தை அழை", callMid: "மருத்துவமாதுவை அழை", addNums: "குடும்ப, மருத்துவமாது எண்களை சுயவிவரத்தில் சேருங்கள்"
 };
+// ---- weight chart, card to-dos, write-back prompts, mood check ----
+Object.assign(window.CARD_TEXT.en, {
+  wtT: "My weight gain", wtSub: "The card's weight chart, with your own zone", wtIntro: "Your card plots your weight at each clinic on page 4. Add the same weights here to see if you are in your zone.",
+  wtH: "Height (cm)", wtW0: "Weight at your first clinic (kg)", wtStart: "Start my chart", wtBmi: "BMI {b} · your card zone: {z}", wtTarget: "Healthy gain for the whole pregnancy: {a}–{b} kg",
+  wtAdd: "Add today's weight (kg)", wtDate: "Date", wtSave: "Add", wtGain: "Gained so far: {g} kg at {w} weeks",
+  wtIn: "You are inside your healthy range. Well done.", wtLow: "You are gaining less than expected. Tell your midwife at your next clinic.", wtHigh: "You are gaining more than expected. Ask your midwife about food portions and walking.",
+  wtWeeks: "weeks", wtKg: "kg gained", wtCard: "Also write each weight on the Weight Gain Chart on page 4 of your card.", wtReset: "Change height or first weight", wtDel: "Remove last",
+  todoT: "Card checklist", todoSub: "Things on your card that are easy to miss",
+  td: { blood: "Booking blood tests (Hb, blood sugar, syphilis, HIV)", dental: "Free dental check", class1: "Antenatal class 1 (bring your husband)", class2: "Antenatal class 2 (bring your husband)", class3: "Antenatal class 3 (bring your husband)",
+    deworm: "Deworming tablet", hb2: "Hb test again", ogtt: "OGTT sugar test (come fasting)", antid: "Ask about the anti-D injection (Rh negative)", mood: "Mood check" },
+  tdCard: { blood: "Card page 3: Investigations", dental: "Card page 3: Dental care", class1: "Card page 4: Antenatal classes, 1st T", class2: "Card page 4: Antenatal classes, 2nd T", class3: "Card page 4: Antenatal classes, 3rd T",
+    deworm: "Card page 3: Antihelminthic drugs", hb2: "Card page 3: Haemoglobin", ogtt: "Card page 5: Referrals", antid: "Card page 1: Blood group", mood: "Card page 3: Mental health T1 T2 T3" },
+  wbQuick: "Write this date in the 'Date of quickening' box on page 1 of your card.",
+  moodT: "Mood check", moodSub: "Two quick questions, once each trimester", moodIntro: "Your card has a mental health box for each trimester. These are the two questions doctors often ask first.",
+  moodQ1: "In the past month, have you often felt down, sad or hopeless?", moodQ2: "In the past month, have you often had little interest or joy in doing things?", yes: "Yes", no: "No",
+  moodOk: "Thank you. Your answers do not show signs of depression. Ask for help any time you need it.", moodHelp: "Your answers suggest you may need more support. This is common and treatable. Tell your PHM midwife or doctor at your next visit, or sooner.",
+  moodUrgent: "If you have thoughts of harming yourself or your baby, call 1926 or go to hospital now.", moodAgain: "Do it again", moodDone: "Checked on {d}"
+});
+Object.assign(window.CARD_TEXT.si, {
+  wtT: "මගේ බර වැඩිවීම", wtSub: "ඔබේම කලාපය සමඟ කාඩ්පතේ බර සටහන", wtIntro: "ඔබේ කාඩ්පතේ පිටුව 4 හි සෑම සායනයකම බර සටහන් කෙරේ. ඔබ ඔබේ කලාපයේ සිටිනවාදැයි බැලීමට එම බරම මෙහි එක් කරන්න.",
+  wtH: "උස (සෙ.මී.)", wtW0: "පළමු සායනයේ බර (කි.ග්‍රෑ.)", wtStart: "මගේ සටහන අරඹන්න", wtBmi: "BMI {b} · ඔබේ කාඩ්පත් කලාපය: {z}", wtTarget: "මුළු ගැබ් කාලය සඳහා සෞඛ්‍යසම්පන්න බර වැඩිවීම: කි.ග්‍රෑ. {a}–{b}",
+  wtAdd: "අද බර එක් කරන්න (කි.ග්‍රෑ.)", wtDate: "දිනය", wtSave: "එක් කරන්න", wtGain: "මේ වන විට වැඩි වූ බර: සති {w} දී කි.ග්‍රෑ. {g}",
+  wtIn: "ඔබ ඔබේ සෞඛ්‍යසම්පන්න පරාසය තුළ සිටී. ඉතා හොඳයි.", wtLow: "බලාපොරොත්තු වූවාට වඩා අඩුවෙන් බර වැඩි වේ. ඊළඟ සායනයේදී PHM නිලධාරිනියට කියන්න.", wtHigh: "බලාපොරොත්තු වූවාට වඩා වැඩියෙන් බර වැඩි වේ. ආහාර ප්‍රමාණ සහ ඇවිදීම ගැන PHM නිලධාරිනියගෙන් අසන්න.",
+  wtWeeks: "සති", wtKg: "වැඩි වූ කි.ග්‍රෑ.", wtCard: "සෑම බරක්ම ඔබේ කාඩ්පතේ පිටුව 4 හි බර වැඩිවීමේ සටහනේද ලියන්න.", wtReset: "උස හෝ පළමු බර වෙනස් කරන්න", wtDel: "අවසාන එක ඉවත් කරන්න",
+  todoT: "කාඩ්පත් ලැයිස්තුව", todoSub: "කාඩ්පතේ ඇති, මඟහැරෙන්න පහසු දේවල්",
+  td: { blood: "ලියාපදිංචි රුධිර පරීක්ෂා (Hb, රුධිර සීනි, උපදංශ, HIV)", dental: "නොමිලේ දන්ත පරීක්ෂාව", class1: "ප්‍රසව පූර්ව පන්තිය 1 (සැමියාත් රැගෙන එන්න)", class2: "ප්‍රසව පූර්ව පන්තිය 2 (සැමියාත් රැගෙන එන්න)", class3: "ප්‍රසව පූර්ව පන්තිය 3 (සැමියාත් රැගෙන එන්න)",
+    deworm: "පණු පෙත්ත", hb2: "නැවත Hb පරීක්ෂාව", ogtt: "OGTT සීනි පරීක්ෂාව (නිරාහාරව එන්න)", antid: "anti-D එන්නත ගැන අසන්න (Rh negative)", mood: "මානසික තත්ත්ව පරීක්ෂාව" },
+  tdCard: { blood: "කාඩ්පත් පිටුව 3: පරීක්ෂණ", dental: "කාඩ්පත් පිටුව 3: දන්ත සංරක්ෂණය", class1: "කාඩ්පත් පිටුව 4: පන්ති, 1 T", class2: "කාඩ්පත් පිටුව 4: පන්ති, 2 T", class3: "කාඩ්පත් පිටුව 4: පන්ති, 3 T",
+    deworm: "කාඩ්පත් පිටුව 3: පණු ප්‍රතිකාර", hb2: "කාඩ්පත් පිටුව 3: හිමොග්ලොබින්", ogtt: "කාඩ්පත් පිටුව 5: යොමු කිරීම්", antid: "කාඩ්පත් පිටුව 1: රුධිර ගණය", mood: "කාඩ්පත් පිටුව 3: මානසික සෞඛ්‍යය T1 T2 T3" },
+  wbQuick: "මෙම දිනය ඔබේ කාඩ්පතේ පිටුව 1 හි 'ප්‍රථම චලනය දැනුණු දිනය' (Date of quickening) කොටුවේ ලියන්න.",
+  moodT: "මානසික තත්ත්ව පරීක්ෂාව", moodSub: "ඉක්මන් ප්‍රශ්න දෙකක්, ත්‍රෛමාසිකයකට වරක්", moodIntro: "ඔබේ කාඩ්පතේ සෑම ත්‍රෛමාසිකයකටම මානසික සෞඛ්‍ය කොටුවක් ඇත. වෛද්‍යවරුන් බොහෝ විට මුලින්ම අසන ප්‍රශ්න දෙක මේවායි.",
+  moodQ1: "පසුගිය මාසය තුළ, ඔබට බොහෝ විට දුක, අසතුට හෝ බලාපොරොත්තු නැති බවක් දැනුණාද?", moodQ2: "පසුගිය මාසය තුළ, දේවල් කිරීමට උනන්දුවක් හෝ සතුටක් නැති බව බොහෝ විට දැනුණාද?", yes: "ඔව්", no: "නැත",
+  moodOk: "ස්තූතියි. ඔබේ පිළිතුරුවල අවපීඩනයේ ලක්ෂණ නැත. ඕනෑම වේලාවක උදව් ඉල්ලන්න.", moodHelp: "ඔබට තවත් සහාය අවශ්‍ය විය හැකි බව ඔබේ පිළිතුරු පෙන්වයි. මෙය බහුලයි, ප්‍රතිකාර කළ හැකියි. ඊළඟ හමුවේදී හෝ ඉක්මනින් PHM නිලධාරිනියට හෝ වෛද්‍යවරයාට කියන්න.",
+  moodUrgent: "ඔබටම හෝ දරුවාට හානි කිරීමේ සිතුවිලි ඇත්නම්, 1926 අමතන්න හෝ දැන්ම රෝහලට යන්න.", moodAgain: "නැවත කරන්න", moodDone: "{d} දින පරීක්ෂා කළා"
+});
+Object.assign(window.CARD_TEXT.ta, {
+  wtT: "எனது எடை அதிகரிப்பு", wtSub: "உங்கள் சொந்த வலயத்துடன் அட்டையின் எடை அட்டவணை", wtIntro: "உங்கள் அட்டையின் பக்கம் 4-இல் ஒவ்வொரு கிளினிக்கிலும் எடை குறிக்கப்படும். நீங்கள் உங்கள் வலயத்தில் உள்ளீர்களா என்று பார்க்க அதே எடைகளை இங்கு சேருங்கள்.",
+  wtH: "உயரம் (செ.மீ.)", wtW0: "முதல் கிளினிக்கில் எடை (கி.கி.)", wtStart: "என் அட்டவணையைத் தொடங்கு", wtBmi: "BMI {b} · உங்கள் அட்டை வலயம்: {z}", wtTarget: "முழுக் கர்ப்பத்திற்கும் ஆரோக்கியமான எடை அதிகரிப்பு: {a}–{b} கி.கி.",
+  wtAdd: "இன்றைய எடையைச் சேருங்கள் (கி.கி.)", wtDate: "திகதி", wtSave: "சேர்", wtGain: "இதுவரை கூடிய எடை: {w} வாரத்தில் {g} கி.கி.",
+  wtIn: "நீங்கள் உங்கள் ஆரோக்கிய வரம்புக்குள் உள்ளீர்கள். நன்று.", wtLow: "எதிர்பார்த்ததை விடக் குறைவாக எடை கூடுகிறது. அடுத்த கிளினிக்கில் மருத்துவமாதுவிடம் சொல்லுங்கள்.", wtHigh: "எதிர்பார்த்ததை விட அதிகமாக எடை கூடுகிறது. உணவு அளவு, நடை பற்றி மருத்துவமாதுவிடம் கேளுங்கள்.",
+  wtWeeks: "வாரங்கள்", wtKg: "கூடிய கி.கி.", wtCard: "ஒவ்வொரு எடையையும் உங்கள் அட்டையின் பக்கம் 4-இல் உள்ள எடை அதிகரிப்பு அட்டவணையிலும் எழுதுங்கள்.", wtReset: "உயரம் அல்லது முதல் எடையை மாற்று", wtDel: "கடைசியை நீக்கு",
+  todoT: "அட்டைச் சரிபார்ப்புப் பட்டியல்", todoSub: "அட்டையில் உள்ள, தவறவிட எளிதானவை",
+  td: { blood: "பதிவின்போது இரத்தப் பரிசோதனைகள் (Hb, இரத்தச் சர்க்கரை, சிபிலிஸ், HIV)", dental: "இலவசப் பல் பரிசோதனை", class1: "கர்ப்பகால வகுப்பு 1 (கணவரையும் அழைத்து வாருங்கள்)", class2: "கர்ப்பகால வகுப்பு 2 (கணவரையும் அழைத்து வாருங்கள்)", class3: "கர்ப்பகால வகுப்பு 3 (கணவரையும் அழைத்து வாருங்கள்)",
+    deworm: "புழு மாத்திரை", hb2: "மீண்டும் Hb பரிசோதனை", ogtt: "OGTT சர்க்கரைப் பரிசோதனை (வெறும் வயிற்றில் வாருங்கள்)", antid: "anti-D ஊசி பற்றிக் கேளுங்கள் (Rh negative)", mood: "மனநிலைப் பரிசோதனை" },
+  tdCard: { blood: "அட்டை பக்கம் 3: பரிசோதனைகள்", dental: "அட்டை பக்கம் 3: பற்சுகாதாரம்", class1: "அட்டை பக்கம் 4: வகுப்புகள், 1st T", class2: "அட்டை பக்கம் 4: வகுப்புகள், 2nd T", class3: "அட்டை பக்கம் 4: வகுப்புகள், 3rd T",
+    deworm: "அட்டை பக்கம் 3: புழு மருந்து", hb2: "அட்டை பக்கம் 3: ஈமோகுளோபின்", ogtt: "அட்டை பக்கம் 5: பரிந்துரைகள்", antid: "அட்டை பக்கம் 1: இரத்த வகை", mood: "அட்டை பக்கம் 3: மனநலம் T1 T2 T3" },
+  wbQuick: "இந்தத் திகதியை உங்கள் அட்டையின் பக்கம் 1-இல் 'Date of quickening' பெட்டியில் எழுதுங்கள்.",
+  moodT: "மனநிலைப் பரிசோதனை", moodSub: "இரண்டு சிறிய கேள்விகள், மூன்று மாதத்திற்கு ஒருமுறை", moodIntro: "உங்கள் அட்டையில் ஒவ்வொரு மூன்று மாதத்திற்கும் மனநலப் பெட்டி உள்ளது. மருத்துவர்கள் பெரும்பாலும் முதலில் கேட்கும் இரண்டு கேள்விகள் இவை.",
+  moodQ1: "கடந்த மாதத்தில், அடிக்கடி சோர்வாக, கவலையாக அல்லது நம்பிக்கையற்றதாக உணர்ந்தீர்களா?", moodQ2: "கடந்த மாதத்தில், விஷயங்களைச் செய்வதில் ஆர்வமோ மகிழ்ச்சியோ குறைவாக அடிக்கடி இருந்ததா?", yes: "ஆம்", no: "இல்லை",
+  moodOk: "நன்றி. உங்கள் பதில்களில் மனச்சோர்வின் அறிகுறிகள் இல்லை. தேவைப்படும்போது எப்போதும் உதவி கேளுங்கள்.", moodHelp: "உங்களுக்குக் கூடுதல் ஆதரவு தேவைப்படலாம் என்று பதில்கள் காட்டுகின்றன. இது பொதுவானது, சிகிச்சை அளிக்கக்கூடியது. அடுத்த வருகையில் அல்லது விரைவில் மருத்துவமாது அல்லது மருத்துவரிடம் சொல்லுங்கள்.",
+  moodUrgent: "உங்களை அல்லது குழந்தையைக் காயப்படுத்தும் எண்ணங்கள் இருந்தால், 1926-ஐ அழையுங்கள் அல்லது இப்போதே மருத்துவமனைக்குச் செல்லுங்கள்.", moodAgain: "மீண்டும் செய்", moodDone: "{d} அன்று பரிசோதிக்கப்பட்டது"
+});

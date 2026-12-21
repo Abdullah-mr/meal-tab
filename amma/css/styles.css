@@ -674,3 +674,13 @@ a.card, .qa, .focusmain, .checkrow, .sign, .tpill, .carerow, .hero2, .choice { t
 .pl { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
 .pl:last-child { border-bottom: none; padding-bottom: 0; }
 .pl b { text-align: right; }
+.wtchart { width: 100%; height: auto; margin-top: 10px; }
+.wtchart text { font: 11px var(--font); fill: var(--muted); }
+.wtchart .gl { stroke: var(--line); stroke-width: 1; }
+.wtchart .band { fill: rgba(42, 127, 134, .16); stroke: rgba(42, 127, 134, .45); stroke-width: 1; }
+.wtchart .pl { fill: none; stroke: var(--teal); stroke-width: 2.5; stroke-linejoin: round; }
+.wtchart circle { fill: #fff; stroke: var(--teal); stroke-width: 2.5; }
+.wtaxis { margin-top: 2px; }
+.wtst { margin-top: 6px; padding: 10px 12px; border-radius: 12px; font-size: 15px; }
+.wtst.wtIn { background: var(--green-soft); color: var(--green-ink); } .wtst.wtLow, .wtst.wtHigh { background: var(--amber-soft); color: var(--amber-ink); }
+.row2 .btn[aria-pressed="true"] { background: var(--teal); color: #fff; border-color: var(--teal); }

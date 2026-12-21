@@ -365,7 +365,7 @@
   views.cx = function (arg) { return CX ? CX.page(arg) : views.learn("complications"); };
   window.MACARE_CX = CX;
   // "My pregnancy card" companion (js/card.js): explain the FHB card, card colour + risks, birth plan
-  var CARD = window.AmmaCard && window.CARD_TEXT ? window.AmmaCard({ state: function () { return state; }, save: save, render: function () { render(); }, esc: esc, icon: icon, header: header }) : null;
+  var CARD = window.AmmaCard && window.CARD_TEXT ? window.AmmaCard({ state: function () { return state; }, save: save, render: function () { render(); }, esc: esc, icon: icon, header: header, preg: preg, fmt: fmt, dkey: dkey, parseDate: parseDate }) : null;
   window.MACARE_CARD = CARD;
   if (CARD) Object.assign(views, CARD.views);
 

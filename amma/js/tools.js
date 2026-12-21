@@ -27,7 +27,7 @@ window.AmmaTools = function (X) {
   function qWindow() { var f = S().firstBaby; return f === "no" ? { from: 13, late: 22 } : { from: 15, late: 24 }; }
   function quickCard(week) {
     var s = S(), w = qWindow();
-    if (s.quickening) return '<div class="card ok row">' + icon("heart", 22, "ic") + '<p class="b">' + esc(tt("qDone", { d: X.fmt(X.parseDate(s.quickening)) })) + "</p></div>";
+    if (s.quickening) return '<div class="card ok row">' + icon("heart", 22, "ic") + '<div><p class="b">' + esc(tt("qDone", { d: X.fmt(X.parseDate(s.quickening)) })) + "</p>" + (window.MACARE_CARD ? '<p class="small">' + esc(window.MACARE_CARD.T("wbQuick")) + "</p>" : "") + "</div></div>";
     if (week < w.from) return "";
     var h = '<section class="card toolcard quick"><div class="row"><span class="toolic rose">' + icon("heart", 24) + '</span><h2 class="b">' + tt("qTitle") + "</h2></div>";
     if (!s.firstBaby) h += '<p class="b" style="margin-top:12px">' + tt("qFirst") + '</p><div class="row2"><button class="btn ghost" data-tool="first" data-v="yes">' + tt("yes") + '</button><button class="btn ghost" data-tool="first" data-v="no">' + tt("no") + "</button></div>";
@@ -159,6 +159,10 @@ window.AmmaTools = function (X) {
       if (ad && ad - 14 * DAY < bagFrom) bagFrom = new Date(ad.getTime() - 14 * DAY);
       out.push({ id: "bag", label: bg("rBag"), from: bagFrom, to: new Date(bagFrom.getTime() + 20 * DAY) });
       if (ad) out.push({ id: "admit" + X.dkey(ad), label: bg("rAdmit"), from: ad, to: ad, when: X.fmt(ad) });
+      // card checklist (js/card.js): dental, classes, extra tests, mood checks; each says where it is on the card
+      if (window.MACARE_CARD) window.MACARE_CARD.extra().forEach(function (c) {
+        out.push({ id: c.id, label: c.label, from: new Date(l + c.from * 7 * DAY), to: new Date(l + (c.to * 7 + 6) * DAY), when: (c.from === c.to ? tt("rWeek", { a: c.from }) : tt("rWeeks", { a: c.from, b: c.to })) + " · " + c.note });
+      });
     } else if (s.stage === "postpartum" && s.babyDob) {
       var bd = X.parseDate(s.babyDob), b = bd.getTime();
       POST.forEach(function (r) { out.push({ id: r[0], label: r[1] === "r6wk" ? bt("r6wk") : tt(r[1]), from: new Date(b + r[2] * DAY), to: new Date(b + r[3] * DAY), when: "" }); });
