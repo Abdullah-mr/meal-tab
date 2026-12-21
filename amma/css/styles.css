@@ -597,3 +597,53 @@ a.card, .qa, .focusmain, .checkrow, .sign, .tpill, .carerow, .hero2, .choice { t
 .codein { text-transform: uppercase; letter-spacing: .1em; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .card.center { text-align: center; }
 .codein::placeholder { text-transform: none; letter-spacing: normal; }
+
+/* ---------- Illustrated complication guides (js/cx.js) ----------
+   Soft tints t1..t5 come from the theme (teal, sky, honey, violet, coral). Red is only used for the urgent strip. */
+.cxsvg .fl { fill: var(--cxf, var(--teal-soft)); }
+.t1 { --cxi: var(--teal); --cxf: #CDE7E3; --cxb: var(--tint); }
+.t2 { --cxi: var(--sky); --cxf: #CBE6F8; --cxb: #F0F8FE; }
+.t3 { --cxi: var(--orange-ink); --cxf: #FCE3B6; --cxb: var(--peach-soft); }
+.t4 { --cxi: var(--violet); --cxf: #CFE3EA; --cxb: var(--violet-soft); }
+.t5 { --cxi: var(--rose); --cxf: #F8D3C7; --cxb: var(--rose-soft); }
+.cxi { display: inline-flex; color: var(--cxi, var(--teal)); }
+.cxgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cxtile { display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; color: var(--ink); box-shadow: var(--shadow); line-height: 1.3; }
+.cxtile .cxi { width: 58px; height: 58px; border-radius: 16px; background: var(--cxb); align-items: center; justify-content: center; margin-bottom: 4px; }
+.cxtile b { font-size: 15px; }
+.cxhero { display: flex; gap: 14px; align-items: center; background: var(--cxb); border: 1px solid var(--line); border-radius: 22px; padding: 16px; }
+.cxbig { width: 88px; height: 88px; flex-shrink: 0; border-radius: 24px; background: var(--card); display: flex; align-items: center; justify-content: center; color: var(--cxi); box-shadow: var(--shadow); }
+.cxkick { font-size: 13px; font-weight: 700; color: var(--cxi); letter-spacing: .02em; }
+.cxh { font-family: var(--serif); font-size: 25px; line-height: 1.2; font-weight: 700; margin: 2px 0 6px; }
+.cxwhen { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; color: var(--muted); }
+.cxwhen .cxsvg .fl { fill: transparent; }
+.cxwhat { background: var(--card); border: 1px dashed var(--tint-line); border-radius: 16px; padding: 12px 14px; font-size: 15px; }
+.cxband { align-self: center; background: var(--teal); color: #fff; font-size: 15px; font-weight: 700; padding: 7px 18px; border-radius: 999px; margin-top: 4px; text-align: center; }
+.cxband.alt { background: var(--violet); }
+.cxsigns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cxs { position: relative; background: var(--cxb); border: 1px solid var(--line); border-radius: 16px; padding: 12px 10px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; line-height: 1.3; }
+.cxs .cxi { width: 62px; height: 62px; border-radius: 50%; background: var(--card); align-items: center; justify-content: center; margin: 2px 0 4px; }
+.cxs b { font-size: 15px; color: var(--ink); }
+.cxs p { color: var(--muted); font-size: 13px; }
+.cxn { position: absolute; top: 8px; left: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--cxi); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.cxurgent { background: var(--red-soft); border: 2px solid var(--red-line); border-radius: 20px; padding: 14px; color: var(--red-ink); }
+.cxurgent h3 { font-size: 16px; color: #991B1B; line-height: 1.3; }
+.cxwarn { color: var(--red); flex-shrink: 0; }
+.cxrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.cxchip { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; font-size: 13px; font-weight: 600; line-height: 1.25; }
+.cxchip .cxi { width: 52px; height: 52px; border-radius: 50%; background: #fff; align-items: center; justify-content: center; }
+.cxurgent .cxi { color: var(--red); --cxf: #FECACA; }
+.cxrow.risks { margin-top: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 10px; }
+.cxrow.risks .cxi { background: var(--violet-soft); color: var(--violet); --cxf: #CFE3EA; }
+.cxlist { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.cxlist li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.cxlist .cxi { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: var(--teal-soft); align-items: center; justify-content: center; }
+.cxhelp .btn { margin-top: 14px; }
+.cxnav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cxnav .card { padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.3; }
+.cxnav .right { text-align: right; }
+@media (max-width: 360px) { .cxrow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cxh { font-size: 22px; } .cxbig { width: 72px; height: 72px; } }
+.app.enter .cxs { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
+.app.enter .cxs:nth-child(2) { animation-delay: .06s; } .app.enter .cxs:nth-child(3) { animation-delay: .12s; } .app.enter .cxs:nth-child(4) { animation-delay: .18s; }
+.app.enter .cxs:nth-child(5) { animation-delay: .24s; } .app.enter .cxs:nth-child(6) { animation-delay: .3s; } .app.enter .cxs:nth-child(n+7) { animation-delay: .36s; }
+@media (prefers-reduced-motion: reduce) { .app.enter .cxs { animation: none; } }

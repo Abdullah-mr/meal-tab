@@ -339,7 +339,9 @@
     if (k === "tablets") items = D.tablets.map(function (x) { return [x.t, "<p><b>" + t("why") + "</b> " + esc(x.why) + "</p><p><b>" + t("how") + "</b> " + esc(x.how) + "</p>" + (x.note ? '<p class="small">' + esc(x.note) + "</p>" : "")]; });
     if (k === "exercises") items = D.exercises.map(function (x) { return [x.tri, "<ul>" + x.items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" + videoCards((window.VIDEOS.exercises || [])[D.exercises.indexOf(x)])]; });
     if (k === "exercises") h += '<div class="hint">' + icon("alert", 22) + "<p>" + t("vSafety") + "</p></div>";
-    if (k === "complications") items = D.complications.map(function (x) { return [x.t, "<p>" + esc(x.d) + '</p><p class="redtext"><b>' + t("getHelp") + "</b> " + esc(x.see) + "</p>"]; });
+    // Complications: illustrated one-page guides (js/cx.js); the old text list stays in content*.js as a fallback
+    if (k === "complications" && CX) h += CX.list();
+    else if (k === "complications") items = D.complications.map(function (x) { return [x.t, "<p>" + esc(x.d) + '</p><p class="redtext"><b>' + t("getHelp") + "</b> " + esc(x.see) + "</p>"]; });
     if (k === "postpartum") items = D.postpartum.map(function (x) { return [x.t, "<p>" + esc(x.d) + "</p>"]; });
 
     var open = !PAID || s.free || state.premium;
@@ -358,6 +360,8 @@
     preg: preg, fmt: fmt, today: today, dkey: dkey, parseDate: parseDate, C: C
   });
   Object.assign(views, TOOLS.views);
+  var CX = window.AmmaCX && window.CX_TEXT ? window.AmmaCX({ lang: function () { return state.lang || "en"; }, esc: esc, icon: icon, header: header }) : null;
+  views.cx = function (arg) { return CX ? CX.page(arg) : views.learn("complications"); };
 
   views.premium = function () {
     if (state.premium) return header("Full access", "home") + '<div class="pad stack"><section class="card ok"><h2>You have full access</h2><p>Thank you. Everything in the app is unlocked for your whole journey.</p></section></div>';
@@ -497,7 +501,7 @@
   var app = document.getElementById("app"), nav = document.getElementById("nav");
   // Which bottom tab each screen belongs to: Home, Track, Guide (learn), Care.
   var TAB_OF = { track: "track", kicks: "track", contractions: "track", quick: "track", feeds: "track", bag: "track",
-    learn: "learn", journey: "learn", week: "learn",
+    learn: "learn", journey: "learn", week: "learn", cx: "learn",
     care: "care", link: "care", pphelp: "care", symptoms: "care", reminders: "care", fp: "care", born: "care", profile: "care", feedback: "care", privacy: "care", premium: "care" };
   var lastHash = null, enterT = 0, lastTap = null;
   // the week ring's % counts up as the ring fills
