@@ -474,11 +474,23 @@
   function installBanner() {
     var off = false; try { off = localStorage.getItem("amma_install_off") === "1"; } catch (e) {}
     if (off || standalone()) return "";
-    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios) installEvt = null; // iPhone/iPad never install from a button: show the steps
     if (!installEvt && !ios) return "";
     return '<div class="banner"><span class="toolic">' + icon("baby", 20) + '</span><div class="grow"><p class="b">' + t("inTitle") + '</p><p class="muted small">' + (installEvt ? t("inSub") : t("inIos")) + "</p></div>" +
-      (installEvt ? '<button class="btn primary sm" data-act="install">' + t("inBtn") + "</button>" : "") + '<button class="x" data-act="installOff" aria-label="' + t("inLater") + '">×</button></div>';
+      (installEvt ? '<button class="btn primary sm" data-act="install">' + t("inBtn") + "</button>" : '<a class="btn primary sm" href="#install">' + IOS[state.lang === "si" || state.lang === "ta" ? state.lang : "en"].btn + "</a>") + '<button class="x" data-act="installOff" aria-label="' + t("inLater") + '">×</button></div>';
   }
+  // iPhone: Apple lets no website install itself with a button, so show the steps instead.
+  var IOS = {
+    en: { btn: "Show me how", title: "Install on iPhone", steps: ["Open this page in Safari. If you opened it from WhatsApp or Facebook, tap ⋯ or the compass, then \"Open in Safari\".", "Tap the Share button {s} at the bottom of the screen. In Chrome it is at the top, in the address bar.", "Scroll down and tap \"Add to Home Screen\".", "Tap \"Add\". MaCare is now on your home screen like an app, and works with no internet."] },
+    si: { btn: "කොහොමද බලන්න", title: "iPhone හි ස්ථාපනය", steps: ["මෙම පිටුව Safari හි විවෘත කරන්න. WhatsApp හෝ Facebook තුළින් විවෘත කළා නම්, ⋯ ඔබා \"Open in Safari\" තෝරන්න.", "තිරයේ පහළ ඇති Share බොත්තම {s} ඔබන්න. Chrome හි එය ඉහළ, ලිපින තීරුවේ ඇත.", "පහළට අනුචලනය කර \"Add to Home Screen\" ඔබන්න.", "\"Add\" ඔබන්න. දැන් MaCare ඇප් එකක් ලෙස ඔබේ මුල් තිරයේ ඇති අතර, අන්තර්ජාලය නැතිවද ක්‍රියා කරයි."] },
+    ta: { btn: "எப்படி என்று காட்டு", title: "iPhone-இல் நிறுவுதல்", steps: ["இந்தப் பக்கத்தை Safari-இல் திறக்கவும். WhatsApp அல்லது Facebook வழியாகத் திறந்திருந்தால், ⋯ அழுத்தி \"Open in Safari\" என்பதைத் தேர்ந்தெடுக்கவும்.", "திரையின் கீழே உள்ள Share பொத்தானை {s} அழுத்தவும். Chrome-இல் இது மேலே, முகவரிப் பட்டியில் இருக்கும்.", "கீழே உருட்டி \"Add to Home Screen\" அழுத்தவும்.", "\"Add\" அழுத்தவும். இப்போது MaCare செயலி போல உங்கள் முகப்புத் திரையில் இருக்கும், இணையம் இல்லாமலும் இயங்கும்."] }
+  };
+  var SHARE_IC = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Share" style="vertical-align:-4px"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  views.install = function () {
+    var x = IOS[state.lang === "si" || state.lang === "ta" ? state.lang : "en"];
+    return header(x.title, "home") + '<div class="pad stack"><section class="card"><ol class="fplist">' + x.steps.map(function (st) { return "<li>" + esc(st).replace("{s}", SHARE_IC) + "</li>"; }).join("") + "</ol></section></div>";
+  };
   function testBanner() { return CFG.testMode ? '<a class="testbar" href="#feedback">' + icon("q", 18) + " " + t("fbBanner") + " ›</a>" : ""; }
 
   // ---------- router ----------
