@@ -734,8 +734,8 @@ a.card, .qa, .focusmain, .checkrow, .sign, .tpill, .carerow, .hero2, .choice { t
 .pq .ph { position: absolute; inset: 0; }
 .pq b { position: absolute; z-index: 1; background: rgba(255, 255, 255, .92); color: var(--teal-dark, #1F5F64); font-size: 13px; border-radius: 999px; padding: 1px 7px; }
 .pq-veg { left: 0; top: 0; width: calc(50% - 1.5px); height: 100%; } .pq-veg b { left: 10px; top: 50%; transform: translateY(-50%); }
-.pq-rice { right: 0; top: 0; width: calc(50% - 1.5px); height: calc(50% - 1.5px); } .pq-rice b { right: 10px; top: 10px; }
-.pq-prot { right: 0; bottom: 0; width: calc(50% - 1.5px); height: calc(50% - 1.5px); } .pq-prot b { right: 10px; bottom: 10px; }
+.pq-rice { right: 0; top: 0; width: calc(50% - 1.5px); height: calc(50% - 1.5px); } .pq-rice b { left: 8px; bottom: 8px; }
+.pq-prot { right: 0; bottom: 0; width: calc(50% - 1.5px); height: calc(50% - 1.5px); } .pq-prot b { left: 8px; top: 8px; }
 .sides { display: flex; flex-direction: column; gap: 12px; }
 .ph.side { width: 66px; height: 66px; border-radius: 50%; box-shadow: 0 0 0 4px #fff, 0 6px 14px rgba(20, 60, 60, .16); }
 .plateKey { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; }
