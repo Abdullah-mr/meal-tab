@@ -74,7 +74,7 @@
     run: '<circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 8M12 13l3 8M8 10h8"/>', pill: '<rect x="7" y="2" width="10" height="20" rx="5"/><path d="M7 12h10"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
     baby: '<circle cx="12" cy="8" r="5"/><path d="M5 21a7 7 0 0 1 14 0"/>', phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
-    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', check: '<path d="M20 6 9 17l-5-5"/>', q: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>', alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'
+    food: '<path d="M3 11h18a9 9 0 0 1-18 0zM8 20h8"/><path d="M12 11c0-5 2-7 6-7 0 4-2 6-6 7zM12 10c-1-3-3-4-6-4 0 3 2 5 5 5"/>', bag: '<path d="M4 9h16l1 10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', check: '<path d="M20 6 9 17l-5-5"/>', q: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>', alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'
   };
   function icon(n, size, cls) { return '<svg class="' + (cls || "ic") + '" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
   function header(title, backTo, extra) {
@@ -259,9 +259,34 @@
     if (birth.length < 4) birth.push(["#journey", tt("weeksT")]);
     return [[t("setNow"), now.slice(0, 4)], [t("setBody"), body.slice(0, 4)], [t("setBirth"), birth.slice(0, 4)]];
   }
+  // Glass look (second option, 2026-12-22, from a smart-home design Mohamed sent): blurred room behind, frosted panels,
+  // big light heading, pill filters, round icon buttons and a slider that shows how far along she is.
+  var GI = { "#kicks": "baby", "#quick": "heart", "#contractions": "clock", "#learn/scans": "scan", "#learn/tablets": "pill", "#reminders": "bell", "#diet": "food", "#learn/exercises": "run", "#card": "book", "#learn/complications": "pulse", "#bag": "bag", "#plan": "check", "#link": "phone", "#learn/postpartum": "baby", "#pphelp": "heart", "#born": "baby", "#fp": "cal", "#journey": "cal", "#feeds": "clock", "#learn/prepregnancy": "book" };
+  function homeGlass(p, hi) {
+    var on = p && p.week >= 0 && p.week <= 42, dob = parseDate(state.babyDob), age = dob ? Math.floor((today() - dob) / DAY / 7) : null, big, sub, href;
+    if (on) { big = CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin"); href = "#week/" + Math.max(4, p.week); }
+    else if (state.stage === "pregnant") { big = t("addDates"); sub = t("addDatesSub"); href = "#profile"; }
+    else if (state.stage === "postpartum") { big = age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby"); sub = TOOLS.msText() || t("afterSub"); href = "#learn/postpartum"; }
+    else { big = t("gettingReady"); sub = t("gettingReadySub"); href = "#learn/prepregnancy"; }
+    var h = '<header class="ctop"><a class="round sm" href="#profile" aria-label="' + t("profile") + '">' + icon("baby", 20) + '</a><div class="grow chi"><h1>' + esc(state.name || "MaCare") + '</h1><p class="muted">' + hi + "</p></div>" + langSwitch().split("</div>")[0] + "</div></header>" +
+      '<div class="pad stack home glass"><div class="gtop"><a class="gbig" href="' + href + '">' + esc(big) + '</a><a class="gsearch" href="#search" aria-label="' + t("searchT") + '">' + icon("search", 24) + "</a></div>" + (sub ? '<p class="gsub">' + esc(sub) + "</p>" : "");
+    var focus = TOOLS.homeFocus(p), fh = (focus.match(/href="([^"]+)"/) || [])[1], sets = homeSets(p, focus), si = Math.min(homeSet, sets.length - 1);
+    if (on) {
+      var pct = Math.min(100, Math.round(p.days / 280 * 100)), ticks = ""; for (var i = 0; i <= 20; i++) ticks += "<i" + (i % 5 ? "" : ' class="l"') + "></i>";
+      h += '<a class="gpanel gweek" href="' + href + '"><span class="gfruit">' + window.AMMA_FRUIT(p.week, 72) + '</span><span class="grow"><span class="gwk">' + t("week") + " " + p.week + " <small>+" + p.dayOfWeek + 'd</small></span><span class="block small">' + t("trimester")[p.tri] + " · " + TOOLS.tt("weeksLeft", { n: Math.max(0, 40 - p.week) }) + '</span></span><b class="gpct">' + pct + '%</b><span class="gslide" aria-hidden="true"><span class="gticks">' + ticks + '</span><span class="gfill" style="width:' + Math.max(12, pct) + '%"></span></span><span class="gdue">' +
+        (!isMom() && state.herName ? esc(pt("dueFor", { n: state.herName })) : t("dueDate")) + ": <b>" + fmt(p.edd).replace(/^\w+, /, "") + "</b></span></a>";
+    }
+    if (sets[0][1].map(function (x) { return x[0]; }).indexOf(fh) < 0 || state.stage === "postpartum") h += focus;
+    if (sets.length > 1) h += '<div class="gpills" role="group">' + sets.map(function (s, i) { return '<button type="button" data-set="' + i + '" aria-pressed="' + (i === si) + '">' + s[0] + "</button>"; }).join("") + "</div>";
+    h += '<nav class="gpanel gicons" aria-label="' + TOOLS.tt("tools") + '">' + sets[si][1].map(function (x) { return '<a href="' + x[0] + '"><span class="gic">' + icon(GI[x[0]] || (x[0].indexOf("#week/") ? "book" : "cal"), 26) + "</span><span>" + x[1] + "</span></a>"; }).join("") + "</nav>";
+    h += '<a class="gdanger" href="#symptoms"><span>' + TOOLS.tt("qaDanger") + '</span><span class="garr" aria-hidden="true">› › ›</span><span class="gwarn">' + icon("warn", 22) + "</span></a>";
+    return h + TOOLS.todayStrip() + installBanner() + testBanner() + "</div>";
+  }
+  function look() { return document.documentElement.getAttribute("data-look") || "curve"; }
   views.home = function () {
     var p = state.stage === "pregnant" ? preg() : null;
     var hr = new Date().getHours(), hi = t(["gm", "ga", "ge"][hr < 12 ? 0 : hr < 17 ? 1 : 2]);
+    if (look() === "glass") return homeGlass(p, hi);
     var h = '<header class="ctop"><span class="logo-ic">' + LOGO + '</span><div class="grow chi"><p class="muted">' + (state.name ? hi : "MaCare") + '</p><h1>' + esc(state.name || hi) + "</h1></div>" + langSwitch() + "</header>";
     h += '<div class="pad stack home"><div class="crow"><a class="csearch" href="#search">' + icon("search", 20) + "<span>" + t("searchPh") + '</span></a><a class="cdanger" href="#symptoms">' + icon("warn", 20) + "<span>" + TOOLS.tt("qaDanger") + "</span></a></div>";
     if (p && p.week >= 0 && p.week <= 42) {
@@ -503,6 +528,7 @@
   function applyTheme() {
     var th = state.babySex === "girl" || state.babySex === "boy" ? state.babySex : "both";
     document.documentElement.setAttribute("data-theme", th);
+    if (!document.documentElement.hasAttribute("data-look")) document.documentElement.setAttribute("data-look", CFG.look || "curve");
     if (!document.documentElement.hasAttribute("data-tint")) document.documentElement.setAttribute("data-tint", CFG.tint || "ocean");
     var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue("--deep").trim();
   }
@@ -597,13 +623,13 @@
     if (!state.stage && name === "link" && arg) { pendingLink = { code: arg, herName: parts[2] ? decodeURIComponent(parts[2]) : "" }; draft = null; }
     if (!state.stage && name !== "onboarding") { location.replace("#onboarding"); return; }
     if (name === "premium" && !PAID) name = "home";
+    applyTheme();
     var v = views[name] || views.home;
     app.innerHTML = v(arg, parts[2]);
     // tall coloured curve behind the top of the main screens; other screens get a coloured header band
     app.classList.toggle("deep", ["track", "care", "week", "journey"].indexOf(name) >= 0 || (name === "learn" && !arg));
     if (window.MACARE_PHOTOS) window.MACARE_PHOTOS.apply(app);
     document.documentElement.lang = state.lang || "en";
-    applyTheme();
     nav.hidden = name === "onboarding";
     var tab = TAB_OF[name] || "home";
     nav.innerHTML = [["home", t("home"), "home"], ["track", TOOLS.tt("navTrack"), "pulse"], ["learn", TOOLS.tt("navGuide"), "book"], ["care", TOOLS.tt("navCare"), "heart"]].map(function (n) {
@@ -678,6 +704,7 @@
     // After sign-up, keep the name and stage and ask for the dates next.
     window.AMMA_AUTH.onSignup(function (u) { state.name = u.name; state.stage = u.stage; save(); draft = null; location.hash = "#onboarding"; });
     window.AMMA_AUTH.onChange(function () { var u = window.AMMA_AUTH.user; if (u && u.name && !state.name) { state.name = u.name; save(); } render(); }); window.AMMA_AUTH.start(); }
+  document.addEventListener("macare-look", render); // the preview switches looks without a reload
   render();
   // User count only (no personal data): one tiny ping per phone per day, plus one "new phone" ping the first time.
   // GoatCounter counts visitors without cookies. If offline, it simply tries again next time the app opens.
