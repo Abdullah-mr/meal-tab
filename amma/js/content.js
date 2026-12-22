@@ -5,7 +5,7 @@
 // qualified translator and re-checked by the reviewing doctor.
 
 window.CONTENT = {
-  reviewer: "[DOCTOR NAME], Consultant Obstetrician",
+  reviewer: "", // the consultant's name once they have signed off; the "reviewed by" line stays hidden until then
 
   // Baby size comparisons by week (familiar Sri Lankan foods where possible)
   sizes: {

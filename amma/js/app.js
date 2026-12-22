@@ -403,7 +403,7 @@
       h += '<a class="card row" href="#learn/' + k + '">' + icon(open ? "book" : "lock", 22, "ic teal") + '<div class="grow"><p class="b">' + secTitle(k) + '</p></div>' + (!PAID ? "" : s.free ? '<span class="pill free">FREE</span>' : open ? "" : '<span class="pill">' + t("premium") + "</span>") + "</a>";
     });
     h += '<a class="card row" href="#symptoms">' + icon("warn", 22, "ic red") + '<div class="grow"><p class="b">' + t("symChecker") + '</p></div></a>';
-    return h + '<p class="muted small">' + t("reviewed") + " " + esc(C.reviewer) + ".</p><p class=\"muted small\">" + t("disc") + ' <a href="#privacy">' + t("pvLink") + "</a></p></div>";
+    return h + (C.reviewer ? '<p class="muted small">' + t("reviewed") + " " + esc(C.reviewer) + ".</p>" : "") + '<p class="muted small">' + t("disc") + ' <a href="#privacy">' + t("pvLink") + "</a></p></div>";
   };
 
   // ---------- YouTube video cards (open on YouTube; nothing loads until tapped) ----------
@@ -468,7 +468,7 @@
       '<h1 class="big">Your whole journey, one payment</h1><p class="muted">From planning a baby to 6 months after birth</p>' +
       '<div class="price"><span>LKR 999</span><small>one time · no monthly fees</small></div>' +
       '<ul class="perks">' + perks.map(function (p) { return "<li>" + icon("check", 20, "ic teal") + p + "</li>"; }).join("") + "</ul>" +
-      '<p class="muted small">Reviewed by ' + esc(C.reviewer) + "</p>" +
+      (C.reviewer ? '<p class="muted small">Reviewed by ' + esc(C.reviewer) + "</p>" : "") +
       '<fieldset class="field"><legend>Pay with</legend><label class="opt"><input type="radio" name="pay" checked> Add to my mobile bill (Dialog / Mobitel)</label><label class="opt"><input type="radio" name="pay"> eZ Cash / mCash</label><label class="opt"><input type="radio" name="pay"> Debit or credit card</label></fieldset>' +
       '<button class="btn orange" data-act="unlock">Unlock for LKR 999</button>' +
       '<p class="muted small center">Demo build: payments are not connected yet, so this button unlocks for testing.</p>' +
