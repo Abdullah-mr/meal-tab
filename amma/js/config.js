@@ -1,6 +1,6 @@
 // Settings for the test launch. Fill these in; leave "" to hide that option.
 window.AMMA_CONFIG = {
-  version: "0.9.45-test",
+  version: "0.9.46-test",
   look: "glass",                 // "curve" or "glass"
   tint: "ocean",                 // app colour: "ocean" (logo teal), "plum" or "rose"
   testMode: true,                // shows "Tell us what you think" on Home during the test week

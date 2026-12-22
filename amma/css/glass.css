@@ -1,14 +1,14 @@
 /* ===== Glass look (second option, from a smart-home design Mohamed sent, 2026-12-22) =====
-   A softly blurred room behind everything, see-through panels, big light headings, white pills and circles.
-   The room picture is already blurred, so panels only need a see-through colour: no live blur (backdrop-filter),
-   which is slow on cheap phones. Light, calm colours (Mohamed, 2026-12-22): bright room, milky panels, dark text; reading pages sit on a milky sheet so long text
+   Softly blurred water lilies behind everything, see-through panels, big light headings, white pills and circles.
+   The picture is already blurred, so panels only need a see-through colour: no live blur (backdrop-filter),
+   which is slow on cheap phones. Light, calm colours (Mohamed, 2026-12-22): bright water, milky panels, dark text; reading pages sit on a milky sheet so long text
    stays dark on light. Red, amber and green health boxes keep their normal light colours everywhere. */
-[data-look=glass] { --veil-a: rgba(228, 248, 246, .74); --veil-b: rgba(204, 238, 235, .84); --glass: rgba(255, 255, 255, .6); --glass-d: rgba(255, 255, 255, .7); --edge: rgba(255, 255, 255, .95); --warm: #F3B562; --fill: #9FD8D2; --sheet: rgba(250, 253, 253, .95); --on: var(--onp); --muted: #4A6167; }
-[data-look=glass][data-tint=plum] { --veil-a: rgba(238, 232, 249, .68); --veil-b: rgba(221, 211, 241, .8); --fill: #C9BAE9; --muted: #5B5370; }
-[data-look=glass][data-tint=rose], [data-look=glass][data-theme=girl] { --veil-a: rgba(253, 236, 242, .68); --veil-b: rgba(247, 217, 227, .8); --fill: #F0B6C9; --muted: #6E545E; }
-[data-look=glass][data-theme=boy] { --veil-a: rgba(230, 240, 252, .68); --veil-b: rgba(208, 226, 247, .8); --fill: #A9CBF1; --muted: #4F5F78; }
+[data-look=glass] { --veil-a: rgba(236, 250, 248, .5); --veil-b: rgba(214, 241, 238, .42); --glass: rgba(255, 255, 255, .6); --glass-d: rgba(255, 255, 255, .74); --edge: rgba(255, 255, 255, .95); --warm: #F3B562; --fill: #9FD8D2; --sheet: rgba(250, 253, 253, .95); --on: var(--onp); --muted: #4A6167; }
+[data-look=glass][data-tint=plum] { --veil-a: rgba(240, 235, 250, .7); --veil-b: rgba(224, 214, 243, .62); --fill: #C9BAE9; --muted: #5B5370; }
+[data-look=glass][data-tint=rose], [data-look=glass][data-theme=girl] { --veil-a: rgba(254, 240, 245, .7); --veil-b: rgba(249, 222, 231, .62); --fill: #F0B6C9; --muted: #6E545E; }
+[data-look=glass][data-theme=boy] { --veil-a: rgba(232, 241, 252, .7); --veil-b: rgba(212, 229, 248, .62); --fill: #A9CBF1; --muted: #4F5F78; }
 [data-look=glass] { background: #DDF1EF; } [data-look=glass] body { background: none; }
-[data-look=glass] body::before { content: ""; position: fixed; z-index: -2; inset: 0; background: linear-gradient(180deg, var(--veil-a), var(--veil-b) 78%), url("../img/bg/room.webp") 50% 0 / cover no-repeat; }
+[data-look=glass] body::before { content: ""; position: fixed; z-index: -2; inset: 0; background: linear-gradient(180deg, var(--veil-a), var(--veil-b) 78%), url("../img/bg/lily.webp") 50% 0 / cover no-repeat; }
 [data-look=glass] .app.deep::before { display: none; }
 
 /* headers */
