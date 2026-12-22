@@ -49,3 +49,9 @@
     ], pvContact: "கேள்விகள்:"
   });
 })(window.I18N.L);
+// Curved look (Home search and card groups). Sinhala and Tamil: DRAFT, need a native speaker check.
+(function (L) {
+  Object.assign(L.en, { searchPh: "Search weeks, food, tablets", searchT: "Search", searchNone: "Nothing found. Try a shorter word.", setNow: "This week", setBody: "Healthy body", setBirth: "Birth & baby" });
+  Object.assign(L.si, { searchPh: "සති, ආහාර, පෙති සොයන්න", searchT: "සොයන්න", searchNone: "කිසිවක් හමු නොවීය. කෙටි වචනයක් උත්සාහ කරන්න.", setNow: "මේ සතිය", setBody: "සෞඛ්‍යය", setBirth: "දරු උපත" });
+  Object.assign(L.ta, { searchPh: "வாரம், உணவு, மாத்திரை தேடுங்கள்", searchT: "தேடல்", searchNone: "எதுவும் கிடைக்கவில்லை. சிறிய சொல்லை முயற்சிக்கவும்.", setNow: "இந்த வாரம்", setBody: "ஆரோக்கியம்", setBirth: "பிரசவம்" });
+})(window.I18N.L);

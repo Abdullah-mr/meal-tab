@@ -377,9 +377,9 @@ window.AmmaTools = function (X) {
     var long = now() - last.t > 3 * 60 * MIN && (babyAgeDays() || 0) < 28;
     return '<span class="b block">' + bt("fLast", { t: ago(now() - last.t), side: last.side === "L" ? bt("fLeftW") : bt("fRightW") }) + '</span><span class="small block ' + (long ? "redtext" : "muted") + '">' + (long ? bt("fLong") : bt("fToday", { n: n })) + "</span>";
   }
-  function qa(href, ic, label, cls) { return '<a class="qa ' + (cls || "") + '" href="' + href + '"><span class="qaic">' + icon(ic, 22) + '</span><span class="qal">' + label + "</span></a>"; }
-  function quickActions(p) {
-    var s = S(), L = [];
+  // The shortcuts for this stage and week, most useful first: [href, label]
+  function quickList(p) {
+    var s = S(), L = [], qa = function (href, ic, label) { return [href, label]; };
     L.push(qa("#symptoms", "warn", tt("qaDanger"), "danger"));
     if (!mom()) {
       if (s.stage === "pregnant" && p) {
@@ -391,7 +391,7 @@ window.AmmaTools = function (X) {
       } else if (s.stage === "postpartum") L.push(qa("#pphelp", "heart", pt("ppT").split(":")[0]), qa("#learn/postpartum", "book", tt("qaBaby")), qa("#fp", "cal", tt("qaFP")));
       if (!s.linkCode) L.push(qa("#link", "heart", pt("linkT")));
       L.push(qa("#reminders", "bell", tt("qaRem")));
-      return '<nav class="qagrid" aria-label="' + tt("tools") + '">' + L.slice(0, 6).join("") + "</nav>";
+      return L.slice(0, 6);
     }
     if (s.stage === "pregnant") {
       if (p) L.push(qa("#week/" + Math.max(4, Math.min(42, p.week)), "clock", tt("qaWeek")));
@@ -407,7 +407,7 @@ window.AmmaTools = function (X) {
       L.push(qa("#learn/prepregnancy", "book", tt("qaPrep")), qa("#learn/tablets", "pill", tt("qaTabs")), qa("#learn/exercises", "run", tt("qaEx")));
     }
     L.push(qa("#reminders", "bell", tt("qaRem")));
-    return '<nav class="qagrid" aria-label="' + tt("tools") + '">' + L.slice(0, 6).join("") + "</nav>";
+    return L.slice(0, 6);
   }
   var SHORT = { f: "sF", c: "sC", i: "sI" };
   function todayStrip() {
@@ -497,5 +497,5 @@ window.AmmaTools = function (X) {
     if (c && open && !open.e) { c.textContent = mmss(now() - open.s); var f = document.querySelector("[data-forgot]"); if (f) f.hidden = now() - open.s <= 150000; }
   }, 1000);
 
-  return { views: { kicks: kicks, contractions: contractions, symptoms: symptoms, reminders: reminders, feeds: feeds, fp: fp, bag: bag, born: born, quick: quick, track: track, care: care }, tt: tt, homeCards: homeCards, homeFocus: homeFocus, quickActions: quickActions, todayStrip: todayStrip, msText: msText, weekCards: weekCards, profileFields: profileFields, resetPicked: function () { picked = {}; } };
+  return { views: { kicks: kicks, contractions: contractions, symptoms: symptoms, reminders: reminders, feeds: feeds, fp: fp, bag: bag, born: born, quick: quick, track: track, care: care }, tt: tt, homeCards: homeCards, homeFocus: homeFocus, quickList: quickList, todayStrip: todayStrip, msText: msText, weekCards: weekCards, profileFields: profileFields, resetPicked: function () { picked = {}; } };
 };

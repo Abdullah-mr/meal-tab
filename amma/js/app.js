@@ -38,10 +38,13 @@
 
   // Top bar on the four main tabs: logo, name, language switch, profile.
   var LOGO = '<svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true">  <defs><linearGradient id="mcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#267D85"/><stop offset="1" stop-color="#5EC4B6"/></linearGradient></defs>  <rect width="100" height="100" rx="22" fill="url(#mcg)"/>  <path d="M50 37.5C45 31.5 39.5 29 33.5 29 23.5 29 16 37 16 47.5 16 63.5 31.5 74.5 50 83.5 68.5 74.5 84 63.5 84 47.5 84 37 76.5 29 66.5 29 60.5 29 55 31.5 50 37.5z" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>  <circle cx="50" cy="24" r="9.5" fill="none" stroke="#fff" stroke-width="6"/>  <circle cx="42" cy="57.5" r="12" fill="#fff"/>  <path d="M30.5 60C30.5 70.5 39.5 76.5 50 76 57.5 75.6 62.5 72 64 67.6 64.6 65.6 62.8 64.2 61 65.2 56.5 67.6 50 67 46.5 62.5z" fill="#fff"/>  <path d="M61.5 65.5c5-3 7.6-8.4 6-13-1.2-3.4-5.6-3.6-6.6-.9-.7 1.9.6 3.6 2.4 3.4" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/></svg>';
+  function langSwitch() {
+    return '<div class="lsw" role="group" aria-label="Language">' + [["en", "EN"], ["si", "සිං"], ["ta", "தமி"]].map(function (l) { return '<button type="button" data-act="lang" data-v="' + l[0] + '" aria-pressed="' + (state.lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div>" +
+      '<a class="round sm" href="#profile" aria-label="' + t("profile") + '">' + icon("baby", 20) + "</a>";
+  }
   function appbar() {
     return '<header class="appbar"><span class="logo-ic">' + LOGO + '</span><div class="grow"><p class="brand">MaCare</p><p class="brandsub">අම්මා · அம்மா</p></div>' +
-      '<div class="lsw" role="group" aria-label="Language">' + [["en", "EN"], ["si", "සිං"], ["ta", "தமி"]].map(function (l) { return '<button type="button" data-act="lang" data-v="' + l[0] + '" aria-pressed="' + (state.lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div>" +
-      '<a class="round sm" href="#profile" aria-label="' + t("profile") + '">' + icon("baby", 20) + "</a></header>";
+      langSwitch() + "</header>";
   }
   // ---------- helpers ----------
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -71,7 +74,7 @@
     run: '<circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 8M12 13l3 8M8 10h8"/>', pill: '<rect x="7" y="2" width="10" height="20" rx="5"/><path d="M7 12h10"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
     baby: '<circle cx="12" cy="8" r="5"/><path d="M5 21a7 7 0 0 1 14 0"/>', phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
-    check: '<path d="M20 6 9 17l-5-5"/>', q: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>', alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', check: '<path d="M20 6 9 17l-5-5"/>', q: '<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>', alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>'
   };
   function icon(n, size, cls) { return '<svg class="' + (cls || "ic") + '" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[n] + "</svg>"; }
   function header(title, backTo, extra) {
@@ -229,40 +232,85 @@
     return '<label class="opt"><input type="radio" name="' + name + '" value="' + val + '"' + (cur === val ? " checked" : "") + "> " + label + "</label>";
   }
 
-  // Home: fits one phone screen. Week card, the 1–2 most important things now, shortcuts, today's strip.
+  // Home (curved look, 2026-12-22): greeting, search + danger signs, week card with the fruit in a soft blob whose
+  // outline is the progress line, then cards whose object pops out of the top. Still fits one phone screen.
+  var BLOB = "M102 10C152 8 190 50 190 104 190 158 156 190 102 190 46 190 10 160 10 110 10 54 50 12 102 10z";
+  function blob(art, pct) {
+    return '<span class="blob"><svg viewBox="-12 -12 224 224" aria-hidden="true"><path class="bfill" d="' + BLOB + '"/><g transform="rotate(-9 100 100) translate(100 100) scale(1.09) translate(-100 -100)"><path class="btrack" d="' + BLOB + '"/>' +
+      (pct ? '<path class="bprog" pathLength="100" stroke-dasharray="' + pct + ' 100" d="' + BLOB + '"/>' : "") + "</g></svg>" + art + "</span>";
+  }
+  var WAVE = '<svg class="wave" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H160V100C156 86 142 82 118 82H46C16 82 0 74 0 56z"/></svg>';
+  function objCard(x) { return '<a class="cc" href="' + x[0] + '"><span class="cctop">' + WAVE + '</span><span class="ccobj">' + window.MACARE_OBJ.forHref(x[0]) + '</span><span class="ccrow"><span class="cct">' + x[1] + '</span><span class="ccgo" aria-hidden="true">›</span></span></a>'; }
+  var homeSet = 0;
+  // Card groups on Home. Each tool still shows only in its own weeks (TOOLS.quickList decides).
+  function homeSets(p, focus) {
+    var q = TOOLS.quickList(p).filter(function (x) { return x[0] !== "#symptoms" && !(x[0] === "#feeds" && focus.indexOf("#feeds") > 0); }), tt = TOOLS.tt;
+    if (!isMom() || state.stage !== "pregnant" || !p) return [["", q.slice(0, 4)]];
+    var has = function (h) { return q.some(function (x) { return x[0] === h; }); }, pick = function (h) { return q.filter(function (x) { return x[0] === h; }); };
+    var now = pick("#contractions").concat(p.week >= 28 ? pick("#kicks") : [], pick("#quick"), p.week < 28 ? pick("#kicks") : [], [["#learn/scans", tt("qaScans")], ["#learn/tablets", tt("qaTabs")], ["#reminders", tt("qaRem")], ["#journey", tt("weeksT")]]);
+    var body = [["#learn/exercises", tt("qaEx")], ["#learn/complications", secTitle("complications")]];
+    if (CARD) body.splice(1, 0, ["#card", CARD.T("hubT")]);
+    if (GROW) body.unshift(["#diet", GROW.T("dietRow")]);
+    var birth = [];
+    if (has("#born")) birth.push(["#born", tt("qaBorn")]);
+    if (p.week >= 28 || state.admitDate) birth.push(["#bag", bg("qa")]);
+    if (CARD) birth.push(["#plan", CARD.T("planT")]);
+    birth.push(["#link", pt("careLinkMom")], ["#learn/postpartum", secTitle("postpartum")]);
+    if (birth.length < 4) birth.push(["#journey", tt("weeksT")]);
+    return [[t("setNow"), now.slice(0, 4)], [t("setBody"), body.slice(0, 4)], [t("setBirth"), birth.slice(0, 4)]];
+  }
   views.home = function () {
     var p = state.stage === "pregnant" ? preg() : null;
-    var hr = new Date().getHours();
-    var h = appbar() + '<div class="pad stack home"><div class="hello2"><h1 class="name">' + esc(t(["gm", "ga", "ge"][hr < 12 ? 0 : hr < 17 ? 1 : 2]) + ", " + (state.name || "")) .replace(/, $/, "") + "</h1>";
-    if (p && p.week >= 0 && p.week <= 42) h += '<span class="stagechip">' + t("trimester")[p.tri] + "</span>";
-    h += "</div>";
+    var hr = new Date().getHours(), hi = t(["gm", "ga", "ge"][hr < 12 ? 0 : hr < 17 ? 1 : 2]);
+    var h = '<header class="ctop"><span class="logo-ic">' + LOGO + '</span><div class="grow chi"><p class="muted">' + (state.name ? hi : "MaCare") + '</p><h1>' + esc(state.name || hi) + "</h1></div>" + langSwitch() + "</header>";
+    h += '<div class="pad stack home"><div class="crow"><a class="csearch" href="#search">' + icon("search", 20) + "<span>" + t("searchPh") + '</span></a><a class="cdanger" href="#symptoms">' + icon("warn", 20) + "<span>" + TOOLS.tt("qaDanger") + "</span></a></div>";
     if (p && p.week >= 0 && p.week <= 42) {
-      var pct = Math.min(100, Math.round(p.days / 280 * 100)), toGo = Math.max(0, 40 - p.week), C2 = 263.9;
-      h += '<a class="hero2" href="#week/' + Math.max(4, p.week) + '"><div class="row between"><div><p class="hw">' + t("week") + " " + p.week + " <small>+" + p.dayOfWeek + "d</small></p>" +
-        '<p class="muted small wleft">' + TOOLS.tt("weeksLeft", { n: toGo }) + '</p></div><span class="chev" aria-hidden="true">›</span></div>' +
-        '<div class="hgrid"><div class="ring2"><svg viewBox="0 0 100 100"><defs><linearGradient id="rgS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="rs1"/><stop offset="1" class="rs2"/></linearGradient>' +
-          '<radialGradient id="rgD" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset="1" class="rs3"/></radialGradient>' +
-          '<filter id="rgF" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="1.2" dy="2" stdDeviation="1.6" flood-color="#0E3A3E" flood-opacity=".28"/></filter></defs>' +
-          '<circle cx="50" cy="50" r="42" class="rbg"/><circle cx="50" cy="50" r="46.5" class="rrim"/><circle cx="50" cy="50" r="37.2" class="rrim"/>' +
-          '<circle cx="50" cy="50" r="33" class="rdisc" filter="url(#rgF)"/>' +
-          '<circle cx="50" cy="50" r="42" class="rfg" stroke="url(#rgS)" filter="url(#rgF)" stroke-dasharray="' + C2 + '" stroke-dashoffset="' + (C2 * (1 - pct / 100)).toFixed(1) + '"/>' +
-          '<g class="rknob" style="transform:rotate(' + (pct * 3.6).toFixed(1) + 'deg)"><circle cx="92" cy="50" r="6.2" class="rknobo" filter="url(#rgF)"/><circle cx="92" cy="50" r="3.2" class="rdot"/></g></svg>' +
-        '<div class="ringtxt"><b>' + pct + "%</b><span>" + TOOLS.tt("dayOf", { d: Math.max(1, p.days) }) + "</span></div></div>" +
-        '<div class="hfruit">' + window.AMMA_FRUIT(p.week, 120) + "<p>" + esc(CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin")) + "</p></div></div>" +
-        '<span class="duechip">' + (!isMom() && state.herName ? esc(pt("dueFor", { n: state.herName })) : t("dueDate")) + ": " + fmt(p.edd) + (state.dateType === "edd" ? " · EDD" : "") + "</span></a>";
+      var pct = Math.min(100, Math.round(p.days / 280 * 100)), toGo = Math.max(0, 40 - p.week);
+      h += '<a class="chero" href="#week/' + Math.max(4, p.week) + '"><div class="ctext"><span class="cchip">' + t("trimester")[p.tri] + '</span><p class="cwk">' + t("week") + " " + p.week + " <small>+" + p.dayOfWeek + 'd</small></p><p class="csize">' +
+        esc(CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin")) + '</p><p class="cdue">' + TOOLS.tt("weeksLeft", { n: toGo }) + "<br><b>" + (!isMom() && state.herName ? esc(pt("dueFor", { n: state.herName })) : t("dueDate")) + ": " + fmt(p.edd).replace(/^\w+, /, "") + "</b></p></div>" +
+        blob('<span class="bart">' + window.AMMA_FRUIT(p.week, 120) + '</span><span class="bpct">' + pct + "%</span>", pct) + "</a>";
     } else if (state.stage === "pregnant") {
-      h += '<a class="card" href="#profile"><p class="b">' + t("addDates") + '</p><p class="muted small">' + t("addDatesSub") + "</p></a>";
+      h += '<a class="chero" href="#profile"><div class="ctext"><p class="cwk">' + t("addDates") + '</p><p class="csize">' + t("addDatesSub") + "</p></div>" + blob('<span class="bart">' + window.AMMA_SPROUT(110) + "</span>") + "</a>";
     } else if (state.stage === "planning") {
-      h += '<a class="hero2 plan" href="#learn/prepregnancy"><div class="hgrid"><div class="grow"><p class="hw">' + t("gettingReady") + '</p><p class="muted">' + t("gettingReadySub") + '</p></div><div class="hfruit">' + window.AMMA_SPROUT(96) + "</div></div></a>";
+      h += '<a class="chero" href="#learn/prepregnancy"><div class="ctext"><p class="cwk">' + t("gettingReady") + '</p><p class="csize">' + t("gettingReadySub") + "</p></div>" + blob('<span class="bart">' + window.AMMA_SPROUT(110) + "</span>") + "</a>";
     } else if (state.stage === "postpartum") {
       var dob = parseDate(state.babyDob), age = dob ? Math.floor((today() - dob) / DAY / 7) : null;
-      h += '<a class="hero2" href="#learn/postpartum"><p class="hw">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '</p><div class="hgrid"><div class="hfruit">' + window.AMMA_LILY(110) + '</div><p class="grow">' + esc(TOOLS.msText() || t("afterSub")) + "</p></div></a>";
+      h += '<a class="chero" href="#learn/postpartum"><div class="ctext"><p class="cwk">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '</p><p class="csize">' + esc(TOOLS.msText() || t("afterSub")) + "</p></div>" + blob('<span class="bart">' + window.AMMA_LILY(120) + "</span>") + "</a>";
     }
-    h += TOOLS.homeFocus(p) + TOOLS.quickActions(p) + TOOLS.todayStrip();
-    // (the "before pregnancy" steps live in Guide; Home must fit one screen)
+    var focus = TOOLS.homeFocus(p), fh = (focus.match(/href="([^"]+)"/) || [])[1];
+    var sets = homeSets(p, focus), si = Math.min(homeSet, sets.length - 1), first = sets[0][1].map(function (x) { return x[0]; });
+    if (first.indexOf(fh) < 0 || state.stage === "postpartum") h += focus; // already the first card: don't show it twice
+    if (sets.length > 1) h += '<div class="ctabs" role="group">' + sets.map(function (s, i) { return '<button type="button" data-set="' + i + '" aria-pressed="' + (i === si) + '">' + s[0] + "</button>"; }).join("") + "</div>";
+    h += '<nav class="cgrid" aria-label="' + TOOLS.tt("tools") + '">' + sets[si][1].map(objCard).join("") + "</nav>" + TOOLS.todayStrip();
     h += installBanner() + testBanner();
     return h + "</div>";
   };
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-set]"); if (b) { homeSet = +b.getAttribute("data-set"); render(); var n = app.querySelector('[data-set="' + homeSet + '"]'); if (n) n.focus({ preventScroll: true }); } });
+
+  // Search: weeks, tools, topics, scans, tablets and complications by title, in the chosen language. Nothing leaves the phone.
+  var searchQ = "";
+  function searchIndex() {
+    var out = [], D = CL(), tt = TOOLS.tt, p = preg(), add = function (title, href, kind) { if (title) out.push([String(title), href, kind || ""]); };
+    add(tt("qaDanger"), "#symptoms"); add(t("symChecker"), "#symptoms");
+    TOOLS.quickList(p).forEach(function (x) { if (x[0] !== "#symptoms") add(x[1], x[0]); });
+    if (GROW) add(GROW.T("dietT"), "#diet"); if (CARD) { add(CARD.T("hubT"), "#card"); add(CARD.T("planT"), "#plan"); }
+    add(tt("weeksT"), "#journey"); add(t("profile"), "#profile"); add(isMom() ? pt("careLinkMom") : pt("linkT"), "#link");
+    Object.keys(SECTIONS).forEach(function (k) { add(secTitle(k), "#learn/" + k); });
+    var cx = (window.CX_TEXT[state.lang] || window.CX_TEXT.en).items; Object.keys(cx).forEach(function (k) { add(cx[k].t, "#cx/" + k, secTitle("complications")); });
+    D.scans.forEach(function (x) { add(x.t, "#learn/scans", secTitle("scans")); }); D.tablets.forEach(function (x) { add(x.t, "#learn/tablets", secTitle("tablets")); });
+    for (var w = 4; w <= 42; w++) add(t("week") + " " + w, "#week/" + w, D.sizes[w] || "");
+    var seen = {}; return out.filter(function (x) { var k = x[0] + x[1]; if (seen[k]) return false; seen[k] = 1; return true; });
+  }
+  function searchResults() {
+    var q = searchQ.trim().toLowerCase(), all = searchIndex();
+    var hit = q ? all.filter(function (x) { return (x[0] + " " + x[2]).toLowerCase().indexOf(q) >= 0; }) : all.filter(function (x) { return x[1].indexOf("#week/") < 0 && !x[2]; });
+    if (!hit.length) return '<p class="card dim">' + t("searchNone") + "</p>";
+    return hit.slice(0, 30).map(function (x) { return '<a class="card srow" href="' + x[1] + '"><span class="grow"><span class="b block">' + esc(x[0]) + "</span>" + (x[2] ? '<span class="muted small block">' + esc(x[2]) + "</span>" : "") + '</span><span class="chev" aria-hidden="true">›</span></a>'; }).join("");
+  }
+  views.search = function () {
+    return header(t("searchT"), "home") + '<div class="pad stack"><label class="csearch big1">' + icon("search", 20) + '<span class="sr">' + t("searchT") + '</span><input id="q" type="search" autocomplete="off" placeholder="' + t("searchPh") + '" value="' + esc(searchQ) + '"></label><div id="qres" class="stack" aria-live="polite">' + searchResults() + "</div></div>";
+  };
+  document.addEventListener("input", function (e) { if (e.target.id !== "q") return; searchQ = e.target.value; document.getElementById("qres").innerHTML = searchResults(); });
   function tile(href, ic, x) { var title = esc(x[0]), sub = esc(x[1]); return '<a class="card tile" href="' + href + '">' + icon(ic, 24, "ic teal") + '<p class="b">' + title + '</p><p class="muted small">' + sub + "</p></a>"; }
 
   views.journey = function () {
@@ -283,7 +331,7 @@
     if (!isMom()) {
       var pw = PT.week(state.lang, w) || {};
       return header(t("week") + " " + w, "journey") +
-        '<div class="pad stack">' + note() + '<nav class="chips" aria-label="' + t("chooseWeek") + '">' + chips + "</nav>" +
+        '<div class="pad stack"><nav class="chips" aria-label="' + t("chooseWeek") + '">' + chips + '</nav><div class="wkhero">' + blob('<span class="bart">' + window.AMMA_FRUIT(w, 200) + "</span>", Math.min(100, Math.round(w / 40 * 100))) + "</div>" + note() +
         '<section class="card note"><h2 class="cap">' + pt("howHelp") + "</h2><p>" + esc(pw.help) + "</p></section>" +
         '<section class="card"><h2 class="cap">' + pt("herBody") + "</h2><p>" + esc(pw.her) + "</p></section>" +
         (CL().sizes[w] ? '<section class="card"><h2 class="cap">' + t("yourBaby") + "</h2><p>" + esc(tf("sizeWeek", { x: CL().sizes[w] })) + " " + esc(info.baby) + "</p></section>" : "") + (GROW ? GROW.sizeCard(w) : "") +
@@ -292,7 +340,7 @@
         TOOLS.weekCards(w) + '<p class="muted small">' + pt("draft") + "</p></div>";
     }
     return header(t("week") + " " + w, "journey") +
-      '<div class="pad stack">' + note() + '<nav class="chips" aria-label="' + t("chooseWeek") + '">' + chips + "</nav>" +
+      '<div class="pad stack"><nav class="chips" aria-label="' + t("chooseWeek") + '">' + chips + '</nav><div class="wkhero">' + blob('<span class="bart">' + window.AMMA_FRUIT(w, 200) + "</span>", Math.min(100, Math.round(w / 40 * 100))) + "</div>" + note() +
       (CL().sizes[w] ? '<section class="card"><h2 class="cap">' + t("yourBaby") + "</h2><p>" + esc(tf("sizeWeek", { x: CL().sizes[w] })) + " " + esc(info.baby) + "</p></section>" : "") + (GROW ? GROW.sizeCard(w) : "") +
       '<section class="card"><h2 class="cap">' + t("yourBody") + '</h2><p>' + esc(info.body) + "</p></section>" +
       '<section class="card note"><h2 class="cap">' + t("todoNow") + '</h2><p>' + esc(info.todo) + "</p></section>" + (GROW ? GROW.dietRow() : "") +
@@ -455,7 +503,8 @@
   function applyTheme() {
     var th = state.babySex === "girl" || state.babySex === "boy" ? state.babySex : "both";
     document.documentElement.setAttribute("data-theme", th);
-    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = "#FFFFFF";
+    if (!document.documentElement.hasAttribute("data-tint")) document.documentElement.setAttribute("data-tint", CFG.tint || "ocean");
+    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = getComputedStyle(document.documentElement).getPropertyValue("--deep").trim();
   }
 
   // ---------- test launch: feedback, install prompt, privacy ----------
@@ -550,6 +599,8 @@
     if (name === "premium" && !PAID) name = "home";
     var v = views[name] || views.home;
     app.innerHTML = v(arg, parts[2]);
+    // tall coloured curve behind the top of the main screens; other screens get a coloured header band
+    app.classList.toggle("deep", ["track", "care", "week", "journey"].indexOf(name) >= 0 || (name === "learn" && !arg));
     if (window.MACARE_PHOTOS) window.MACARE_PHOTOS.apply(app);
     document.documentElement.lang = state.lang || "en";
     applyTheme();
@@ -572,7 +623,7 @@
   // Home should fit one screen with no scrolling: step down to .tight, then .tighter, if a short phone needs it.
   function fitHome() {
     var home = app.querySelector(".home"); if (!home) return;
-    function fits() { var top = nav.hidden ? window.innerHeight : nav.getBoundingClientRect().top; return home.getBoundingClientRect().bottom + 4 <= top; }
+    function fits() { var top = nav.hidden ? window.innerHeight : nav.getBoundingClientRect().top - 14; return home.getBoundingClientRect().bottom + 4 <= top; }
     if (!fits()) home.classList.add("tight");
     if (!fits()) home.classList.add("tighter");
     if (!fits()) home.classList.add("tightest");
