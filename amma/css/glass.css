@@ -89,3 +89,5 @@
 @media (max-height: 700px) { [data-look=glass] .welcome:has(.wvid) .biglogo svg { width: 60px; height: 60px; } [data-look=glass] .welcome:has(.wvid) .logo { font-size: 24px; } [data-look=glass] .welcome:has(.wvid) .logo span { font-size: 15px; } [data-look=glass] .welcome:has(.wvid) h1 { font-size: 20px; } [data-look=glass] .welcome:has(.wvid) > .muted { font-size: 14px; line-height: 1.35; } }
 .wvid { position: absolute; left: 0; right: 0; top: 0; height: var(--wv); -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); } .wvid video, .wvid img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; display: block; } .welcome > :not(.wvid) { position: relative; }
 [data-look=glass] ol.steps { color: var(--deep); }
+[data-look=glass] .btn.stopbtn { background: var(--onp); box-shadow: 0 6px 16px -4px rgba(var(--shade), .5); }
+.stack > .csearch { flex: none; } /* the search box keeps its height when there are few results */

@@ -273,7 +273,7 @@
     var on = p && p.week >= 0 && p.week <= 42, dob = parseDate(state.babyDob), age = dob ? Math.floor((today() - dob) / DAY / 7) : null, big, sub, href;
     if (on) { big = CL().sizes[p.week] ? tf("sizeHome", { x: CL().sizes[p.week] }) : t("justBegin"); href = "#week/" + Math.max(4, p.week); }
     else if (state.stage === "pregnant") { big = t("addDates"); sub = t("addDatesSub"); href = "#profile"; }
-    else if (state.stage === "postpartum") { big = age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby"); sub = TOOLS.msText() || t("afterSub"); href = "#learn/postpartum"; }
+    else if (state.stage === "postpartum") { big = age != null && age >= 0 ? tf(age === 1 ? "babyAge1" : "babyAge", { n: age }) : t("lifeBaby"); sub = TOOLS.msText() || t("afterSub"); href = "#learn/postpartum"; }
     else { big = t("gettingReady"); sub = t("gettingReadySub"); href = "#learn/prepregnancy"; }
     var h = '<header class="ctop"><a class="round sm" href="#profile" aria-label="' + t("profile") + '">' + icon("baby", 20) + '</a><div class="grow chi"><h1>' + esc(state.name || "MaCare") + '</h1><p class="muted">' + hi + "</p></div>" + langSwitch().split("</div>")[0] + "</div></header>" +
       '<div class="pad stack home glass"><div class="gtop"><a class="gbig" href="' + href + '">' + esc(big) + '</a><a class="gsearch" href="#search" aria-label="' + t("searchT") + '">' + icon("search", 24) + "</a></div>" + (sub ? '<p class="gsub">' + esc(sub) + "</p>" : "");
@@ -307,7 +307,7 @@
       h += '<a class="chero" href="#learn/prepregnancy"><div class="ctext"><p class="cwk">' + t("gettingReady") + '</p><p class="csize">' + t("gettingReadySub") + "</p></div>" + blob('<span class="bart">' + window.AMMA_SPROUT(110) + "</span>") + "</a>";
     } else if (state.stage === "postpartum") {
       var dob = parseDate(state.babyDob), age = dob ? Math.floor((today() - dob) / DAY / 7) : null;
-      h += '<a class="chero" href="#learn/postpartum"><div class="ctext"><p class="cwk">' + (age != null && age >= 0 ? tf("babyAge", { n: age }) : t("lifeBaby")) + '</p><p class="csize">' + esc(TOOLS.msText() || t("afterSub")) + "</p></div>" + blob('<span class="bart">' + window.AMMA_LILY(120) + "</span>") + "</a>";
+      h += '<a class="chero" href="#learn/postpartum"><div class="ctext"><p class="cwk">' + (age != null && age >= 0 ? tf(age === 1 ? "babyAge1" : "babyAge", { n: age }) : t("lifeBaby")) + '</p><p class="csize">' + esc(TOOLS.msText() || t("afterSub")) + "</p></div>" + blob('<span class="bart">' + window.AMMA_LILY(120) + "</span>") + "</a>";
     }
     var focus = TOOLS.homeFocus(p), fh = (focus.match(/href="([^"]+)"/) || [])[1];
     var sets = homeSets(p, focus), si = Math.min(homeSet, sets.length - 1), first = sets[0][1].map(function (x) { return x[0]; });
