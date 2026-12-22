@@ -125,6 +125,13 @@
   function stageCard(val, ic, sub) {
     return '<button type="button" class="choice' + (draft.stage === val ? " on" : "") + '" data-ob="stage" data-v="' + val + '"><span class="choiceic">' + icon(ic, 26) + '</span><span><span class="b">' + t(val) + '</span><span class="muted small block">' + t(sub) + "</span></span></button>";
   }
+  // Welcome screen: a short silent clip of a mother's hands on her bump (side view, no face). On slow or
+  // data-saving connections, offline, or with "reduce motion" on, only the still picture shows.
+  function welcomeVideo() {
+    if (look() !== "glass") return "";
+    var c = navigator.connection || {}, still = c.saveData || /2g|3g/.test(c.effectiveType || "") || navigator.onLine === false || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    return '<div class="wvid" aria-hidden="true">' + (still ? '<img src="img/welcome/bump.webp" alt="">' : '<video src="img/welcome/bump.mp4" poster="img/welcome/bump.webp" autoplay muted loop playsinline disablepictureinpicture></video>') + "</div>";
+  }
   views.onboarding = function () {
     if (!draft) startDraft();
     var steps = obSteps(draft), step = steps[draft.i] || "lang", n = draft.i + 1, m = steps.length;
@@ -133,7 +140,7 @@
     var last = draft.i === m - 1, nextBtn = '<button class="btn primary" type="submit">' + (last ? t("finish") : t("next")) + "</button>";
     var h = '<form id="ob" class="pad stack obform" novalidate>' + top;
     if (step === "lang") {
-      h += '<div class="welcome"><div class="biglogo">' + LOGO.replace('width="40" height="40"', 'width="96" height="96"') + '</div><p class="logo">MaCare <span>අම්මා · அம்மா</span></p><h1 class="big">' + t("welcome") + '</h1><p class="muted">' + t("welcomeSub") + "</p></div>" +
+      h += '<div class="welcome">' + welcomeVideo() + '<div class="biglogo">' + LOGO.replace('width="40" height="40"', 'width="96" height="96"') + '</div><p class="logo">MaCare <span>අම්මා · அம்மா</span></p><h1 class="big">' + t("welcome") + '</h1><p class="muted">' + t("welcomeSub") + "</p></div>" +
         '<div class="field"><p>' + t("chooseLang") + " · භාෂාව · மொழி</p>" + langPicker() + "</div>" + err +
         '<button class="btn primary" type="submit">' + (m === 1 ? t("finish") : t("start")) + "</button>" +
         '<p class="muted small center">' + t("privacy") + "</p>";
@@ -629,6 +636,7 @@
     // tall coloured curve behind the top of the main screens; other screens get a coloured header band
     app.classList.toggle("deep", ["track", "care", "week", "journey"].indexOf(name) >= 0 || (name === "learn" && !arg));
     if (window.MACARE_PHOTOS) window.MACARE_PHOTOS.apply(app);
+    var wv = app.querySelector(".wvid video"); if (wv) { wv.muted = true; var pl = wv.play(); if (pl && pl.catch) pl.catch(function () {}); }
     document.documentElement.lang = state.lang || "en";
     nav.hidden = name === "onboarding";
     var tab = TAB_OF[name] || "home";

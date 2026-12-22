@@ -81,3 +81,13 @@
 [data-look=glass] .gfruit, [data-look=glass] .gic { box-shadow: 0 6px 14px -8px rgba(var(--shade), .4); } [data-look=glass] .gpanel, [data-look=glass] .home .today, [data-look=glass] .app.deep :is(.carerow, a.card.row, .focus, .today) { box-shadow: 0 10px 22px -14px rgba(var(--shade), .35); }
 [data-look=glass] .gic { background: #fff; color: var(--deep); } [data-look=glass] .gicons a:first-child .gic { background: var(--deep); color: #fff; } [data-look=glass] .gsearch { color: var(--deep); }
 [data-look=glass] .home .focus .toolic { background: var(--deep); color: #fff; }
+
+/* welcome clip: fills the top and melts into the page */
+[data-look=glass] .welcome:has(.wvid) { margin-top: 0; padding-top: calc(var(--wv) - 70px); } [data-look=glass] .welcome:has(.wvid) .biglogo svg { width: 76px; height: 76px; } [data-look=glass] .welcome:has(.wvid) { gap: 4px; margin-bottom: 6px; padding-bottom: 6px; } [data-look=glass] .welcome:has(.wvid) .logo { font-size: 32px; } [data-look=glass] .welcome:has(.wvid) h1 { font-size: 26px; }
+[data-look=glass] .obform:has(.wvid) { padding-top: 0; }
+[data-look=glass] { --wv: clamp(170px, 44vh, 400px); }
+[data-look=glass] body:has(.wvid)::before { background: linear-gradient(180deg, rgba(236, 250, 248, .6), rgba(228, 246, 244, .72)), url("../img/bg/lily.webp") 50% 0 / cover no-repeat; }
+@media (max-height: 700px) { [data-look=glass] .welcome:has(.wvid) .biglogo svg { width: 60px; height: 60px; } [data-look=glass] .welcome:has(.wvid) .logo { font-size: 24px; } [data-look=glass] .welcome:has(.wvid) .logo span { font-size: 15px; } [data-look=glass] .welcome:has(.wvid) h1 { font-size: 20px; } [data-look=glass] .welcome:has(.wvid) > .muted { font-size: 14px; line-height: 1.35; } }
+.wvid { position: absolute; left: 0; right: 0; top: 0; height: var(--wv); -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); } .wvid video, .wvid img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; display: block; } .welcome > :not(.wvid) { position: relative; }
+/* Home background option: the same mother, still and very soft */
+[data-look=glass][data-bg=bump] body::before { background: linear-gradient(180deg, rgba(226, 246, 244, .5), rgba(210, 238, 235, .5)), url("../img/bg/bump.webp") 50% 0 / cover no-repeat; }
