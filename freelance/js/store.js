@@ -150,12 +150,12 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
 
   const api = {
     // ---- people
-    signup({ role: r, name, phone, district }) {
+    signup({ role: r, name, phone, district, login = null }) {
       return change(() => {
         need(['client', 'expert'].includes(r), 'Choose whether you want to hire or work.');
-        const p = normalPhone(phone);
-        need(!s.users.some(u => u.phone === p), 'This number already has an account. Log in instead.');
-        const u = { id: id('u'), role: r, name: text(name, 60, 'Your name', 2), phone: p, district: text(district, 40, 'District'), at: now(), idCheck: 'none' };
+        const p = login ? '' : normalPhone(phone); // shared mode logs in by email, so no number is collected
+        need(login || !s.users.some(u => u.phone === p), 'This number already has an account. Log in instead.');
+        const u = { id: id('u'), role: r, name: text(name, 60, 'Your name', 2), phone: p, district: text(district, 40, 'District'), at: now(), idCheck: 'none', ...(login ? { auth: login.id, email: login.email } : {}) };
         if (r === 'expert') Object.assign(u, { status: 'draft', title: '', category: '', skills: [], bio: '', languages: [], rate: 0, portfolio: [], available: true });
         s.users.push(u); return u.id;
       });

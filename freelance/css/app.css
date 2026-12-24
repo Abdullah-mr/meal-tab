@@ -120,3 +120,5 @@ dialog { border: 0; border-radius: 8px; padding: 24px; width: min(440px, calc(10
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { #proto, #top, #bottom, footer, .noprint, #toast { display: none !important; } }
+.btn[aria-busy], [data-busy].btn { opacity: .6; cursor: progress; }
+#proto a { color: var(--navy); } .narrow > .first { margin-top: 0; }

@@ -1,18 +1,13 @@
-# Lancelon: Sri Lankan freelance marketplace, prototype 1
+# Lancelon: Sri Lankan freelance marketplace, test version
 
-Clients post projects or hire directly, experts bid, and work is paid one milestone at a time in LKR.
-Talent without borders. Colours: Midnight Navy #101D32, Champagne Gold #D8B878, Warm Ivory #F7F5EF, Deep Teal #287C78.
-Live: https://abdullah-mr.github.io/meal-tab/freelance/
+Talent without borders. Clients post projects or hire directly, experts bid, and work is paid one milestone at a time in LKR.
+Colours: Midnight Navy #101D32, Champagne Gold #D8B878, Warm Ivory #F7F5EF, Deep Teal #287C78.
 
-**This is a prototype.** People, jobs and money are samples. There is no server: everything is saved in one browser
-on one device, so two phones do not see each other's data yet. Do not enter real ID, card or bank numbers.
-
-## Try it
-Use **View as** at the top to switch between a client, an expert and the admin. Open two tabs to be two people at once.
-Admin > Settings has tools to skip days (tests automatic payment) and to reset everything.
+- **Shared app:** https://abdullah-mr.github.io/meal-tab/freelance/ (real accounts, by invite link; money is test money)
+- **Demo:** https://abdullah-mr.github.io/meal-tab/freelance/?demo (sample people, saved only in your browser)
 
 ## What works
-- Sign-up and log-in by mobile number (the code is shown on screen, no SMS is sent)
+- Shared app: join by invite link with email and password. Demo: mobile number with a code shown on screen
 - Post, edit and close projects; search and filter; invite experts; compare, shortlist and decline bids
 - Direct hire, offers, milestones, chat with files, phone numbers hidden until a milestone is funded
 - Fund (test payment), deliver, ask for changes, approve, refund, dispute, automatic payment after 7 days, ratings, receipts
@@ -20,17 +15,21 @@ Admin > Settings has tools to skip days (tests automatic payment) and to reset e
 - Admin: approvals, disputes, payouts, projects, people, reports, money ledger, fees, categories
 
 ## Files
-- `js/config.js`: app name, fees, categories. Change these first. The name is also in `index.html` and `manifest.json`.
-- `js/store.js`: every rule and the money ledger. No screen code.
-- `js/app.js`, `js/ui.js`, `css/app.css`: screens and design
-- `js/seed.js`: sample data. `js/files.js`: attachments (kept in the browser)
-- `tests/`: `npm test` checks the rules; `tests/e2e.cjs` clicks through the whole app (needs Playwright)
+- `js/config.js`: name, fees, categories, server address. The name is also in `index.html` and `manifest.json`.
+- `js/store.js`: every rule and the money ledger. The server and the demo both use this same file.
+- `js/remote.js`: talks to the server. `js/app.js`, `js/ui.js`, `css/app.css`: screens and design.
+- `server/`: database (`schema.sql`), server (`index.ts`, `core.js`) and who may see what (`view.js`).
+- `tests/`: `npm test` (rules), `tests/e2e.cjs` (demo), `tests/shared.cjs` with `tests/local-server.mjs` (shared app, five people at once).
 
-## Before real users
-1. A server with accounts and access rules. The rules in `store.js` must run on the server, because anything in a browser can be changed by its user.
-2. A payment route that accepts marketplaces, confirmed in writing.
-3. SMS codes, a private way to check IDs, email or SMS alerts.
-4. Lawyer-checked terms and privacy policy.
-5. Sinhala and Tamil, then the Android and iPhone apps.
+Runs on Supabase, project "Lancelon", Mumbai. After changing `js/store.js`, `js/config.js` or `server/`, deploy the `api` function again:
+`index.ts`, `core.js`, `view.js`, `store.js` and `config.js` go in one folder, with "verify JWT" off because `core.js` checks logins itself.
+
+## Before real money or a public launch
+1. A payment route that accepts marketplaces, confirmed in writing.
+2. Email or SMS checks. Today an email address is not verified, and only the admin can reset a password.
+3. Lawyer-checked terms and privacy policy, and a way to delete an account.
+4. A paid Supabase plan: free projects sleep after a week without use and have no backups.
+5. Load only what is needed: the server reads all records on each request, which is fine for a test group but not for thousands of users.
+6. Sinhala and Tamil, then the Android and iPhone apps.
 
 Font: Anek Latin, SIL Open Font License (`fonts/OFL.txt`).

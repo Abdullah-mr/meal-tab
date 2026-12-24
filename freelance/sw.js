@@ -1,5 +1,5 @@
 // Newest copy when online, saved copy when offline. Only touches this app's own cache.
-const NAME = 'velai-v2', FILES = ['./', 'css/app.css', 'fonts/anek-latin.woff2', 'icon.svg', 'manifest.json', ...['app', 'config', 'files', 'seed', 'store', 'ui'].map(f => `js/${f}.js`)];
+const NAME = 'velai-v3', FILES = ['./', 'css/app.css', 'fonts/anek-latin.woff2', 'icon.svg', 'manifest.json', ...['app', 'config', 'files', 'remote', 'seed', 'store', 'ui'].map(f => `js/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('velai-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => { if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return; e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => { if (r.ok) { const k = r.clone(); e.waitUntil(caches.open(NAME).then(c => c.put(e.request, k))); } return r; }).catch(async () => (await caches.match(e.request, { ignoreSearch: true })) || (e.request.mode === 'navigate' ? caches.match('./') : Response.error()))); });

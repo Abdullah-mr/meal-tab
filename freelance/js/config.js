@@ -6,6 +6,9 @@ export const APP = {
   storageKey: 'velai_v1',        // internal key from the first version; keep it so saved test data stays
 };
 
+// Shared mode. This key is meant to be public: the server checks every request.
+export const BACKEND = { url: 'https://zfavhbpggcufhzyklbbo.supabase.co', key: 'sb_publishable_RrGYkUZTdAmTr_N2OtKBQw_2IgUnnDy' };
+
 export const DEFAULT_SETTINGS = {
   expertFee: 10,        // % taken from the expert when a milestone is paid
   clientFee: 5,         // % added to what the client pays
