@@ -19,7 +19,7 @@ writeFileSync(join(out, "js/preview.js"), `// Preview only: starts on a sample m
     }
   } catch (e) {}
   window.MACARE_ASK_ENGINE = async function (messages, meta, onText) {
-    var P = await import(new URL("chat/prompt.js", document.baseURI).href);
+    var P = await import("../chat/prompt.js");
     var sample = window.claude && await window.claude.use("sample");
     if (!sample) throw { code: "off" };
     var input = messages.map(function (m) { return { role: m.role, content: m.content }; });
