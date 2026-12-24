@@ -1,7 +1,7 @@
 // All marketplace rules live here: who may do what, milestone states and the money ledger.
 // The screens never change data directly. To move to a real server later, keep these
 // function names and make each one call the server instead.
-import { DEFAULT_SETTINGS, CATEGORIES } from './config.js';
+import { DEFAULT_SETTINGS, CATEGORIES, MODES, UNITS, LANGUAGES } from './config.js';
 
 export const DAY = 86400000;
 export class AppError extends Error {}
@@ -145,6 +145,11 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
   const active = c => need(c.status === 'active', 'This contract is not active.');
   const stone = (c, mid) => { const m = c.milestones.find(x => x.id === mid); need(m, 'This milestone was not found.'); return m; };
   const cat = x => { need(s.categories.some(c => c.id === x), 'Choose a category.'); return x; };
+  const teaches = x => !!s.categories.find(c => c.id === x)?.teach;
+  const oneOf = (v, list, msg) => { need(list.includes(v), msg); return v; };
+  const MODE = MODES.map(m => m[0]);
+  // Lessons in person mean meeting a student, often a child, so the tutor's ID must be checked first.
+  const safeTutor = (e, mode) => need(!mode || mode === 'online' || e.idCheck === 'verified', `${e.name} needs an ID check before lessons in person. Choose online lessons, or ask them to do the ID check.`);
   const skills = v => [...new Set((Array.isArray(v) ? v : v ? [v] : []).map(x => String(x).trim()).filter(Boolean))].slice(0, 10);
   const files = v => (v || []).slice(0, 5).map(f => ({ id: String(f.id), name: String(f.name).slice(0, 120), size: Number(f.size) || 0, type: String(f.type || '') }));
 
@@ -167,11 +172,13 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
         u.name = text(f.name, 60, 'Your name', 2); u.district = text(f.district, 40, 'District');
         if (u.role === 'client') u.about = hideContacts(String(f.about || '').trim().slice(0, 500)).text;
         if (u.role === 'expert') {
-          u.title = hideContacts(text(f.title, 80, 'Professional title', 5)).text; u.category = cat(f.category);
+          u.title = hideContacts(text(f.title, 80, 'Professional title', 5)).text; u.category = cat(f.category); u.cats = [...new Set([f.category, f.cat2, f.cat3].filter(Boolean).map(cat))];
           u.skills = skills(f.skills); need(u.skills.length, 'Choose at least one skill.');
           u.bio = hideContacts(text(f.bio, 1500, 'About you', 40)).text; u.languages = skills(f.languages);
           need(u.languages.length, 'Choose at least one language.');
-          u.rate = whole(f.rate, 'Starting price', 500, 10000000); u.available = !!f.available;
+          u.rate = whole(f.rate, 'Starting price', 100, 10000000); u.unit = oneOf(f.unit || 'job', UNITS.map(x => x[0]), 'Choose what the price is for.');
+          const teach = u.cats.some(teaches); u.modes = teach ? skills(f.modes).filter(m => MODE.includes(m)) : []; need(!teach || u.modes.length, 'Choose how you give lessons.');
+          u.area = teach ? hideContacts(String(f.area || '').trim().slice(0, 100)).text : ''; u.available = !!f.available;
           if (u.status === 'draft' || u.status === 'rejected') { u.status = 'pending'; u.rejectNote = ''; noteAdmins(`${u.name} is waiting for approval`, '#/admin/experts'); }
         }
       });
@@ -190,8 +197,12 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
         const d = {
           title: hideContacts(text(f.title, 100, 'Project title', 10)).text, category: cat(f.category),
           about: hideContacts(text(f.about, 4000, 'Description', 40)).text, skills: skills(f.skills),
-          min: whole(f.min, 'Lowest budget', 1000), max: whole(f.max, 'Highest budget', 1000), days: whole(f.days, 'Days to finish', 1, 365),
+          min: whole(f.min, 'Lowest budget', 500), max: whole(f.max, 'Highest budget', 500), teach: null,
         };
+        if (teaches(d.category)) {
+          const months = whole(f.months, 'Number of months', 1, 12), mode = oneOf(f.mode, MODE, 'Choose online or in person.');
+          d.teach = { mode, medium: oneOf(f.medium, LANGUAGES, 'Choose the medium.'), perWeek: whole(f.perWeek, 'Lessons a week', 1, 14), months, area: mode === 'online' ? '' : hideContacts(text(f.area, 100, 'Town or area', 2)).text }; d.days = months * 30;
+        } else d.days = whole(f.days, 'Days to finish', 1, 365);
         need(d.max >= d.min, 'The highest budget must not be below the lowest.');
         if (pid) {
           const p = find('projects', pid, 'This project'); need(p.clientId === me, 'Only the owner can edit this.');
@@ -262,15 +273,16 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
     unread(me, tid) { return s.threads.filter(t => (!tid || t.id === tid) && (t.clientId === me || t.expertId === me)).reduce((a, t) => a + s.messages.filter(m => m.threadId === t.id && m.from && m.from !== me && m.at > (t.seen[me] || 0)).length, 0); },
 
     // ---- offers and contracts
-    sendOffer(me, { bidId, expertId, projectId, title, scope, milestones }) {
+    sendOffer(me, { bidId, expertId, projectId, title, scope, milestones, mode }) {
       return change(() => {
         const u = role(me, 'client'); let bid = null, p = null;
         if (bidId) { bid = find('bids', bidId, 'This bid'); need(['sent', 'shortlisted', 'declined'].includes(bid.status), 'This bid is no longer open.'); expertId = bid.expertId; projectId = bid.projectId; }
         if (projectId) { p = find('projects', projectId, 'This project'); need(p.clientId === me, 'Only the owner can hire for this project.'); need(p.status === 'open', 'This project is no longer open.');
           need(!s.contracts.some(c => c.projectId === projectId && c.status === 'offered'), 'You already have an open offer for this project. Withdraw it first.'); }
         const e = user(expertId); need(e.role === 'expert' && e.status === 'approved' && !e.suspended, 'This expert is not available.');
+        const lesson = p ? p.teach?.mode : mode ? oneOf(mode, MODE, 'Choose online or in person.') : null; safeTutor(e, lesson);
         const ms = cleanMilestones(milestones), t = thread(me, expertId, projectId);
-        const c = { id: id('c'), clientId: me, expertId, projectId: projectId || null, bidId: bidId || null, threadId: t.id,
+        const c = { id: id('c'), clientId: me, expertId, projectId: projectId || null, bidId: bidId || null, threadId: t.id, lesson: lesson || null,
           title: hideContacts(text(title, 100, 'Contract title', 5)).text, scope: hideContacts(text(scope, 4000, 'Scope of work', 20)).text, status: 'offered', at: now(),
           fees: { expert: s.settings.expertFee, client: s.settings.clientFee }, milestones: ms.map(m => ({ id: id('m'), ...m, status: 'draft', history: [] })) };
         s.contracts.push(c); sys(t.id, `${u.name} sent an offer: ${c.title}`);
@@ -366,7 +378,7 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
         need(status === 'open' || !s.contracts.some(c => c.projectId === pid && c.status === 'offered'), 'This project has an open offer.'); p.status = status; if (status === 'open') announce(p); note(p.clientId, status === 'open' ? `"${p.title}" is live` : `"${p.title}" was removed by the team`, `#/project/${pid}`); }); },
       suspend(me, uid, yes) { change(() => { role(me, 'admin'); const u = user(uid); need(u.role !== 'admin', 'An admin cannot be suspended.'); u.suspended = !!yes; }); },
       reportDone(me, xid) { change(() => { role(me, 'admin'); find('reports', xid, 'This report').done = true; }); },
-      category(me, name, list) { change(() => { role(me, 'admin'); const n = text(name, 50, 'Category name', 2); need(!s.categories.some(c => c.name.toLowerCase() === n.toLowerCase()), 'This category already exists.'); const sk = skills(String(list || '').split(',')); need(sk.length, 'Add at least one skill.'); s.categories.push({ id: id('k'), name: n, skills: sk }); }); },
+      category(me, name, list, teach) { change(() => { role(me, 'admin'); const n = text(name, 50, 'Category name', 2); need(!s.categories.some(c => c.name.toLowerCase() === n.toLowerCase()), 'This category already exists.'); const sk = skills(String(list || '').split(',')); need(sk.length, 'Add at least one skill.'); s.categories.push({ id: id('k'), name: n, skills: sk, ...(teach ? { teach: true } : {}) }); }); },
       settings(me, f) { change(() => { role(me, 'admin'); Object.assign(s.settings, { expertFee: whole(f.expertFee, 'Expert fee', 0, 50), clientFee: whole(f.clientFee, 'Client fee', 0, 50), releaseDays: whole(f.releaseDays, 'Automatic payment days', 2, 60), bidsPerMonth: whole(f.bidsPerMonth, 'Bids per month', 1, 1000), reviewProjects: !!f.reviewProjects }); }); },
       skipDays(me, n) { change(() => { role(me, 'admin'); s.offset += whole(n, 'Days', 1, 365) * DAY; tick(); }); },
       stats() {
@@ -386,7 +398,7 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
     raw: { change: fn => change(() => fn(s, id)), blank },
   };
   function endBids(p) { s.bids.filter(b => b.projectId === p.id && ['sent', 'shortlisted'].includes(b.status)).forEach(b => { b.status = 'closed'; note(b.expertId, `"${p.title}" is closed to bids`, '#/bids'); }); }
-  function announce(p) { s.users.filter(u => u.role === 'expert' && u.status === 'approved' && u.category === p.category && !u.suspended).forEach(u => note(u.id, `New project for you: ${p.title}`, `#/project/${p.id}`)); }
+  function announce(p) { s.users.filter(u => u.role === 'expert' && u.status === 'approved' && (u.cats || [u.category]).includes(p.category) && !u.suspended).forEach(u => note(u.id, `New project for you: ${p.title}`, `#/project/${p.id}`)); }
   load();
   return api;
 }

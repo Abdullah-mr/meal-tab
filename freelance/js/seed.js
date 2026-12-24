@@ -14,6 +14,11 @@ const EXPERTS = [
   ['Imran Hameed', 'Colombo', 'UI designer for apps and websites', 'design', ['UI design', 'Social media posts'], ['English', 'Tamil', 'Sinhala'], 35000, 'I turn rough ideas into clear app and website screens in Figma. I test each design with real users before I hand it to your developer.', []],
   ['Sanduni Herath', 'Kurunegala', 'Facebook ads and page manager', 'marketing', ['Facebook ads', 'Page management', 'Content writing'], ['Sinhala', 'English'], 20000, 'I run Facebook and Instagram ads for salons, shops and classes. You get a weekly report in simple language that shows cost for each message and order.', [['Bridal salon campaign', 'Six weeks of ads in Sinhala with weekly reports.']]],
   ['Pradeep Selvam', 'Vavuniya', 'Network and cloud engineer', 'it', ['Networks', 'AWS', 'Security check', 'Backups'], ['Tamil', 'English'], 30000, 'I set up office networks, email, backups and AWS servers, and check them for security gaps with your written permission. Remote work island-wide.', []],
+  ['Malini Fernando', 'Gampaha', 'O/L Maths and Science teacher', 'ol', ['Mathematics', 'Science'], ['Sinhala', 'English'], 5000, 'I have taught O/L Maths and Science for eleven years. I find the weak topics in the first lesson, then work through past papers week by week.', [['Past paper plan', 'A 12 week past paper plan for Grade 11 students.']], { cat2: 'school', unit: 'month', modes: ['online', 'home', 'tutor'], area: 'Gampaha and Ja-Ela' }],
+  ['Kajan Sivapalan', 'Jaffna', 'A/L Physics and Combined Maths tutor', 'al', ['Physics', 'Combined Maths'], ['Tamil', 'English'], 7000, 'Engineering graduate teaching A/L Physics and Combined Maths in Tamil and English medium. Two lessons a week, with homework checked before the next lesson.', [], { unit: 'month', modes: ['online', 'tutor'], area: 'Nallur, Jaffna' }],
+  ['Rizna Farook', 'Kandy', 'Spoken English and IELTS trainer', 'lang', ['Spoken English', 'IELTS'], ['English', 'Tamil', 'Sinhala'], 1500, 'I help adults and school leavers speak English with confidence. Lessons are mostly talking, with short notes after each class.', [], { unit: 'hour', modes: ['online'] }],
+  ['Dinuka Ranasinghe', 'Colombo', 'Fitness and weight loss coach', 'fitness', ['Weight loss', 'Personal training', 'Healthy eating'], ['Sinhala', 'English'], 8000, 'I coach beginners who want to lose weight slowly and keep it off. You get two live sessions a week, a simple walking plan and help with everyday rice and curry meals.', [], { cat2: 'sports', unit: 'month', modes: ['online', 'home'], area: 'Nugegoda and Maharagama' }],
+  ['Supun Madushanka', 'Colombo', 'Programming teacher and Python developer', 'itclass', ['Programming', 'Web development', 'Python'], ['Sinhala', 'English'], 6000, 'I teach programming to beginners and build small Python tools for offices. Students finish one real project in the first two months.', [], { cat2: 'software', unit: 'month', modes: ['online'] }],
 ];
 
 export function makeSeed(realNow = Date.now()) {
@@ -24,20 +29,21 @@ export function makeSeed(realNow = Date.now()) {
 
   st.raw.change((s, id) => { s.users.push({ id: id('u'), role: 'admin', name: 'Admin', phone: '0700000000', district: 'Colombo', at: t, idCheck: 'verified' }); });
   const admin = st.state.users[0].id;
-  const ex = EXPERTS.map(([name, district, title, category, skills, languages, rate, bio, work], i) => {
+  const ex = EXPERTS.map(([name, district, title, category, skills, languages, rate, bio, work, more = {}], i) => {
     t += 3600000;
     const u = st.signup({ role: 'expert', name, phone: ph(i + 11), district });
-    st.saveProfile(u, { name, district, title, category, skills, languages, rate, bio, available: true });
+    st.saveProfile(u, { name, district, title, category, skills, languages, rate, bio, available: true, ...more });
     work.forEach(([title, about]) => st.addPortfolio(u, { title, about }));
     st.admin.expert(admin, u, true);
     return u;
   });
-  const [kavindu, tharshini, ashan, , dilshan, siva, nethmi, imran, sanduni, pradeep] = ex;
-  for (const u of [kavindu, nethmi, dilshan]) { st.requestIdCheck(u); st.admin.idCheck(admin, u, true); }
+  const [kavindu, tharshini, ashan, , dilshan, siva, nethmi, imran, sanduni, pradeep, malini, kajan] = ex;
+  for (const u of [kavindu, nethmi, dilshan, malini, kajan]) { st.requestIdCheck(u); st.admin.idCheck(admin, u, true); }
   const client = (name, n, district, about) => { t += 3600000; const u = st.signup({ role: 'client', name, phone: ph(n), district }); st.saveProfile(u, { name, district, about }); return u; };
   const nimali = client('Nimali Gunasekara', 1, 'Colombo', 'Owner of a home bakery and two small shops.');
   const ravi = client('Ravi Chandran', 2, 'Jaffna', 'Runs a dental clinic and a guest house.');
   const zahra = client('Zahra Ismail', 3, 'Kandy', 'Manages a tuition centre with 300 students.');
+  const chamila = client('Chamila Wijesinghe', 4, 'Gampaha', 'Parent of two school children.');
 
   const job = (who, title, category, about, skills, min, max, days) => st.saveProject(who, { title, category, about, skills, min, max, days });
   const bid = (who, p, cover, ms) => st.placeBid(who, p, { cover, milestones: ms.map(([title, amount, days]) => ({ title, amount, days })) });
@@ -59,6 +65,11 @@ export function makeSeed(realNow = Date.now()) {
   pay(zahra, dilshan, c, 0, 'Flow is running for ten test students.'); pay(zahra, dilshan, c, 1, 'Full list is live and the call is done.');
   st.closeContract(zahra, c); st.review(zahra, c, { stars: 4, text: 'Works well. The first test took one extra day.' });
 
+  // Tutoring paid month by month
+  at(35); p = st.saveProject(chamila, { title: 'O/L Maths tutor for a Grade 11 student', category: 'ol', about: 'Grade 11 student, Sinhala medium. Algebra and geometry are difficult. The exam is in a few months, so past papers matter most. Weekday evenings after 5 are best.', skills: ['Mathematics'], min: 4000, max: 6000, medium: 'Sinhala', mode: 'home', area: 'Ja-Ela', perWeek: 2, months: 3 });
+  at(34.5); b = bid(malini, p, 'I teach near Ja-Ela and have Tuesday and Thursday evenings free. I would start with a short test to find the weak topics.', [['Month 1', 5000, 30], ['Month 2', 5000, 30], ['Month 3', 5000, 30]]);
+  at(34); const lessons = hire(chamila, b, 'O/L Maths, two lessons a week on Tuesday and Thursday at 5.30 pm, with one past paper checked every week.'); st.fund(chamila, lessons, ms(lessons, 0));
+
   // Dispute waiting for admin
   at(22); p = job(ravi, 'Set up office network and backups for a dental clinic', 'it', 'Two floors, six computers and an X-ray machine that stores files on one PC. We need stable Wi-Fi, a shared folder and a daily backup that we can check.', ['Networks', 'Backups'], 40000, 80000, 14);
   at(21); b = bid(pradeep, p, 'I have done this for two clinics. I will plan it by video call and guide your cabling person on site.', [['Network plan and setup', 35000, 6], ['Backup and handover', 20000, 4]]);
@@ -78,6 +89,7 @@ export function makeSeed(realNow = Date.now()) {
   at(5); p = job(zahra, 'Android app for a tuition centre with 300 students', 'mobile', 'Parents ask the same questions every day. We want an app with the timetable, exam marks, notices and fee status. Teachers should be able to post a notice from their phone. Tamil and Sinhala are both needed.', ['Android', 'Flutter'], 150000, 280000, 60);
   at(4.5); b = bid(ashan, p, 'My tuition class app covers most of this already, so the first version can be ready sooner. Marks and fee status would be new work.', [['Screens and test app', 60000, 14], ['Marks and fees', 90000, 20], ['Play Store upload', 30000, 7]]);
   at(4); bid(ex[3], p, 'I build for low-cost phones, which matters for parents. The app will open without data and update when there is a connection.', [['First working app', 80000, 18], ['Full app and upload', 95000, 25]]);
+  at(3.9); st.submitWork(malini, lessons, ms(lessons, 0), 'Eight lessons given. Covered algebra, graphs and two past papers.', []); at(3.7); st.approve(chamila, lessons, ms(lessons, 0)); st.fund(chamila, lessons, ms(lessons, 1));
   at(3.5); p = job(ravi, 'Facebook ads for a guest house in Jaffna', 'marketing', 'We have eight rooms and want more local families on weekends. We need photos picked, ads in Tamil and Sinhala, and a weekly report. The ad budget is separate from your fee.', ['Facebook ads', 'Content writing'], 20000, 45000, 30);
   at(3.2); bid(sanduni, p, 'I would run two small ads first, one in each language, and move the budget to the one that brings more messages after five days.', [['Two test ads', 12000, 7], ['Three weeks of ads and reports', 24000, 21]]);
   at(3); const ch = st.openChatForBid(zahra, b); st.sendMessage(zahra, ch, 'Can the app show notices in Tamil and Sinhala side by side?', []); at(2.8); st.sendMessage(ashan, ch, 'Yes. Each parent picks a language once and sees notices in that language.', []);
@@ -85,15 +97,18 @@ export function makeSeed(realNow = Date.now()) {
   
   at(2); job(nimali, 'Billing system for two small grocery shops', 'software', 'We need billing with a barcode scanner, stock count for both shops and a daily sales summary on my phone. Bills should print in Sinhala. Staff are not used to computers, so it must be simple.', ['POS system', 'Custom system'], 80000, 160000, 40);
   st.requestPayout(nethmi, { amount: 15000, bank: 'Sampath Bank', last4: '0000' }); // waiting for admin
+  at(1.8); p = st.saveProject(ravi, { title: 'A/L Physics tutor, Tamil medium, online', category: 'al', about: 'First year A/L student in Jaffna. Needs help with mechanics and electricity, and wants to understand the theory before past papers. Weekend mornings are best.', skills: ['Physics'], min: 6000, max: 9000, medium: 'Tamil', mode: 'online', perWeek: 2, months: 6 }); at(1.6); bid(kajan, p, 'I teach Physics in Tamil medium online every weekend. I would spend the first two weeks on mechanics, then move to electricity.', Array.from({ length: 6 }, (_, i) => [`Month ${i + 1}`, 7000, 30]));
+  at(1.55); st.saveProject(nimali, { title: 'Weight loss coach, online, evenings', category: 'fitness', about: 'I sit most of the day and want to get fitter and lose weight in a healthy way. I am a beginner and need short home workouts without equipment. Evenings after 7 are best.', skills: ['Weight loss'], min: 5000, max: 9000, medium: 'Sinhala', mode: 'online', perWeek: 3, months: 3 });
   at(1.5); job(ravi, 'Redesign the booking screens of our clinic app', 'design', 'Patients stop at the second booking screen. We want new Figma screens for booking, reminders and doctor profile, and advice on what to remove.', ['UI design'], 30000, 60000, 14);
   // The live contract: work delivered, waiting for the client
   at(1.2); st.submitWork(kavindu, live, ms(live, 1), 'The website is ready to test. Place a test order from the order page, then open the staff page to see it.', []);
   const th = st.state.contracts.find(x => x.id === live).threadId; at(1); st.sendMessage(kavindu, th, 'Good morning. The site is ready for you to test. Please try one order with tomorrow as the pickup date.', []); at(.9); st.sendMessage(nimali, th, 'Thank you. I will check it with my staff this evening.', []);
+  at(.8); st.saveProject(chamila, { title: 'Grade 5 scholarship tutor at home', category: 'school', about: 'Looking for a patient tutor for the Grade 5 scholarship exam, Sinhala medium. Paper practice and Tamil as a second language would help. Saturday mornings are best.', skills: ['Scholarship exam'], min: 4000, max: 7000, medium: 'Sinhala', mode: 'home', area: 'Ja-Ela', perWeek: 1, months: 4 });
   at(.6); job(zahra, 'Fix a slow WordPress site for a tuition centre', 'web', 'Our site takes more than ten seconds to open on a phone and sometimes shows an error. Please find the cause, fix it and tell us how to keep it fast.', ['WordPress', 'Website repair'], 10000, 25000, 5);
 
   // Waiting for admin approval
   at(.4); const w = st.signup({ role: 'expert', name: 'Yasith Bandara', phone: ph(30), district: 'Matara' });
-  st.saveProfile(w, { name: 'Yasith Bandara', district: 'Matara', title: 'Video editor for social media', category: 'design', skills: ['Video editing'], languages: ['Sinhala'], rate: 8000, bio: 'I edit short videos with captions in Sinhala for shops, classes and events. Most clips are ready in two days.', available: true });
+  st.saveProfile(w, { name: 'Yasith Bandara', district: 'Matara', title: 'Video editor for social media', category: 'video', skills: ['Video editing'], languages: ['Sinhala'], rate: 8000, bio: 'I edit short videos with captions in Sinhala for shops, classes and events. Most clips are ready in two days.', available: true });
 
   const s = st.state; s.notes.forEach(n => { if (n.at < realNow - 3 * DAY) n.read = true; });
   s.threads.forEach(x => { x.seen[x.clientId] = x.seen[x.clientId] || realNow - 3 * DAY; x.seen[x.expertId] = x.seen[x.expertId] || realNow - 3 * DAY; });
@@ -105,12 +120,13 @@ export function makeSeed(realNow = Date.now()) {
 export function addSampleBids(st, pid) {
   const p = st.state.projects.find(x => x.id === pid);
   const free = st.state.users.filter(u => u.role === 'expert' && u.status === 'approved' && !u.suspended && !st.state.bids.some(b => b.projectId === pid && b.expertId === u.id && b.status !== 'withdrawn') && st.bidsLeft(u.id) > 0);
-  const pick = [...free.filter(u => u.category === p.category), ...free.filter(u => u.category !== p.category)].slice(0, 3);
+  const fits = u => (u.cats || [u.category]).includes(p.category);
+  const pick = [...free.filter(u => fits(u)), ...free.filter(u => !fits(u))].slice(0, 3);
   const round = n => Math.max(500, Math.round(n / 500) * 500);
   pick.forEach((u, i) => {
     const sum = p.min + (p.max - p.min) * [.35, .7, .95][i], d = n => Math.max(1, Math.round(p.days * n));
-    st.placeBid(u.id, pid, { cover: `Sample bid. I would like to work on "${p.title}". I would start with a short plan for you to check, then deliver in the steps below.`,
-      milestones: [{ title: 'Plan and first version', amount: round(sum * .4), days: d(.35) }, { title: 'Finished work', amount: round(sum * .6), days: d(.5) }] });
+    st.placeBid(u.id, pid, { cover: `Sample bid. I would like to work on "${p.title}". I would start with a short plan for you to check, then follow the steps below.`,
+      milestones: p.teach ? Array.from({ length: p.teach.months }, (_, k) => ({ title: `Month ${k + 1}`, amount: round(sum), days: 30 })) : [{ title: 'Plan and first version', amount: round(sum * .4), days: d(.35) }, { title: 'Finished work', amount: round(sum * .6), days: d(.5) }] });
   });
   return pick.length;
 }

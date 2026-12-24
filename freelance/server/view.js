@@ -1,6 +1,6 @@
 // Decides what each person is allowed to receive. Anything not picked here never leaves the server.
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
-const EXPERT = ['title', 'category', 'skills', 'bio', 'languages', 'rate', 'portfolio', 'available'];
+const EXPERT = ['title', 'category', 'skills', 'bio', 'languages', 'rate', 'portfolio', 'available', 'cats', 'unit', 'modes', 'area'];
 
 export function viewFor(st, meId) {
   const s = st.state, me = s.users.find(u => u.id === meId), base = { v: 1, seq: s.seq, offset: 0, categories: s.categories, settings: s.settings, reports: [] };

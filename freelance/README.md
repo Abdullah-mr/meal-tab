@@ -1,6 +1,6 @@
 # Lancelon: Sri Lankan freelance marketplace, test version
 
-Talent without borders. Clients post projects or hire directly, experts bid, and work is paid one milestone at a time in LKR.
+TeacherOn and Upwork in one app: tutoring, coaching and every kind of work. People post what they want to learn or need done, tutors and experts bid, and each milestone (for lessons, each month) is funded and paid on its own in LKR.
 Colours: Midnight Navy #101D32, Champagne Gold #D8B878, Warm Ivory #F7F5EF, Deep Teal #287C78.
 
 - **Shared app:** https://abdullah-mr.github.io/meal-tab/freelance/ (real accounts, by invite link; money is test money)

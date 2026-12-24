@@ -122,3 +122,6 @@ dialog { border: 0; border-radius: 8px; padding: 24px; width: min(440px, calc(10
 @media print { #proto, #top, #bottom, footer, .noprint, #toast { display: none !important; } }
 .btn[aria-busy], [data-busy].btn { opacity: .6; cursor: progress; }
 #proto a { color: var(--navy); } .narrow > .first { margin-top: 0; }
+.three { display: grid; grid-template-columns: 1fr 84px auto; gap: 10px; align-items: end; } .monthly { margin: 8px 0 0; } .tickbox span { flex: 1; }
+.filters:has(.field:nth-of-type(6)) .btn { grid-column: 1 / -1; }
+@media (min-width: 860px) { .filters:has(.field:nth-of-type(6)) { grid-template-columns: repeat(3, 1fr); } .filters:has(.field:nth-of-type(6)) .btn { grid-column: auto; } }
