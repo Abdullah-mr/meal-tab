@@ -56,8 +56,8 @@ const heroDemo = () => { const [st, words, next] = STEPS[step], k = ['draft', 'f
 
 function landing() {
   const s = S();
-  return h`<section class="hero"><div class="wrap"><h1 tabindex="-1">Post the work. Protect the payment. Pay when it is done.</h1><p class="lead">Hire checked tech experts in Sri Lanka, in rupees, one milestone at a time.</p><p class="row"><a class="btn sun" href="#/signup?role=client">Post a project</a><a class="btn ghost" href="#/signup?role=expert">Find work</a></p></div>${heroDemo()}</section>
-  <div class="wrap"><section><h2>What do you need done?</h2><ul class="cats">${s.categories.map(c => h`<li><a href="#/experts?cat=${c.id}"><b>${c.name}</b><small>${c.skills.slice(0, 3).join(', ')}</small></a></li>`)}</ul></section>
+  return h`<section class="hero"><div class="wrap"><h1 tabindex="-1">${APP.tagline}</h1><p class="lead">${APP.about} Post the work, protect the payment, and pay when it is done.</p><p class="row"><a class="btn sun" href="#/experts">Explore talent</a><a class="btn ghost" href="#/projects">Find work</a></p></div>${heroDemo()}</section>
+  <div class="wrap"><section><div class="row between"><h2>What do you need done?</h2><a href="#/signup?role=client">Post a project</a></div><ul class="cats">${s.categories.map(c => h`<li><a href="#/experts?cat=${c.id}"><b>${c.name}</b><small>${c.skills.slice(0, 3).join(', ')}</small></a></li>`)}</ul></section>
   <section><div class="row between"><h2>Open projects</h2><a href="#/projects">See all projects</a></div>${list(s.projects.filter(p => p.status === 'open').sort(newest).slice(0, 4), projectRow, empty('No open projects yet.'))}</section>
   <section><div class="row between"><h2>Experts</h2><a href="#/experts">See all experts</a></div>${list(experts().slice(0, 4), expertRow, '')}</section></div>`;
 }

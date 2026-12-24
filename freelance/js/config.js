@@ -1,8 +1,9 @@
 // Change the app name, fees and rules here. Nothing else needs editing.
 export const APP = {
-  name: 'Velai',                 // working name ("work" in Tamil)
-  tagline: 'Freelance work in Sri Lanka, paid step by step',
-  storageKey: 'velai_v1',        // the browser storage is shared with other apps on this address
+  name: 'Lancelon',
+  tagline: 'Talent without borders.',
+  about: 'A global marketplace for Sri Lankan talent.',
+  storageKey: 'velai_v1',        // internal key from the first version; keep it so saved test data stays
 };
 
 export const DEFAULT_SETTINGS = {

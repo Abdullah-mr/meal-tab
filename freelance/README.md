@@ -1,6 +1,7 @@
-# Velai (working name): Sri Lankan freelance marketplace, prototype 1
+# Lancelon: Sri Lankan freelance marketplace, prototype 1
 
 Clients post projects or hire directly, experts bid, and work is paid one milestone at a time in LKR.
+Talent without borders. Colours: Midnight Navy #101D32, Champagne Gold #D8B878, Warm Ivory #F7F5EF, Deep Teal #287C78.
 Live: https://abdullah-mr.github.io/meal-tab/freelance/
 
 **This is a prototype.** People, jobs and money are samples. There is no server: everything is saved in one browser
