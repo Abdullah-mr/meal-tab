@@ -24,7 +24,7 @@ Colours: Midnight Navy #101D32, Champagne Gold #D8B878, Warm Ivory #F7F5EF, Deep
 - `tests/`: `npm test` (rules), `tests/e2e.cjs` (demo), `tests/shared.cjs` with `tests/local-server.mjs` (shared app, five people at once).
 
 Runs on Supabase, project "Lancelon", Mumbai. After changing `js/store.js`, `js/config.js` or `server/`, deploy the `api` function again:
-`index.ts`, `core.js`, `view.js`, `store.js` and `config.js` go in one folder, with "verify JWT" off because `core.js` checks logins itself.
+put `core.js`, `view.js`, `store.js` and `config.js` in one folder, pack them with `esbuild core.js --bundle --minify --format=esm`, and deploy that file with `index.ts`, with "verify JWT" off because `core.js` checks logins itself.
 
 ## Before real money or a public launch
 1. A payment route that accepts marketplaces, confirmed in writing.
