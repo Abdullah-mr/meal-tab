@@ -72,21 +72,23 @@ export function makeSeed(realNow = Date.now()) {
   at(13.8); bid(tharshini, p, 'I can build this as a small custom system so staff get a daily order list that updates by itself. A preview link comes at the end of week one.', [['Design', 25000, 6], ['Build', 60000, 14], ['Launch', 20000, 4]]);
   at(13); c = hire(nimali, b, 'Website in Sinhala and English, cake list, one-page order form with pickup date, staff page with orders for each day, and one training call.');
   st.fund(nimali, c, ms(c, 0)); at(9); st.submitWork(kavindu, c, ms(c, 0), 'Design for home, cake list and order pages. The form fits on one phone screen.', []); at(8.5); st.approve(nimali, c, ms(c, 0));
-  at(8); st.fund(nimali, c, ms(c, 1)); at(1.2); st.submitWork(kavindu, c, ms(c, 1), 'The website is ready to test. Place a test order from the order page, then open the staff page to see it.', []);
-  const th = st.state.contracts.find(x => x.id === c).threadId; at(1); st.sendMessage(kavindu, th, 'Good morning. The site is ready for you to test. Please try one order with tomorrow as the pickup date.', []); at(.9); st.sendMessage(nimali, th, 'Thank you. I will check it with my staff this evening.', []);
-
-  // Payout waiting for admin
-  at(2); st.requestPayout(nethmi, { amount: 15000, bank: 'Sampath Bank', last4: '0000' });
+  at(8); st.fund(nimali, c, ms(c, 1)); const live = c; 
 
   // Open projects
   at(5); p = job(zahra, 'Android app for a tuition centre with 300 students', 'mobile', 'Parents ask the same questions every day. We want an app with the timetable, exam marks, notices and fee status. Teachers should be able to post a notice from their phone. Tamil and Sinhala are both needed.', ['Android', 'Flutter'], 150000, 280000, 60);
   at(4.5); b = bid(ashan, p, 'My tuition class app covers most of this already, so the first version can be ready sooner. Marks and fee status would be new work.', [['Screens and test app', 60000, 14], ['Marks and fees', 90000, 20], ['Play Store upload', 30000, 7]]);
   at(4); bid(ex[3], p, 'I build for low-cost phones, which matters for parents. The app will open without data and update when there is a connection.', [['First working app', 80000, 18], ['Full app and upload', 95000, 25]]);
-  at(3); const ch = st.openChatForBid(zahra, b); st.sendMessage(zahra, ch, 'Can the app show notices in Tamil and Sinhala side by side?', []); at(2.8); st.sendMessage(ashan, ch, 'Yes. Each parent picks a language once and sees notices in that language.', []);
   at(3.5); p = job(ravi, 'Facebook ads for a guest house in Jaffna', 'marketing', 'We have eight rooms and want more local families on weekends. We need photos picked, ads in Tamil and Sinhala, and a weekly report. The ad budget is separate from your fee.', ['Facebook ads', 'Content writing'], 20000, 45000, 30);
-  at(3); bid(sanduni, p, 'I would run two small ads first, one in each language, and move the budget to the one that brings more messages after five days.', [['Two test ads', 12000, 7], ['Three weeks of ads and reports', 24000, 21]]);
+  at(3.2); bid(sanduni, p, 'I would run two small ads first, one in each language, and move the budget to the one that brings more messages after five days.', [['Two test ads', 12000, 7], ['Three weeks of ads and reports', 24000, 21]]);
+  at(3); const ch = st.openChatForBid(zahra, b); st.sendMessage(zahra, ch, 'Can the app show notices in Tamil and Sinhala side by side?', []); at(2.8); st.sendMessage(ashan, ch, 'Yes. Each parent picks a language once and sees notices in that language.', []);
+  
+  
   at(2); job(nimali, 'Billing system for two small grocery shops', 'software', 'We need billing with a barcode scanner, stock count for both shops and a daily sales summary on my phone. Bills should print in Sinhala. Staff are not used to computers, so it must be simple.', ['POS system', 'Custom system'], 80000, 160000, 40);
+  st.requestPayout(nethmi, { amount: 15000, bank: 'Sampath Bank', last4: '0000' }); // waiting for admin
   at(1.5); job(ravi, 'Redesign the booking screens of our clinic app', 'design', 'Patients stop at the second booking screen. We want new Figma screens for booking, reminders and doctor profile, and advice on what to remove.', ['UI design'], 30000, 60000, 14);
+  // The live contract: work delivered, waiting for the client
+  at(1.2); st.submitWork(kavindu, live, ms(live, 1), 'The website is ready to test. Place a test order from the order page, then open the staff page to see it.', []);
+  const th = st.state.contracts.find(x => x.id === live).threadId; at(1); st.sendMessage(kavindu, th, 'Good morning. The site is ready for you to test. Please try one order with tomorrow as the pickup date.', []); at(.9); st.sendMessage(nimali, th, 'Thank you. I will check it with my staff this evening.', []);
   at(.6); job(zahra, 'Fix a slow WordPress site for a tuition centre', 'web', 'Our site takes more than ten seconds to open on a phone and sometimes shows an error. Please find the cause, fix it and tell us how to keep it fast.', ['WordPress', 'Website repair'], 10000, 25000, 5);
 
   // Waiting for admin approval
