@@ -1,0 +1,44 @@
+// Small building blocks shared by every screen. h`` escapes everything put into it.
+class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const put = v => v == null || v === false || v === true ? '' : v instanceof Raw ? v.s : Array.isArray(v) ? v.map(put).join('') : esc(v);
+export const h = (p, ...v) => new Raw(p.reduce((a, s, i) => a + s + (i < v.length ? put(v[i]) : ''), ''));
+
+export const lkr = n => 'LKR ' + Math.round(n).toLocaleString('en-US');
+export const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+export function ago(t, now) {
+  const m = Math.floor((now - t) / 60000); if (m < 1) return 'just now'; if (m < 60) return `${m} min ago`;
+  const hr = Math.floor(m / 60); if (hr < 24) return plural(hr, 'hour') + ' ago'; const d = Math.floor(hr / 24); if (d < 14) return plural(d, 'day') + ' ago'; return date(t);
+}
+export const date = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+export const time = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+const I = {
+  home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>', work: '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M16 5a3.500 3.500 0 0 1 0 6.500M17.500 14.500c2.200.7 3.500 2.500 3.500 5.500"/>',
+  chat: '<path d="M4 5h16v11H11l-5 4v-4H4z"/>', money: '<path d="M3 7h18v11H3z"/><circle cx="12" cy="12.500" r="2.500"/>', bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4"/>', file: '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>',
+  star: '<path d="m12 3 2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z"/>', check: '<path d="m5 13 4.500 4.500L19 7"/>', search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4.500 4.500"/>',
+};
+export const icon = (n, fill) => new Raw(`<svg class="i${fill ? ' fill' : ''}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`);
+
+export const STATE = { draft: 'Not funded', funded: 'Protected', submitted: 'Delivered', paid: 'Paid', disputed: 'Disputed', refunded: 'Refunded' };
+// The ribbon: one woven stripe per milestone, as wide as its amount, coloured by where the money is.
+export const ribbon = (ms, label = true) => h`<div class="ribbon" role="img" aria-label="${ms.map(m => `${m.title}: ${STATE[m.status || 'draft']}`).join(', ')}">${ms.map(m => h`<span class="s-${m.status || 'draft'}" style="flex-grow:${Math.round(Math.sqrt(m.amount))}">${label && h`<b>${m.title}</b>`}</span>`)}</div>`;
+export const chip = (kind, words) => h`<span class="chip c-${kind}">${words}</span>`;
+export const mstate = m => chip(m.status, STATE[m.status]);
+
+const HUES = ['a', 'b', 'c', 'd', 'e'];
+export const avatar = (u, big) => h`<span class="av av-${HUES[[...u.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 5]}${big ? ' big' : ''}" aria-hidden="true">${u.name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}</span>`;
+export const stars = r => r.n ? h`<span class="stars" aria-label="${r.avg.toFixed(1)} out of 5 from ${plural(r.n, 'rating')}">${icon('star', true)} ${r.avg.toFixed(1)} <small>(${r.n})</small></span>` : h`<span class="muted">No ratings yet</span>`;
+export const empty = (msg, link, label) => h`<div class="empty"><p>${msg}</p>${link && h`<a class="btn" href="${link}">${label}</a>`}</div>`;
+
+export const field = (label, control, hint) => h`<label class="field"><span>${label}</span>${control}${hint && h`<small>${hint}</small>`}</label>`;
+export const input = (name, value = '', attrs = '') => h`<input name="${name}" value="${value}" ${new Raw(attrs)}>`;
+export const area = (name, value = '', attrs = '') => h`<textarea name="${name}" ${new Raw(attrs)}>${value}</textarea>`;
+export const select = (name, options, value, first, attrs = '') => h`<select name="${name}" ${new Raw(attrs)}>${first != null && h`<option value="">${first}</option>`}${options.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return h`<option value="${v}" ${new Raw(String(v) === String(value ?? '') ? 'selected' : '')}>${t}</option>`; })}</select>`;
+export const checks = (name, options, on = []) => h`<div class="checks">${options.map(o => h`<label><input type="checkbox" name="${name}" value="${o}" ${new Raw(on.includes(o) ? 'checked' : '')}><span>${o}</span></label>`)}</div>`;
+export const fileInput = (label = 'Attach files') => field(label, h`<input type="file" name="files" multiple>`, 'Up to 5 files, 5 MB each.');
+export const submit = (label, cls = '') => h`<p class="err" role="alert" hidden></p><button class="btn main ${cls}">${label}</button>`;
+export const files = l => l?.length ? h`<ul class="files">${l.map(f => h`<li><button type="button" data-act="file" data-id="${f.id}" data-name="${f.name}">${icon('file')}<span>${f.name}</span><small>${f.size > 1048576 ? (f.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB'}</small></button></li>`)}</ul>` : '';
+
+export const msRow = (m = {}, i = 0) => h`<li class="msrow"><label class="field grow"><span>Milestone name</span><input name="mtitle" maxlength="80" value="${m.title || ''}" required></label><label class="field"><span>Amount (LKR)</span><input name="mamount" inputmode="numeric" value="${m.amount || ''}" required></label><label class="field days"><span>Days</span><input name="mdays" inputmode="numeric" value="${m.days || ''}" required></label><button type="button" class="link danger" data-act="msDel">Remove</button></li>`;
+export const msEditor = (list, who, fees) => h`<fieldset class="mse" data-who="${who}" data-ef="${fees.expertFee}" data-cf="${fees.clientFee}"><legend>Milestones</legend><p class="muted">Split the work into steps. Each step is paid when it is approved.</p><ol>${(list.length ? list : [{}]).map(msRow)}</ol><button type="button" class="btn small" data-act="msAdd">Add a milestone</button><p class="sum" aria-live="polite"></p></fieldset>`;

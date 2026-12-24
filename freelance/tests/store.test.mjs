@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createStore, hideContacts, normalPhone, DAY } from '../js/store.js';
+import { makeSeed } from '../js/seed.js';
+
+const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: k => m.delete(k) }; };
+const ms = (...a) => a.map(([title, amount, days = 3]) => ({ title, amount, days }));
+function world() {
+  let t = Date.UTC(2027, 0, 4); const st = createStore({ storage: mem(), key: 'k', clock: () => t++ });
+  st.raw.change((s, id) => s.users.push({ id: id('u'), role: 'admin', name: 'A', phone: '0700000000', idCheck: 'verified' }));
+  const admin = st.state.users[0].id, client = st.signup({ role: 'client', name: 'Client', phone: '0771234567', district: 'Kandy' });
+  const mk = (name, phone) => { const e = st.signup({ role: 'expert', name, phone, district: 'Galle' }); st.saveProfile(e, { name, district: 'Galle', title: 'Web developer', category: 'web', skills: ['React'], languages: ['English'], rate: 5000, bio: 'x'.repeat(50), available: true }); return e; };
+  const expert = mk('Expert', '0711234567'); st.admin.expert(admin, expert, true);
+  const project = st.saveProject(client, { title: 'A project to test', category: 'web', about: 'y'.repeat(60), skills: [], min: 1000, max: 90000, days: 10 });
+  return { st, admin, client, expert, project, mk, skip: d => { t += d * DAY; } };
+}
+function contract(w, list = ms(['One', 50000], ['Two', 10001])) {
+  const b = w.st.placeBid(w.expert, w.project, { cover: 'z'.repeat(40), milestones: list });
+  const c = w.st.sendOffer(w.client, { bidId: b, title: 'Contract', scope: 'q'.repeat(30), milestones: list });
+  w.st.answerOffer(w.expert, c, true); const get = () => w.st.state.contracts.find(x => x.id === c); return { c, get, m: i => get().milestones[i] };
+}
+const zero = st => assert.equal(st.admin.stats().check, 0);
+
+test('full job: fund, deliver, change, approve, payout', () => {
+  const w = world(), { st, client, expert, admin } = w, k = contract(w);
+  assert.throws(() => st.submitWork(expert, k.c, k.m(0).id, 'done now', []), /funded/);
+  st.fund(client, k.c, k.m(0).id); assert.equal(st.balance('hold'), 52500); assert.throws(() => st.fund(client, k.c, k.m(0).id), /already/);
+  st.submitWork(expert, k.c, k.m(0).id, 'done now', []); st.askChanges(client, k.c, k.m(0).id, 'fix it'); assert.throws(() => st.approve(client, k.c, k.m(0).id));
+  st.submitWork(expert, k.c, k.m(0).id, 'done again', []); assert.throws(() => st.approve(expert, k.c, k.m(0).id), /client/); st.approve(client, k.c, k.m(0).id);
+  assert.equal(st.balance('user:' + expert), 45000); assert.equal(st.balance('platform'), 7500); assert.equal(st.balance('hold'), 0);
+  assert.throws(() => st.requestPayout(expert, { amount: 5000, bank: 'NDB Bank', last4: '1234' }), /ID check/);
+  st.requestIdCheck(expert); st.admin.idCheck(admin, expert, true);
+  assert.throws(() => st.requestPayout(expert, { amount: 45001, bank: 'NDB Bank', last4: '1234' }), /more than/);
+  st.requestPayout(expert, { amount: 45000, bank: 'NDB Bank', last4: '1234' }); assert.throws(() => st.requestPayout(expert, { amount: 1000, bank: 'NDB Bank', last4: '1234' }));
+  st.admin.payout(admin, st.state.payouts[0].id, false); assert.equal(st.balance('user:' + expert), 45000);
+  st.requestPayout(expert, { amount: 45000, bank: 'NDB Bank', last4: '1234' }); st.admin.payout(admin, st.state.payouts[1].id, true); assert.equal(st.balance('bank'), 45000);
+  st.closeContract(client, k.c); assert.equal(k.get().status, 'completed'); st.review(client, k.c, { stars: 5, text: 'ok' }); assert.throws(() => st.review(client, k.c, { stars: 5 }), /already/); zero(st);
+});
+test('silent client: reminders, then automatic payment', () => {
+  const w = world(), { st, client, expert } = w, k = contract(w); st.fund(client, k.c, k.m(0).id); st.submitWork(expert, k.c, k.m(0).id, 'done now', []);
+  w.skip(3.1); st.refresh(); w.skip(3); st.refresh(); assert.deepEqual(k.m(0).reminded, [3, 6]); assert.equal(k.m(0).status, 'submitted'); w.skip(1); st.refresh(); assert.equal(k.m(0).status, 'paid'); assert.equal(st.balance('user:' + expert), 45000); zero(st);
+});
+test('disputes balance for every split', () => {
+  for (const part of [0, 1, 3333, 5000, 10000, 10001]) { const w = world(), { st, client, expert, admin } = w, k = contract(w); const m = k.m(1).id; st.fund(client, k.c, m); st.openDispute(expert, k.c, m, 'We do not agree about this work');
+    w.skip(30); st.refresh(); assert.equal(k.m(1).status, 'disputed'); assert.throws(() => st.closeContract(client, k.c), /Finish/); st.admin.settle(admin, k.c, m, part, 'A fair decision here'); assert.equal(st.balance('hold'), 0); zero(st);
+    if (!part) { assert.equal(st.balance('client:' + client), 0); assert.equal(st.balance('platform'), 0); assert.equal(k.m(1).status, 'refunded'); } }
+});
+test('permissions', () => {
+  const w = world(), { st, client, expert, admin, project } = w; const other = w.mk('Other', '0721234567');
+  assert.throws(() => st.placeBid(other, project, { cover: 'z'.repeat(40), milestones: ms(['a', 5000]) }), /approved/); assert.throws(() => st.admin.expert(client, other, true), /admin/);
+  const k = contract(w); assert.throws(() => st.fund(other, k.c, k.m(0).id), /client/); assert.throws(() => st.sendMessage(other, k.get().threadId, 'hi'), /not part/); assert.throws(() => st.placeBid(expert, project, { cover: 'z'.repeat(40), milestones: ms(['a', 5000]) }), /not taking/);
+  st.admin.suspend(admin, client, true); assert.throws(() => st.fund(client, k.c, k.m(0).id), /suspended/); assert.throws(() => st.signup({ role: 'client', name: 'Dup', phone: '+94 77 123 4567', district: 'Kandy' }), /already/); assert.throws(() => st.signup({ role: 'admin', name: 'Bad', phone: '0751234567', district: 'Kandy' }));
+});
+test('a failed action changes nothing', () => { const w = world(); const before = JSON.stringify(w.st.state); assert.throws(() => w.st.saveProject(w.client, { title: 'short' })); assert.equal(JSON.stringify(w.st.state), before); });
+test('contacts are hidden until funded, amounts are not', () => {
+  for (const x of ['call 077 123 4567', 'me@mail.com', '+94771234567', 'wa.me/94771234567', '0212223344', '94 77 123 4567']) assert.ok(hideContacts(x).hidden, x);
+  for (const x of ['LKR 1,500,000 total', '150000', '2027-01-04', '12 pages in 30 days']) assert.ok(!hideContacts(x).hidden, x);
+  const w = world(), k = contract(w), t = k.get().threadId; assert.equal(w.st.sendMessage(w.client, t, 'call 0771234567'), true); w.st.fund(w.client, k.c, k.m(0).id); assert.equal(w.st.sendMessage(w.client, t, 'call 0771234567'), false);
+});
+test('bid limit, one bid each, withdraw', () => { const w = world(), { st, expert, project } = w; const f = { cover: 'z'.repeat(40), milestones: ms(['a', 5000]) }; const b = st.placeBid(expert, project, f); assert.throws(() => st.placeBid(expert, project, f), /already/); st.withdrawBid(expert, b); st.placeBid(expert, project, f); assert.equal(st.bidsLeft(expert), 18); });
+test('phone numbers', () => { assert.equal(normalPhone('+94 77 123 4567'), '0771234567'); assert.equal(normalPhone('771234567'), '0771234567'); assert.throws(() => normalPhone('0112345678')); });
+test('sample data is consistent', () => { const s = makeSeed(); const st = createStore({ storage: mem(), key: 'k', seed: () => s }); zero(st); st.refresh(); assert.ok(st.balance('hold') > 0); assert.ok(s.contracts.length >= 4 && s.projects.length >= 9); assert.ok(Math.max(...s.messages.map(m => m.at)) <= Date.now()); });
