@@ -137,3 +137,5 @@ img.av { object-fit: cover; background: var(--mist); } .profile h1 + .lead { mar
 @media (min-width: 860px) { .cols.first aside { order: 2; } }
 #firstqual > * + *, #teach > * + *, .step details > * + * { margin-top: 18px; }
 .five { white-space: nowrap; color: #cfc9b8; } .five .on { color: #b0843a; } .five .i { width: 17px; height: 17px; vertical-align: -3px; }
+.free { font-size: 14.5px; font-weight: 600; background: #dcebe8; color: var(--tealdeep); padding: 2px 8px; white-space: nowrap; }
+.stack > * + * { margin-top: 16px; } .why { background: #f3e7cb; padding: 10px 14px; } .why li + li { margin-top: 4px; }

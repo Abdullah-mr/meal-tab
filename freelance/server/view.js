@@ -1,6 +1,6 @@
 // Decides what each person is allowed to receive. Anything not picked here never leaves the server.
 const pick = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
-const EXPERT = ['title', 'category', 'skills', 'bio', 'languages', 'rate', 'portfolio', 'available', 'cats', 'unit', 'modes', 'area', 'years', 'quals'];
+const EXPERT = ['title', 'category', 'skills', 'bio', 'languages', 'rate', 'portfolio', 'available', 'cats', 'unit', 'modes', 'area', 'years', 'quals', 'trial'];
 
 export function viewFor(st, meId) {
   const s = st.state, me = s.users.find(u => u.id === meId), base = { v: 1, seq: s.seq, offset: 0, categories: s.categories, settings: s.settings, reports: [] };
@@ -22,7 +22,8 @@ export function viewFor(st, meId) {
   const live = id => { const u = s.users.find(x => x.id === id); return u && !u.suspended; };
   const projects = s.projects.filter(p => (p.status === 'open' && live(p.clientId)) || myProjects.has(p.id) || (linked.has(p.id) && p.status !== 'review'))
     .map(({ invited, ...p }) => ({ ...p, invited: p.clientId === meId ? invited : [], bidCount: bidCount(p) }));
-  const reviews = s.reviews.map(r => ({ ...r, title: s.contracts.find(c => c.id === r.contractId)?.title }));
+  // A review waiting for a check is seen only by its writer. The person reviewed is not told.
+  const reviews = s.reviews.filter(r => (r.state || 'live') === 'live' || (me && r.from === me.id)).map(({ why, ...r }) => r).map(r => ({ ...r, title: s.contracts.find(c => c.id === r.contractId)?.title }));
   const need = new Set([meId, ...projects.map(p => p.clientId), ...bids.map(b => b.expertId), ...reviews.flatMap(r => [r.from, r.to]), ...contracts.flatMap(c => [c.clientId, c.expertId]), ...threads.flatMap(t => [t.clientId, t.expertId])]);
   const users = s.users.filter(u => need.has(u.id) || (u.role === 'expert' && u.status === 'approved' && !u.suspended)).map(u => {
     if (u.id === meId) { const { auth, ...own } = u; return { ...own, ...jobs(u) }; }

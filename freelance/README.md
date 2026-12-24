@@ -12,7 +12,8 @@ Colours: Midnight Navy #101D32, Champagne Gold #D8B878, Warm Ivory #F7F5EF, Deep
 - Direct hire, offers, milestones, chat with files, phone numbers hidden until a milestone is funded
 - Fund (test payment), deliver, ask for changes, approve, refund, dispute, automatic payment after 7 days, ratings, receipts
 - Three-step profile sign-up with photo, qualifications and private certificate check; ID check; earnings; payout requests
-- Ratings from paid work only, badges, and bids ranked by best match (`stats` and `match` in `js/store.js`)
+- Free first lesson or small task, message before booking, launch offer with no fees until a date
+- Ratings only after a booking; first reviews wait for the admin, trials count less; badges, and bids ranked by best match (`stats` and `match` in `js/store.js`)
 - Admin: approvals, disputes, payouts, projects, people, reports, money ledger, fees, categories
 
 ## Files

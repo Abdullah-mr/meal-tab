@@ -3,7 +3,7 @@ export const APP = {
   name: 'Lancelon',
   tagline: 'Talent without borders.',
   about: 'A global marketplace for Sri Lankan talent.',
-  storageKey: 'velai_v3',        // internal key from the first version; keep it so saved test data stays
+  storageKey: 'velai_v4',        // internal key from the first version; keep it so saved test data stays
 };
 
 // Shared mode. This key is meant to be public: the server checks every request.
@@ -14,6 +14,8 @@ export const DEFAULT_SETTINGS = {
   clientFee: 5,         // % added to what the client pays
   releaseDays: 7,       // silent client: pay the expert after this many days
   bidsPerMonth: 20,     // free bids per expert per month
+  freeTrials: true,     // tutors and experts may offer one free first lesson or small task
+  feeFreeUntil: '',     // launch offer: no platform fees up to and including this date (YYYY-MM-DD)
   reviewProjects: false // true = an admin approves each project before experts see it
 };
 

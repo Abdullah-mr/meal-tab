@@ -1,7 +1,7 @@
 // Shared mode: looks like the local store to the screens, but every change is made by the server.
 import { createStore } from './store.js';
-const NAMES = ['saveProfile', 'addPortfolio', 'removePortfolio', 'addQual', 'removeQual', 'requestIdCheck', 'saveProject', 'closeProject', 'invite', 'placeBid', 'withdrawBid', 'markBid', 'openChatForBid', 'sendMessage', 'sendOffer', 'answerOffer', 'withdrawOffer', 'addMilestone', 'removeMilestone', 'fund', 'submitWork', 'askChanges', 'approve', 'refundByExpert', 'openDispute', 'closeContract', 'review', 'requestPayout', 'report'];
-const ADMIN = ['expert', 'qual', 'idCheck', 'settle', 'payout', 'project', 'suspend', 'reportDone', 'category', 'settings', 'newCode', 'resetPassword'];
+const NAMES = ['saveProfile', 'addPortfolio', 'removePortfolio', 'addQual', 'removeQual', 'requestIdCheck', 'saveProject', 'closeProject', 'invite', 'placeBid', 'withdrawBid', 'markBid', 'openChatForBid', 'openChat', 'askTrial', 'cancelTrial', 'sendMessage', 'sendOffer', 'answerOffer', 'withdrawOffer', 'addMilestone', 'removeMilestone', 'fund', 'submitWork', 'askChanges', 'approve', 'refundByExpert', 'openDispute', 'closeContract', 'review', 'requestPayout', 'report'];
+const ADMIN = ['expert', 'review', 'qual', 'idCheck', 'settle', 'payout', 'project', 'suspend', 'reportDone', 'category', 'settings', 'newCode', 'resetPassword'];
 const SAVED = 'lancelon_session';
 
 export function createRemote({ url, key, local, changed }) {

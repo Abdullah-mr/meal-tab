@@ -39,7 +39,7 @@ export function makeSeed(realNow = Date.now()) {
   const ex = EXPERTS.map(([name, district, title, category, skills, languages, rate, bio, work, more = {}], i) => {
     t += 3600000;
     const u = st.signup({ role: 'expert', name, phone: ph(i + 11), district });
-    st.saveProfile(u, { name, district, title, category, skills, languages, rate, bio, available: true, ...more, ...(([years, qtitle, qplace, qyear] = [1]) => ({ years, qtitle, qplace, qyear }))(QUALS[name]) });
+    st.saveProfile(u, { name, district, title, category, skills, languages, rate, bio, available: true, trial: i % 3 !== 1, ...more, ...(([years, qtitle, qplace, qyear] = [1]) => ({ years, qtitle, qplace, qyear }))(QUALS[name]) });
     if (QUALS[name]?.[4]) st.raw.change(s => { s.users.find(x => x.id === u).quals[0].state = 'checked'; });
     work.forEach(([title, about]) => st.addPortfolio(u, { title, about }));
     st.admin.expert(admin, u, true);
@@ -47,7 +47,7 @@ export function makeSeed(realNow = Date.now()) {
   });
   const [kavindu, tharshini, ashan, , dilshan, siva, nethmi, imran, sanduni, pradeep, malini, kajan] = ex;
   for (const u of [kavindu, nethmi, dilshan, malini, kajan]) { st.requestIdCheck(u); st.admin.idCheck(admin, u, true); }
-  const client = (name, n, district, about) => { t += 3600000; const u = st.signup({ role: 'client', name, phone: ph(n), district }); st.saveProfile(u, { name, district, about }); return u; };
+  const client = (name, n, district, about) => { t += 3600000; const u = st.signup({ role: 'client', name, phone: ph(n), district }); st.saveProfile(u, { name, district, about }); st.raw.change(s => { s.users.find(x => x.id === u).trusted = true; }); return u; };
   const nimali = client('Nimali Gunasekara', 1, 'Colombo', 'Owner of a home bakery and two small shops.');
   const ravi = client('Ravi Chandran', 2, 'Jaffna', 'Runs a dental clinic and a guest house.');
   const zahra = client('Zahra Ismail', 3, 'Kandy', 'Manages a tuition centre with 300 students.');
@@ -61,7 +61,7 @@ export function makeSeed(realNow = Date.now()) {
 
   // Earlier finished work with ratings
   const past = (who, expert, title, amount, mode, stars, text) => { const c = st.sendOffer(who, { expertId: expert, title, scope: 'Agreed in chat before the start.', milestones: [{ title: mode ? 'Month 1' : 'Finished work', amount, days: mode ? 30 : 7 }], mode }); t += 600000; st.answerOffer(expert, c, true); st.fund(who, c, ms(c, 0)); t += 7200000; st.submitWork(expert, c, ms(c, 0), 'All finished as agreed.', []); t += 600000; st.approve(who, c, ms(c, 0)); st.closeContract(who, c); st.review(who, c, { stars, text }); st.review(expert, c, { stars: 5, text: '' }); };
-  at(62); past(zahra, malini, 'O/L Science revision month', 5000, 'online', 5, 'She explains slowly and checks homework every week.'); past(nimali, malini, 'Maths lessons for my son', 5500, 'home', 5, 'His test marks went up in the first month.'); past(ravi, malini, 'Grade 9 Maths', 5000, 'online', 5, 'Always on time.');
+  at(62); past(zahra, malini, 'O/L Science revision month', 5000, 'online', 5, 'She explains slowly and checks homework every week.'); at(60.8); past(nimali, malini, 'Maths lessons for my son', 5500, 'home', 5, 'His test marks went up in the first month.'); at(59.6); past(ravi, malini, 'Grade 9 Maths', 5000, 'online', 5, 'Always on time.');
   past(ravi, kajan, 'Physics paper class', 7000, 'online', 5, 'Clear notes in Tamil and good past paper practice.'); past(ravi, kavindu, 'One-page site for a guest house', 28000, null, 4, 'Good site. The photos took a little longer than planned.'); past(zahra, kavindu, 'Move our old website', 22000, null, 5, 'Nothing was lost and it loads much faster.');
 
   // Finished: logo
@@ -119,9 +119,13 @@ export function makeSeed(realNow = Date.now()) {
   at(.8); st.saveProject(chamila, { title: 'Grade 5 scholarship tutor at home', category: 'school', about: 'Looking for a patient tutor for the Grade 5 scholarship exam, Sinhala medium. Paper practice and Tamil as a second language would help. Saturday mornings are best.', skills: ['Scholarship exam'], min: 4000, max: 7000, medium: 'Sinhala', mode: 'home', area: 'Ja-Ela', perWeek: 1, months: 4 });
   at(.6); job(zahra, 'Fix a slow WordPress site for a tuition centre', 'web', 'Our site takes more than ten seconds to open on a phone and sometimes shows an error. Please find the cause, fix it and tell us how to keep it fast.', ['WordPress', 'Website repair'], 10000, 25000, 5);
 
+  // A finished free trial by a new client: the review waits for the team
+  at(.5); const saman = st.signup({ role: 'client', name: 'Saman Kumara', phone: ph(5), district: 'Colombo' }), tr = st.askTrial(saman, ex.at(-1), { topic: 'I am new to programming and want to try Python.', when: 'Evenings after 7', mode: 'online' });
+  st.answerOffer(ex.at(-1), tr, true); t += 3600000; st.submitWork(ex.at(-1), tr, ms(tr, 0), 'One hour on Python basics. He wrote his first small program.', []); st.approve(saman, tr, ms(tr, 0)); st.review(saman, tr, { stars: 5, text: 'Very patient. I understood loops on the first day.' });
+
   // Waiting for admin approval
   at(.4); const w = st.signup({ role: 'expert', name: 'Yasith Bandara', phone: ph(30), district: 'Matara' });
-  st.saveProfile(w, { name: 'Yasith Bandara', district: 'Matara', title: 'Video editor for social media', category: 'video', skills: ['Video editing'], languages: ['Sinhala'], rate: 8000, bio: 'I edit short videos with captions in Sinhala for shops, classes and events. Most clips are ready in two days.', available: true });
+  st.saveProfile(w, { name: 'Yasith Bandara', district: 'Matara', title: 'Video editor for social media', category: 'video', skills: ['Video editing'], languages: ['Sinhala'], rate: 8000, trial: true, bio: 'I edit short videos with captions in Sinhala for shops, classes and events. Most clips are ready in two days.', available: true });
 
   const s = st.state; s.notes.forEach(n => { if (n.at < realNow - 3 * DAY) n.read = true; });
   s.threads.forEach(x => { x.seen[x.clientId] = x.seen[x.clientId] || realNow - 3 * DAY; x.seen[x.expertId] = x.seen[x.expertId] || realNow - 3 * DAY; });
