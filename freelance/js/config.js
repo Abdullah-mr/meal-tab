@@ -3,7 +3,7 @@ export const APP = {
   name: 'Lancelon',
   tagline: 'Talent without borders.',
   about: 'A global marketplace for Sri Lankan talent.',
-  storageKey: 'velai_v2',        // internal key from the first version; keep it so saved test data stays
+  storageKey: 'velai_v3',        // internal key from the first version; keep it so saved test data stays
 };
 
 // Shared mode. This key is meant to be public: the server checks every request.

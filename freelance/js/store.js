@@ -151,6 +151,26 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
   // Lessons in person mean meeting a student, often a child, so the tutor's ID must be checked first.
   const safeTutor = (e, mode) => need(!mode || mode === 'online' || e.idCheck === 'verified', `${e.name} needs an ID check before lessons in person. Choose online lessons, or ask them to do the ID check.`);
   const skills = v => [...new Set((Array.isArray(v) ? v : v ? [v] : []).map(x => String(x).trim()).filter(Boolean))].slice(0, 10);
+  function addQual(u, f) {
+    u.quals ||= []; need(u.quals.length < 10, 'You can add up to 10 qualifications.'); const y = String(f.year || '').trim();
+    const q = { id: id('q'), title: hideContacts(text(f.title, 100, 'Qualification', 3)).text, place: hideContacts(text(f.place, 100, 'School, university or company', 2)).text, year: y ? whole(y, 'Year', 1950, new Date(now()).getFullYear() + 6) : null, files: files(f.files) };
+    q.state = q.files.length ? 'pending' : 'none'; u.quals.push(q); if (q.files.length && u.status === 'approved') noteAdmins(`${u.name} added a certificate to check`, '#/admin/experts');
+  }
+  // Everything a client uses to judge someone, in one place. The score decides the order of bids and search results.
+  function stats(uid) {
+    const u = s.users.find(x => x.id === uid), r = s.reviews.filter(x => x.to === uid), sum = r.reduce((a, x) => a + x.stars, 0), ms = s.contracts.filter(c => c.expertId === uid).flatMap(c => c.milestones);
+    const paid = ms.filter(m => m.status === 'paid' && !(m.dispute && m.refunded > 0)).length, bad = ms.filter(m => m.status === 'refunded' || (m.status === 'paid' && m.dispute && m.refunded > 0)).length, closed = paid + bad;
+    const jobs = s.contracts.filter(c => c.status === 'completed' && (c.expertId === uid || c.clientId === uid)).length, n = r.length, avg = n ? sum / n : 0, success = closed ? paid / closed : null, qual = !!u?.quals?.some(q => q.state === 'checked'), idOk = u?.idCheck === 'verified';
+    // Few ratings count a little, many count fully, so one lucky 5 stars does not beat twenty good ones. New people start in the middle.
+    const fair = (sum + 3 * 4.2) / (n + 3), score = Math.round((Math.max(0, fair - 3) / 2) * 50 + Math.min(jobs, 10) / 10 * 15 + (success ?? .7) * 15 + (idOk ? 10 : 0) + (qual ? 10 : 0));
+    const level = n >= 3 && avg >= 4.7 && idOk && (success ?? 0) >= .9 ? 'top' : n >= 1 && avg >= 4.5 && (success ?? 0) >= .9 ? 'rising' : n ? '' : 'new';
+    return { n, avg, jobs, success, closed, level, score };
+  }
+  // Best match for one post: the person's score plus how well they fit it.
+  function match(u, p, st, bid) {
+    const same = p.skills.filter(x => u.skills.includes(x)).length;
+    return st.score + ((u.cats || [u.category]).includes(p.category) ? 12 : 0) + (p.skills.length ? same / p.skills.length * 12 : 0) + (p.teach && p.teach.mode !== 'online' && u.idCheck !== 'verified' ? -30 : 0) + (p.teach && !u.languages.includes(p.teach.medium) ? -15 : 0) + (bid && (p.teach ? Math.max(...bid.milestones.map(m => m.amount)) : bid.amount) <= p.max ? 6 : 0);
+  }
   const files = v => (v || []).slice(0, 5).map(f => ({ id: String(f.id), name: String(f.name).slice(0, 120), size: Number(f.size) || 0, type: String(f.type || '') }));
 
   const api = {
@@ -170,6 +190,7 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
       return change(() => {
         const u = actor(me);
         u.name = text(f.name, 60, 'Your name', 2); u.district = text(f.district, 40, 'District');
+        if (f.photo) { need(typeof f.photo === 'string' && f.photo.length <= 24000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f.photo), 'That photo could not be used. Try another one.'); u.photo = f.photo; }
         if (u.role === 'client') u.about = hideContacts(String(f.about || '').trim().slice(0, 500)).text;
         if (u.role === 'expert') {
           u.title = hideContacts(text(f.title, 80, 'Professional title', 5)).text; u.category = cat(f.category); u.cats = [...new Set([f.category, f.cat2, f.cat3].filter(Boolean).map(cat))];
@@ -179,6 +200,9 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
           u.rate = whole(f.rate, 'Starting price', 100, 10000000); u.unit = oneOf(f.unit || 'job', UNITS.map(x => x[0]), 'Choose what the price is for.');
           const teach = u.cats.some(teaches); u.modes = teach ? skills(f.modes).filter(m => MODE.includes(m)) : []; need(!teach || u.modes.length, 'Choose how you give lessons.');
           u.area = teach ? hideContacts(String(f.area || '').trim().slice(0, 100)).text : ''; u.available = !!f.available;
+          u.years = f.years === undefined || f.years === '' ? u.years || 0 : whole(f.years, 'Years of experience', 0, 60);
+          if (String(f.qtitle || '').trim()) addQual(u, { title: f.qtitle, place: f.qplace, year: f.qyear, files: f.qfiles });
+          need(!teach || u.quals?.length, 'Add your main qualification or experience. Students look for this first.');
           if (u.status === 'draft' || u.status === 'rejected') { u.status = 'pending'; u.rejectNote = ''; noteAdmins(`${u.name} is waiting for approval`, '#/admin/experts'); }
         }
       });
@@ -188,6 +212,8 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
         u.portfolio.push({ id: id('w'), title: hideContacts(text(title, 80, 'Work title', 3)).text, about: hideContacts(text(about, 400, 'What you did', 10)).text, files: files(fl) }); });
     },
     removePortfolio(me, wid) { change(() => { const u = role(me, 'expert'); u.portfolio = u.portfolio.filter(w => w.id !== wid); }); },
+    addQual(me, f) { change(() => addQual(role(me, 'expert'), f)); },
+    removeQual(me, qid) { change(() => { const u = role(me, 'expert'); need(u.status === 'draft' || !u.cats?.some(teaches) || (u.quals || []).length > 1, 'Keep at least one qualification on your profile.'); u.quals = (u.quals || []).filter(q => q.id !== qid); }); },
     requestIdCheck(me) { change(() => { const u = role(me, 'expert'); need(['none', 'rejected'].includes(u.idCheck), 'Your ID check is already with the team.'); u.idCheck = 'pending'; noteAdmins(`${u.name} asked for an ID check`, '#/admin/experts'); }); },
 
     // ---- projects
@@ -339,10 +365,13 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
         sys(c.threadId, worked ? 'The contract is complete. Please rate each other.' : 'The contract was cancelled.');
         const other = me === c.clientId ? c.expertId : c.clientId; note(other, worked ? `"${c.title}" is complete. Leave a rating` : `"${c.title}" was cancelled`, `#/contract/${cid}`); });
     },
+    // Clients rate when the work is paid. For lessons they can rate from the first paid month and update it later.
     review(me, cid, f) {
-      change(() => { const c = contractFor(cid, me); need(c.status === 'completed', 'You can rate after the contract is complete.'); need(!s.reviews.some(r => r.contractId === cid && r.from === me), 'You already rated this contract.');
-        const to = me === c.clientId ? c.expertId : c.clientId; s.reviews.push({ id: id('r'), contractId: cid, from: me, to, stars: whole(f.stars || 0, 'Star rating', 1, 5), text: hideContacts(String(f.text || '').trim().slice(0, 1000)).text, at: now() });
-        note(to, `${user(me).name} left you a rating`, user(to).role === 'expert' ? `#/expert/${to}` : `#/contract/${cid}`); });
+      change(() => { const c = contractFor(cid, me), old = s.reviews.find(r => r.contractId === cid && r.from === me); need(api.canReview(c, me), old ? 'You already rated this contract.' : 'You can rate after the work is paid.');
+        const to = me === c.clientId ? c.expertId : c.clientId, d = { stars: whole(f.stars || 0, 'Star rating', 1, 5), text: hideContacts(String(f.text || '').trim().slice(0, 1000)).text, at: now() };
+        if (old) Object.assign(old, d, { updated: true }); else s.reviews.push({ id: id('r'), contractId: cid, from: me, to, ...d });
+        if (c.status === 'active' && !c.lesson) { c.status = 'completed'; c.closedAt = now(); sys(c.threadId, 'The contract is complete. Please rate each other.'); }
+        note(to, `${user(me).name} ${old ? 'updated their' : 'left you a'} rating`, user(to).role === 'expert' ? `#/expert/${to}` : `#/contract/${cid}`); });
     },
 
     // ---- earnings
@@ -365,6 +394,7 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
     // ---- admin
     admin: {
       expert(me, uid, ok, why) { change(() => { role(me, 'admin'); const u = user(uid); need(u.role === 'expert' && u.status === 'pending', 'This profile is not waiting for approval.'); u.status = ok ? 'approved' : 'rejected'; u.rejectNote = ok ? '' : text(why, 300, 'Reason', 5); note(uid, ok ? 'Your profile is approved. You can bid now' : 'Your profile needs changes', ok ? '#/projects' : '#/profile'); }); },
+      qual(me, uid, qid, ok) { change(() => { role(me, 'admin'); const u = user(uid), q = (u.quals || []).find(x => x.id === qid); need(q && q.state === 'pending', 'This certificate is not waiting for a check.'); q.state = ok ? 'checked' : 'rejected'; note(uid, ok ? `"${q.title}" is checked and shown on your profile` : `The certificate for "${q.title}" was not accepted. Remove it and add a clearer copy`, '#/profile'); }); },
       idCheck(me, uid, ok) { change(() => { role(me, 'admin'); const u = user(uid); need(u.idCheck === 'pending', 'There is no ID check waiting.'); u.idCheck = ok ? 'verified' : 'rejected'; note(uid, ok ? 'Your ID check is done. You can take payouts' : 'Your ID check was not accepted. Try again', '#/earnings'); }); },
       settle(me, cid, mid, expertPart, why) {
         change(() => { role(me, 'admin'); const c = find('contracts', cid, 'This contract'), m = stone(c, mid); need(m.status === 'disputed', 'This dispute is already settled.');
@@ -392,6 +422,13 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
     get state() { return s; }, now, load, balance, pct, total, contactsOpen,
     refresh() { load(); const n = s.contracts.some(c => c.milestones.some(m => m.status === 'submitted')); if (n) { const before = JSON.stringify(s); tick(); if (JSON.stringify(s) !== before) write(); } },
     rating(uid) { const r = s.reviews.filter(x => x.to === uid); return { n: r.length, avg: r.length ? r.reduce((a, x) => a + x.stars, 0) / r.length : 0 }; },
+    stats, match,
+    canReview(c, me) {
+      if (c.clientId !== me && c.expertId !== me) return false; const old = s.reviews.find(r => r.contractId === c.id && r.from === me), paid = c.milestones.some(m => m.status === 'paid');
+      if (c.status === 'completed') return !old || (c.lesson && me === c.clientId && now() - c.closedAt < 14 * DAY);
+      if (c.status !== 'active' || me !== c.clientId || !paid) return false;
+      return c.lesson ? true : !old && !c.milestones.some(m => ['draft', 'funded', 'submitted', 'disputed'].includes(m.status));
+    },
     jobsDone(uid) { return s.contracts.filter(c => c.status === 'completed' && (c.expertId === uid || c.clientId === uid)).length; },
     subscribe(f) { subs.add(f); return () => subs.delete(f); },
     reset() { storage.removeItem(key); load(); subs.forEach(f => f()); },

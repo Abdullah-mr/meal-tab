@@ -21,6 +21,13 @@ const EXPERTS = [
   ['Supun Madushanka', 'Colombo', 'Programming teacher and Python developer', 'itclass', ['Programming', 'Web development', 'Python'], ['Sinhala', 'English'], 6000, 'I teach programming to beginners and build small Python tools for offices. Students finish one real project in the first two months.', [], { cat2: 'software', unit: 'month', modes: ['online'] }],
 ];
 
+// years, qualification, place, year, certificate checked
+const QUALS = {
+  'Kavindu Perera': [6, 'HND in Information Technology', 'SLIIT', 2019], 'Tharshini Rajan': [4, 'BSc in Computer Science', 'University of Jaffna', 2021], 'Ashan Wickrama': [5, 'BSc in Software Engineering', 'University of Kelaniya', 2020],
+  'Nethmi Jayasuriya': [7, 'Diploma in Graphic Design', 'AOD, Colombo', 2018], 'Malini Fernando': [11, 'BSc in Mathematics and Teaching Diploma', 'University of Colombo', 2014, true], 'Kajan Sivapalan': [4, 'BSc in Engineering', 'University of Moratuwa', 2022, true],
+  'Rizna Farook': [3, 'BA in English', 'University of Peradeniya', 2022], 'Dinuka Ranasinghe': [5, 'Certificate in Personal Training', 'Private institute, Colombo', 2020], 'Supun Madushanka': [2, 'BSc in Computing (final year)', 'University of Sri Jayewardenepura', 2026],
+};
+
 export function makeSeed(realNow = Date.now()) {
   let t = realNow - 64 * DAY;
   const st = createStore({ storage: mem(), key: 'x', clock: () => t });
@@ -32,7 +39,8 @@ export function makeSeed(realNow = Date.now()) {
   const ex = EXPERTS.map(([name, district, title, category, skills, languages, rate, bio, work, more = {}], i) => {
     t += 3600000;
     const u = st.signup({ role: 'expert', name, phone: ph(i + 11), district });
-    st.saveProfile(u, { name, district, title, category, skills, languages, rate, bio, available: true, ...more });
+    st.saveProfile(u, { name, district, title, category, skills, languages, rate, bio, available: true, ...more, ...(([years, qtitle, qplace, qyear] = [1]) => ({ years, qtitle, qplace, qyear }))(QUALS[name]) });
+    if (QUALS[name]?.[4]) st.raw.change(s => { s.users.find(x => x.id === u).quals[0].state = 'checked'; });
     work.forEach(([title, about]) => st.addPortfolio(u, { title, about }));
     st.admin.expert(admin, u, true);
     return u;
@@ -50,6 +58,11 @@ export function makeSeed(realNow = Date.now()) {
   const hire = (who, b, scope) => { const x = st.state.bids.find(y => y.id === b), p = st.state.projects.find(y => y.id === x.projectId); const c = st.sendOffer(who, { bidId: b, title: p.title, scope, milestones: x.milestones }); t += 7200000; st.answerOffer(x.expertId, c, true); return c; };
   const ms = (c, i) => st.state.contracts.find(x => x.id === c).milestones[i].id;
   const pay = (who, e, c, i, note) => { st.fund(who, c, ms(c, i)); t += 2 * DAY; st.submitWork(e, c, ms(c, i), note, []); t += 20 * 3600000; st.approve(who, c, ms(c, i)); };
+
+  // Earlier finished work with ratings
+  const past = (who, expert, title, amount, mode, stars, text) => { const c = st.sendOffer(who, { expertId: expert, title, scope: 'Agreed in chat before the start.', milestones: [{ title: mode ? 'Month 1' : 'Finished work', amount, days: mode ? 30 : 7 }], mode }); t += 600000; st.answerOffer(expert, c, true); st.fund(who, c, ms(c, 0)); t += 7200000; st.submitWork(expert, c, ms(c, 0), 'All finished as agreed.', []); t += 600000; st.approve(who, c, ms(c, 0)); st.closeContract(who, c); st.review(who, c, { stars, text }); st.review(expert, c, { stars: 5, text: '' }); };
+  at(62); past(zahra, malini, 'O/L Science revision month', 5000, 'online', 5, 'She explains slowly and checks homework every week.'); past(nimali, malini, 'Maths lessons for my son', 5500, 'home', 5, 'His test marks went up in the first month.'); past(ravi, malini, 'Grade 9 Maths', 5000, 'online', 5, 'Always on time.');
+  past(ravi, kajan, 'Physics paper class', 7000, 'online', 5, 'Clear notes in Tamil and good past paper practice.'); past(ravi, kavindu, 'One-page site for a guest house', 28000, null, 4, 'Good site. The photos took a little longer than planned.'); past(zahra, kavindu, 'Move our old website', 22000, null, 5, 'Nothing was lost and it loads much faster.');
 
   // Finished: logo
   at(56); let p = job(nimali, 'Logo and cake box design for a home bakery', 'design', 'We sell birthday cakes from home and now supply two shops. We need a logo, a cake box sticker and a small label. Colours should print well on brown card.', ['Logo', 'Packaging'], 15000, 30000, 14);

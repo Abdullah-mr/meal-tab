@@ -4,9 +4,9 @@ import { createStore, AppError } from './store.js';
 import { viewFor } from './view.js';
 
 const LISTS = ['users', 'projects', 'bids', 'threads', 'messages', 'contracts', 'ledger', 'payouts', 'reviews', 'reports', 'notes', 'categories'];
-const ACTIONS = ['saveProfile', 'addPortfolio', 'removePortfolio', 'requestIdCheck', 'saveProject', 'closeProject', 'invite', 'placeBid', 'withdrawBid', 'markBid', 'openChatForBid', 'sendMessage', 'seeChat', 'sendOffer', 'answerOffer', 'withdrawOffer', 'addMilestone', 'removeMilestone', 'fund', 'submitWork', 'askChanges', 'approve', 'refundByExpert', 'openDispute', 'closeContract', 'review', 'requestPayout', 'readNotes', 'report'];
-const ADMIN = ['expert', 'idCheck', 'settle', 'payout', 'project', 'suspend', 'reportDone', 'category', 'settings'];
-const ATTACH = { sendMessage: a => a[2], submitWork: a => a[3], addPortfolio: a => a[0]?.files, saveProject: a => a[0]?.files };
+const ACTIONS = ['saveProfile', 'addPortfolio', 'removePortfolio', 'addQual', 'removeQual', 'requestIdCheck', 'saveProject', 'closeProject', 'invite', 'placeBid', 'withdrawBid', 'markBid', 'openChatForBid', 'sendMessage', 'seeChat', 'sendOffer', 'answerOffer', 'withdrawOffer', 'addMilestone', 'removeMilestone', 'fund', 'submitWork', 'askChanges', 'approve', 'refundByExpert', 'openDispute', 'closeContract', 'review', 'requestPayout', 'readNotes', 'report'];
+const ADMIN = ['expert', 'qual', 'idCheck', 'settle', 'payout', 'project', 'suspend', 'reportDone', 'category', 'settings'];
+const ATTACH = { sendMessage: a => a[2], submitWork: a => a[3], addPortfolio: a => a[0]?.files, addQual: a => a[0]?.files, saveProfile: a => a[0]?.qfiles, saveProject: a => a[0]?.files };
 const fail = m => { throw new AppError(m); };
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 const random = n => { const abc = 'abcdefghjkmnpqrstuvwxyz23456789'; return [...crypto.getRandomValues(new Uint32Array(n))].map(x => abc[x % abc.length]).join(''); };

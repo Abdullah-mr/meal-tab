@@ -1,7 +1,7 @@
 // Shared mode: looks like the local store to the screens, but every change is made by the server.
 import { createStore } from './store.js';
-const NAMES = ['saveProfile', 'addPortfolio', 'removePortfolio', 'requestIdCheck', 'saveProject', 'closeProject', 'invite', 'placeBid', 'withdrawBid', 'markBid', 'openChatForBid', 'sendMessage', 'sendOffer', 'answerOffer', 'withdrawOffer', 'addMilestone', 'removeMilestone', 'fund', 'submitWork', 'askChanges', 'approve', 'refundByExpert', 'openDispute', 'closeContract', 'review', 'requestPayout', 'report'];
-const ADMIN = ['expert', 'idCheck', 'settle', 'payout', 'project', 'suspend', 'reportDone', 'category', 'settings', 'newCode', 'resetPassword'];
+const NAMES = ['saveProfile', 'addPortfolio', 'removePortfolio', 'addQual', 'removeQual', 'requestIdCheck', 'saveProject', 'closeProject', 'invite', 'placeBid', 'withdrawBid', 'markBid', 'openChatForBid', 'sendMessage', 'sendOffer', 'answerOffer', 'withdrawOffer', 'addMilestone', 'removeMilestone', 'fund', 'submitWork', 'askChanges', 'approve', 'refundByExpert', 'openDispute', 'closeContract', 'review', 'requestPayout', 'report'];
+const ADMIN = ['expert', 'qual', 'idCheck', 'settle', 'payout', 'project', 'suspend', 'reportDone', 'category', 'settings', 'newCode', 'resetPassword'];
 const SAVED = 'lancelon_session';
 
 export function createRemote({ url, key, local, changed }) {
@@ -36,7 +36,7 @@ export function createRemote({ url, key, local, changed }) {
   for (const n of NAMES) db[n] = one(n);
   db.admin = { ...base.admin }; for (const n of ADMIN) db.admin[n] = one('admin.' + n);
   Object.assign(db, {
-    refresh() {}, me: () => meId, code: () => joinCode, jobsDone: id => base.state.users.find(u => u.id === id)?.jobs || 0,
+    refresh() {}, me: () => meId, code: () => joinCode, stats: id => base.state.users.find(u => u.id === id)?.stats || base.stats(id), jobsDone: id => db.stats(id).jobs,
     async seeChat(me, tid) { if (base.unread(me, tid)) await rpc('seeChat', [tid]); }, async readNotes() { await rpc('readNotes'); },
     async start() { try { await rpc('view'); } catch (e) { if (!/suspended|login has ended/.test(e.message)) throw e; drop(); await rpc('view'); return e.message; } if (read() && !meId) drop(); },
     async login(email, password) {
