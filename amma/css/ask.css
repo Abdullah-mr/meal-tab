@@ -1,0 +1,27 @@
+/* Ask MaCare (js/ask.js) */
+.askai { flex: none; font-size: 13px; font-weight: 700; color: var(--deep); background: var(--teal-soft); border-radius: 999px; padding: 5px 11px; }
+.asklog { display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; }
+.askmsg { max-width: 88%; padding: 12px 16px; border-radius: 22px; font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.askmsg.ai { align-self: flex-start; background: #fff; color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.askmsg.me { align-self: flex-end; background: var(--deep); color: #fff; border-bottom-right-radius: 6px; white-space: pre-wrap; }
+.askmsg p + p, .askmsg ul + p, .askmsg p + ul { margin-top: 8px; }
+.askmsg ul { padding-left: 20px; display: grid; gap: 4px; }
+.askmsg.askerr { border-color: var(--amber-line); background: var(--amber-soft); color: var(--amber-ink); }
+.asksrc { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.45; color: var(--muted); }
+.asksrc ul { margin-top: 4px; padding-left: 18px; } .asksrc a { color: var(--deep); text-decoration: underline; }
+.askmsg .askfoot { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.asklink { align-self: flex-start; min-height: 44px; padding: 0; border: none; background: none; color: var(--deep); font: 600 15px var(--font); text-decoration: underline; cursor: pointer; display: inline-flex; align-items: center; }
+.asklink.small { font-size: 13px; } .askurgent .asklink { color: #991B1B; }
+.askideas { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.askideas button { min-height: 46px; padding: 10px 16px; border-radius: 22px; border: 1.5px solid var(--deep); background: transparent; color: var(--deep); font: 600 15px/1.35 var(--font); text-align: left; cursor: pointer; }
+.askwait { color: var(--muted); } .askwait i { display: inline-block; width: 7px; height: 7px; margin-right: 3px; border-radius: 50%; background: var(--deep); animation: askdot 1.2s infinite ease-in-out; } .askwait i:nth-child(2) { animation-delay: .15s; } .askwait i:nth-child(3) { animation-delay: .3s; margin-right: 8px; }
+@keyframes askdot { 0%, 70%, 100% { opacity: .25; } 35% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .askwait i { animation: none; } }
+.askbar { position: fixed; z-index: 6; left: 14px; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom)); max-width: 492px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; padding: 6px; border-radius: 28px; background: #fff; border: 1.5px solid var(--deep); box-shadow: 0 10px 26px rgba(var(--shade), .28); }
+.askbar textarea { flex: 1; min-width: 0; min-height: 46px; max-height: 132px; padding: 11px 12px; border: none; outline: none; resize: none; background: none; color: var(--ink); font: 400 16px/1.45 var(--font); }
+.askbar:focus-within { box-shadow: 0 0 0 3px var(--teal-soft), 0 10px 26px rgba(var(--shade), .28); }
+.askbar button { flex: none; width: 46px; height: 46px; border: none; border-radius: 50%; background: var(--deep); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; } .askbar button:disabled { opacity: .45; }
+.askn { flex-basis: 100%; padding: 0 12px 4px; font-size: 13px; color: #991B1B; } .askn:empty { display: none; }
+.app .pad.askpage { padding-bottom: calc(190px + env(safe-area-inset-bottom)) !important; }
+/* Home: the chat button stands above the search button */
+.gbtns { flex: none; display: flex; gap: 8px; } .gbtns .gask { background: var(--deep) !important; color: #fff !important; }

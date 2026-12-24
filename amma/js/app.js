@@ -69,6 +69,7 @@
   var ICON = {
     back: '<path d="M15 18l-6-6 6-6"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12z"/><path d="M9 12h.01M13 12h.01M17 12h.01"/>', send: '<path d="M12 20V5M5 12l7-7 7 7"/>',
     home: '<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>', pulse: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', scan: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
     run: '<circle cx="12" cy="5" r="2"/><path d="M12 7v6l-3 8M12 13l3 8M8 10h8"/>', pill: '<rect x="7" y="2" width="10" height="20" rx="5"/><path d="M7 12h10"/>',
@@ -276,7 +277,7 @@
     else if (state.stage === "postpartum") { big = age != null && age >= 0 ? tf(age === 1 ? "babyAge1" : "babyAge", { n: age }) : t("lifeBaby"); sub = TOOLS.msText() || t("afterSub"); href = "#learn/postpartum"; }
     else { big = t("gettingReady"); sub = t("gettingReadySub"); href = "#learn/prepregnancy"; }
     var h = '<header class="ctop"><a class="round sm" href="#profile" aria-label="' + t("profile") + '">' + icon("baby", 20) + '</a><div class="grow chi"><h1>' + esc(state.name || "MaCare") + '</h1><p class="muted">' + hi + "</p></div>" + langSwitch().split("</div>")[0] + "</div></header>" +
-      '<div class="pad stack home glass"><div class="gtop"><a class="gbig" href="' + href + '">' + esc(big) + '</a><a class="gsearch" href="#search" aria-label="' + t("searchT") + '">' + icon("search", 24) + "</a></div>" + (sub ? '<p class="gsub">' + esc(sub) + "</p>" : "");
+      '<div class="pad stack home glass"><div class="gtop"><a class="gbig" href="' + href + '">' + esc(big) + '</a><span class="gbtns">' + (ASK ? '<a class="gsearch gask" href="#ask" aria-label="' + esc(ASK.T().title) + '">' + icon("chat", 24) + "</a>" : "") + '<a class="gsearch" href="#search" aria-label="' + t("searchT") + '">' + icon("search", 24) + "</a></span></div>" + (sub ? '<p class="gsub">' + esc(sub) + "</p>" : "");
     var focus = TOOLS.homeFocus(p), fh = (focus.match(/href="([^"]+)"/) || [])[1], sets = homeSets(p, focus), si = Math.min(homeSet, sets.length - 1);
     if (on) {
       var pct = Math.min(100, Math.round(p.days / 280 * 100)), ticks = ""; for (var i = 0; i <= 20; i++) ticks += "<i" + (i % 5 ? "" : ' class="l"') + "></i>";
@@ -336,7 +337,8 @@
   function searchResults() {
     var q = searchQ.trim().toLowerCase(), all = searchIndex();
     var hit = q ? all.filter(function (x) { return (x[0] + " " + x[2]).toLowerCase().indexOf(q) >= 0; }) : all.filter(function (x) { return x[1].indexOf("#week/") < 0 && !x[2]; });
-    if (!hit.length) return '<p class="card dim">' + t("searchNone") + "</p>";
+    var chat = ASK ? '<a class="card srow" href="#ask"><span class="grow"><span class="b block">' + esc(ASK.T().title) + '</span><span class="muted small block">' + esc(ASK.T().sub) + '</span></span><span class="chev" aria-hidden="true">›</span></a>' : "";
+    if (!hit.length) return '<p class="card dim">' + t("searchNone") + "</p>" + chat;
     return hit.slice(0, 30).map(function (x) { return '<a class="card srow" href="' + x[1] + '"><span class="grow"><span class="b block">' + esc(x[0]) + "</span>" + (x[2] ? '<span class="muted small block">' + esc(x[2]) + "</span>" : "") + '</span><span class="chev" aria-hidden="true">›</span></a>'; }).join("");
   }
   views.search = function () {
@@ -461,6 +463,12 @@
   var GROW = window.AmmaGrow && window.GROW_TEXT ? window.AmmaGrow({ state: function () { return state; }, save: save, render: function () { render(); }, esc: esc, icon: icon, header: header, preg: preg, fmt: fmt, dkey: dkey, parseDate: parseDate }) : null;
   if (GROW) Object.assign(views, GROW.views);
 
+  // Ask MaCare, the AI chat (js/ask.js). Hidden until chatUrl is set in js/config.js.
+  var ASK = window.AmmaAsk && window.ASK_TEXT ? window.AmmaAsk({ state: function () { return state; }, save: save, render: function () { render(); }, esc: esc, icon: icon, header: header }) : null;
+  if (ASK && !ASK.on()) ASK = null;
+  window.MACARE_ASK = ASK;
+  if (ASK) Object.assign(views, ASK.views);
+
   views.premium = function () {
     if (state.premium) return header("Full access", "home") + '<div class="pad stack"><section class="card ok"><h2>You have full access</h2><p>Thank you. Everything in the app is unlocked for your whole journey.</p></section></div>';
     var perks = ["Short videos in Sinhala, Tamil and English", "Every scan, test and tablet explained", "Safe exercises for each trimester", "Complications in simple words", "Breastfeeding and newborn care"];
@@ -568,7 +576,7 @@
   });
   views.privacy = function () {
     return header(t("pvTitle"), "profile") + '<div class="pad stack"><section class="card red"><p class="b">' + t("disc") + '</p></section><section class="card"><ul class="fplist">' +
-      t("pv").concat([pt("pvLine")]).map(function (x) { return "<li>" + esc(x.replace("{del}", t("deleteData"))) + "</li>"; }).join("") + "</ul>" +
+      t("pv").concat([pt("pvLine")], ASK ? [ASK.T().pv] : []).map(function (x) { return "<li>" + esc(x.replace("{del}", t("deleteData"))) + "</li>"; }).join("") + "</ul>" +
       (CFG.contactEmail ? '<p style="margin-top:10px">' + t("pvContact") + ' <a href="mailto:' + esc(CFG.contactEmail) + '">' + esc(CFG.contactEmail) + "</a></p>" : "") + "</section></div>";
   };
   // "Install app" prompt: Android Chrome gives an install event; iPhone needs Share > Add to Home Screen.
@@ -602,7 +610,7 @@
   // Which bottom tab each screen belongs to: Home, Track, Guide (learn), Care.
   var TAB_OF = { track: "track", kicks: "track", contractions: "track", quick: "track", feeds: "track", bag: "track",
     learn: "learn", journey: "learn", week: "learn", cx: "learn", card: "learn", plan: "care", diet: "learn", size: "learn",
-    care: "care", link: "care", pphelp: "care", symptoms: "care", reminders: "care", fp: "care", born: "care", profile: "care", feedback: "care", privacy: "care", premium: "care" };
+    care: "care", ask: "care", link: "care", pphelp: "care", symptoms: "care", reminders: "care", fp: "care", born: "care", profile: "care", feedback: "care", privacy: "care", premium: "care" };
   var lastHash = null, enterT = 0, lastTap = null;
   // the week ring's % counts up as the ring fills
   function countUp() {

@@ -301,6 +301,7 @@ window.AmmaTools = function (X) {
   function care() {
     var s = S(), p = X.preg(), h = X.appbar() + X.header(tt("navCare")) + '<div class="pad stack"><p class="muted">' + tt("careSub") + "</p>";
     h += careRow("#symptoms", "warn", "red", tt("qaDanger"), "");
+    var AK = window.MACARE_ASK; if (AK) h += careRow("#ask", "chat", "", X.esc(AK.T().title), X.esc(AK.T().sub));
     h += careRow("#reminders", "bell", "", tt("qaRem"), "");
     var CD = window.MACARE_CARD;
     if (CD && s.stage === "pregnant") { h += careRow("#plan", "home", "", CD.T("planT"), esc((s.plan && s.plan.hosp) || CD.T("planSub"))); h += careRow("#card", "book", "", CD.T("hubT"), CD.T("exSub")); }

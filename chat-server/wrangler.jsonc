@@ -1,0 +1,17 @@
+{
+  "name": "macare-chat",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [{ "name": "LIMITS", "class_name": "Limits" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limits"] }],
+  "vars": {
+    "MODEL": "claude-opus-5-6",
+    // Sites that may use the chat, separated by commas. Add the new address when MaCare moves.
+    "ALLOWED_ORIGINS": "https://abdullah-mr.github.io",
+    "PER_PHONE_DAY": "15",
+    "PER_NETWORK_DAY": "150",
+    "TOTAL_DAY": "200",
+    // "false" switches the chat off for everyone straight away
+    "CHAT_ON": "true"
+  }
+}
