@@ -1,4 +1,4 @@
-// Makes tests/samples.json: 20 sample tutors, 5 sample clients and 100 sample posts. All ids start with "sample-".
+// Makes tests/samples.json: 20 sample tutors, 20 sample clients and 100 sample posts. All ids start with "sample-".
 // To remove them, delete rows of app.docs whose id starts with "sample-", and any bid, chat or contract linked to them.
 import fs from 'fs'; import { createStore } from '../js/store.js';
 const m = new Map(); let t = Date.now(); const mem = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: k => m.delete(k) };
@@ -126,7 +126,7 @@ business|Event planning|Plan a small product launch|Eighty guests in Colombo, on
 business|Market research|Find out what students pay for hostels|Three towns, with a short comparison.|12000|28000|14
 business|Company registration help|Guide me to register a small company|I need the steps, forms and costs explained.|8000|20000|10
 otherwork|One-time task|Label and sort 800 family photos|Scanned photos, sorted by year and event.|6000|14000|10`.split('\n');
-const CL = [['Dilani Perera', 'Colombo'], ['Mohan Rajendran', 'Jaffna'], ['Shehan Mendis', 'Kandy'], ['Fathima Rizwan', 'Gampaha'], ['Anusha Kumari', 'Galle']];
+const CL = [['Dilani Perera', 'Colombo'], ['Mohan Rajendran', 'Jaffna'], ['Shehan Mendis', 'Kandy'], ['Fathima Rizwan', 'Gampaha'], ['Anusha Kumari', 'Galle'], ['Priyantha Silva', 'Matara'], ['Thushara Bandara', 'Kurunegala'], ['Selvi Arumugam', 'Batticaloa'], ['Nazeem Hussain', 'Ampara'], ['Gayani Rathnayake', 'Badulla'], ['Suresh Kanagaratnam', 'Vavuniya'], ['Manori Jayawardena', 'Kalutara'], ['Kasun Edirisinghe', 'Anuradhapura'], ['Rehana Saleem', 'Colombo'], ['Vimal Shanmugam', 'Trincomalee'], ['Sachini Liyanage', 'Ratnapura'], ['Dinesh Gamage', 'Hambantota'], ['Lakmini Alwis', 'Kegalle'], ['Bharathi Murugan', 'Nuwara Eliya'], ['Upul Samaraweera', 'Polonnaruwa']];
 if (TUTORS.length !== 20 || LEARN.length !== 50 || WORK.length !== 50) throw Error([TUTORS.length, LEARN.length, WORK.length].join());
 const map = {}; const login = k => ({ id: 'x-' + k, email: '' });
 t = T0 - 30 * 24 * H;
@@ -135,7 +135,7 @@ const cs = Object.keys(map);
 TUTORS.forEach((l, i) => { const [name, district, title, category, sk, la, rate, unit, mo, area, years, qtitle, qplace, qyear, bio] = l.split('|'); t += 5 * H; const u = st.signup({ role: 'expert', name, district, login: login('t' + i) });
   st.saveProfile(u, { name, district, title, category, skills: sk.split(','), languages: la.split(','), rate, unit, modes: mo.split(','), area: area === '-' ? '' : area, years, qtitle, qplace, qyear, bio, available: true, trial: i % 3 !== 1 }); map[u] = 'sample-t' + (i + 1); });
 const jobs = []; for (let i = 0; i < 50; i++) jobs.push(['L', LEARN[(i * 7) % 50]], ['W', WORK[(i * 7) % 50]]);
-jobs.forEach(([k, l], i) => { t = T0 - (100 - i) * 2.7 * H; const a = l.split('|'), who = cs[i % 5]; const base = { category: a[0], skills: [a[1]], title: a[2], min: a[4], max: a[5] };
+jobs.forEach(([k, l], i) => { t = T0 - (100 - i) * 2.7 * H; const a = l.split('|'), who = cs[i % 20]; const base = { category: a[0], skills: [a[1]], title: a[2], min: a[4], max: a[5] };
   const p = st.saveProject(who, k === 'L' ? { ...base, about: `${a[3]} Please say how you teach, your experience and the days you are free.`, medium: a[6], mode: a[7], area: a[8], perWeek: a[9], months: a[10] } : { ...base, about: `${a[3]} Please show similar work you have done and tell us your steps.`, days: a[6] }); map[p] = 'sample-p' + (i + 1); });
 const s = st.state, out = [], uses = {};
 for (const x of s.users) if (map[x.id]) { const { auth, email, phone, ...u } = x; u.id = map[x.id]; if (u.role === 'expert') { u.status = 'approved'; u.quals.forEach((q, i) => { q.id = u.id + '-q'; q.state = q.state; }); } out.push({ kind: 'users', id: u.id, data: u }); }
