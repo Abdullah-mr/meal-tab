@@ -16,6 +16,7 @@ export const time = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', m
 const I = {
   home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>', work: '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>', people: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M16 5a3.500 3.500 0 0 1 0 6.500M17.500 14.500c2.200.7 3.500 2.500 3.500 5.500"/>',
   chat: '<path d="M4 5h16v11H11l-5 4v-4H4z"/>', money: '<path d="M3 7h18v11H3z"/><circle cx="12" cy="12.500" r="2.500"/>', bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4"/>', file: '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>',
+  back: '<path d="m14.500 5-7 7 7 7"/>',
   star: '<path d="m12 3 2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z"/>', check: '<path d="m5 13 4.500 4.500L19 7"/>', search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4.500 4.500"/>',
 };
 export const icon = (n, fill) => new Raw(`<svg class="i${fill ? ' fill' : ''}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`);
