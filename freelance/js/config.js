@@ -3,6 +3,7 @@ export const APP = {
   name: 'Lancelon',
   tagline: 'Talent without borders.',
   about: 'A global marketplace for Sri Lankan talent.',
+  tutoringOnly: true,            // false = bring back job posts, bids, contracts and payments
   storageKey: 'velai_v4',        // internal key from the first version; keep it so saved test data stays
 };
 

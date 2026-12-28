@@ -1,4 +1,5 @@
 // Runs the shared mode on this computer: real server rules + a real Postgres (PGlite) + a pretend login service.
+// Set FULL=1 for the parked marketplace screens (tests/shared.cjs); leave it out for tests/tutors.cjs.
 // Usage: PGLITE=/path/to/@electric-sql/pglite/dist/index.js node tests/local-server.mjs
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const { PGlite } = await import(process.env.PGLITE || '@electric-sql/pglite');
@@ -29,6 +30,6 @@ http.createServer(async (req, res) => {
   if (u.pathname.startsWith('/storage/v1/object/files/')) { files.set(u.pathname.split('/files/')[1], buf); return send(200, {}); }
   if (u.pathname.startsWith('/signed/')) { res.writeHead(200, { 'Content-Disposition': `attachment; filename="${u.searchParams.get('download')}"` }); return res.end(files.get(u.pathname.slice(8))); }
   const f = path.join(root, u.pathname === '/' ? 'index.html' : u.pathname); if (!f.startsWith(root) || !fs.existsSync(f)) return send(404, {});
-  let body = fs.readFileSync(f); if (u.pathname === '/js/config.js') body = body.toString().replace(/url: 'https:[^']+'/, `url: 'http://localhost:${PORT}'`);
+  let body = fs.readFileSync(f); if (u.pathname === '/js/config.js') body = body.toString().replace(/url: 'https:[^']+'/, `url: 'http://localhost:${PORT}'`).replace('tutoringOnly: true', `tutoringOnly: ${!process.env.FULL}`);
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'text/plain', 'Cache-Control': 'no-store' }); res.end(body);
 }).listen(PORT, () => console.log('ready http://localhost:' + PORT + '/'));

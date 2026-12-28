@@ -1,2 +1,2 @@
-{ "name": "Lancelon", "short_name": "Lancelon", "description": "Talent without borders. Prototype.", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#101d32", "theme_color": "#101d32",
+{ "name": "Lancelon", "short_name": "Lancelon", "description": "Find a tutor in Sri Lanka and message them.", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#101d32", "theme_color": "#101d32",
   "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }] }

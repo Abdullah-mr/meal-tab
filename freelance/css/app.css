@@ -210,3 +210,5 @@ dialog { border-radius: 18px; opacity: 0; transform: translateY(24px); transitio
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop, ::details-content { animation-duration: .01ms !important; transition: none !important; } .btn::after { animation-duration: 1.5s, 0s !important; } }
 .sampletag { display: inline-block; font-size: 13.5px; font-weight: 600; line-height: 1.4; padding: 1px 8px; border-radius: 20px; background: #ece6f1; color: #5b3f6e; vertical-align: 2px; white-space: nowrap; }
+/* Tutoring home: the search is the main thing on the page. */
+.hero.solo { padding-bottom: 34px; } .hero .hunt { max-width: 560px; margin: 0; } .hunt input { color: var(--ink, #101d32); } .hero .lead.small { font-size: 16px; margin: 16px 0 0; } .hero .lead a { color: var(--gold); } .under { margin-top: 10px; }
