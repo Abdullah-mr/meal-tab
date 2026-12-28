@@ -305,6 +305,19 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
     openChatForBid(me, bid) {
       return change(() => { const b = find('bids', bid, 'This bid'), p = find('projects', b.projectId, 'This project'); need(p.clientId === me, 'Only the client can start this chat.'); need(b.status !== 'withdrawn', 'This bid was withdrawn.'); return thread(me, b.expertId, p.id).id; });
     },
+    // Tutoring site: a tutor answers a posted request with a message, and the chat goes on from there.
+    replyToPost(me, pid, body) {
+      return change(() => {
+        const u = role(me, 'expert'); need(u.status === 'approved', 'Your profile must be approved before you can reply.');
+        const p = find('projects', pid, 'This request'); need(p.status === 'open' && p.teach, 'This request is no longer open.'); need(!user(p.clientId).suspended, 'This request is no longer open.');
+        need(!s.threads.some(t => t.projectId === pid && t.expertId === me && s.messages.some(m => m.threadId === t.id && m.from === me)), 'You already replied. Go on in the chat.');
+        need(s.messages.filter(m => m.reply && m.from === me && now() - m.at < DAY).length < 15, 'You have replied to 15 requests today. Try again tomorrow.');
+        const r = hideContacts(text(body, 3000, 'Your message', 20)), t = thread(p.clientId, me, pid);
+        s.messages.push({ id: id('g'), threadId: t.id, from: me, text: r.text, hidden: r.hidden, reply: true, files: [], at: now() }); t.seen[me] = now();
+        note(p.clientId, `${u.name} replied to "${p.title}"`, `#/chat/${t.id}`); return t.id;
+      });
+    },
+    replies(pid) { const by = new Set(s.messages.filter(m => m.reply).map(m => m.threadId)); return s.threads.filter(t => t.projectId === pid && by.has(t.id)); },
     // Ask a question before booking.
     openChat(me, eid) {
       return change(() => {
@@ -465,7 +478,7 @@ export function createStore({ storage, key, clock = Date.now, seed = null }) {
       suspend(me, uid, yes) { change(() => { role(me, 'admin'); const u = user(uid); need(u.role !== 'admin', 'An admin cannot be suspended.'); u.suspended = !!yes; }); },
       reportDone(me, xid) { change(() => { role(me, 'admin'); find('reports', xid, 'This report').done = true; }); },
       category(me, name, list, teach) { change(() => { role(me, 'admin'); const n = text(name, 50, 'Category name', 2); need(!s.categories.some(c => c.name.toLowerCase() === n.toLowerCase()), 'This category already exists.'); const sk = skills(String(list || '').split(',')); need(sk.length, 'Add at least one skill.'); s.categories.push({ id: id('k'), name: n, skills: sk, ...(teach ? { teach: true } : {}) }); }); },
-      settings(me, f) { change(() => { role(me, 'admin'); Object.assign(s.settings, { expertFee: whole(f.expertFee, 'Expert fee', 0, 50), clientFee: whole(f.clientFee, 'Client fee', 0, 50), releaseDays: whole(f.releaseDays, 'Automatic payment days', 2, 60), bidsPerMonth: whole(f.bidsPerMonth, 'Bids per month', 1, 1000), reviewProjects: !!f.reviewProjects, freeTrials: !!f.freeTrials, feeFreeUntil: f.feeFreeUntil ? (need(/^\d{4}-\d{2}-\d{2}$/.test(f.feeFreeUntil), 'Choose a date.'), f.feeFreeUntil) : '' }); }); },
+      settings(me, f) { change(() => { role(me, 'admin'); Object.assign(s.settings, { expertFee: whole(f.expertFee, 'Expert fee', 0, 50), clientFee: whole(f.clientFee, 'Client fee', 0, 50), releaseDays: whole(f.releaseDays, 'Automatic payment days', 2, 60), bidsPerMonth: whole(f.bidsPerMonth, 'Bids per month', 1, 1000), reviewProjects: !!f.reviewProjects, freeTrials: !!f.freeTrials, openJoin: !!f.openJoin, feeFreeUntil: f.feeFreeUntil ? (need(/^\d{4}-\d{2}-\d{2}$/.test(f.feeFreeUntil), 'Choose a date.'), f.feeFreeUntil) : '' }); }); },
       skipDays(me, n) { change(() => { role(me, 'admin'); s.offset += whole(n, 'Days', 1, 365) * DAY; tick(); }); },
       stats() {
         const p = s.projects.filter(x => x.status !== 'removed'), hired = p.filter(x => x.status === 'hired').length, by = {}; p.forEach(x => { by[x.clientId] = (by[x.clientId] || 0) + 1; }); const clients = Object.values(by);

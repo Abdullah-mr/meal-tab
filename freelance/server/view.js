@@ -11,7 +11,7 @@ export function viewFor(st, meId) {
   if (me?.role === 'admin') {
     // The team can read a chat only while its contract has, or had, a dispute.
     const disputed = new Set(s.contracts.filter(c => c.milestones.some(m => m.dispute)).map(c => c.threadId));
-    return { ...base, users: s.users.map(({ auth, ...u }) => ({ ...u, ...jobs(u) })), projects: s.projects.map(p => ({ ...p, bidCount: bidCount(p) })), bids: s.bids, contracts: s.contracts, ledger: s.ledger, payouts: s.payouts,
+    return { ...base, users: s.users.map(({ auth, ...u }) => ({ ...u, ...jobs(u) })), projects: s.projects.map(p => ({ ...p, bidCount: bidCount(p), replyCount: st.replies(p.id).length })), bids: s.bids, contracts: s.contracts, ledger: s.ledger, payouts: s.payouts,
       reports: s.reports, reviews: s.reviews.map(r => ({ ...r, title: s.contracts.find(c => c.id === r.contractId)?.title })), threads: s.threads.filter(t => disputed.has(t.id)), messages: s.messages.filter(m => disputed.has(m.threadId)), notes: s.notes.filter(n => n.to === meId).slice(-100) };
   }
   const mine = x => me && (x.clientId === me.id || x.expertId === me.id);
@@ -21,7 +21,7 @@ export function viewFor(st, meId) {
   const linked = new Set([...bids.map(b => b.projectId), ...threads.map(t => t.projectId), ...contracts.map(c => c.projectId)]);
   const live = id => { const u = s.users.find(x => x.id === id); return u && !u.suspended; };
   const projects = s.projects.filter(p => (p.status === 'open' && live(p.clientId)) || myProjects.has(p.id) || (linked.has(p.id) && p.status !== 'review'))
-    .map(({ invited, ...p }) => ({ ...p, invited: p.clientId === meId ? invited : [], bidCount: bidCount(p) }));
+    .map(({ invited, ...p }) => ({ ...p, invited: p.clientId === meId ? invited : [], bidCount: bidCount(p), replyCount: st.replies(p.id).length }));
   // A review waiting for a check is seen only by its writer. The person reviewed is not told.
   const reviews = s.reviews.filter(r => (r.state || 'live') === 'live' || (me && r.from === me.id)).map(({ why, ...r }) => r).map(r => ({ ...r, title: s.contracts.find(c => c.id === r.contractId)?.title }));
   const need = new Set([meId, ...projects.map(p => p.clientId), ...bids.map(b => b.expertId), ...reviews.flatMap(r => [r.from, r.to]), ...contracts.flatMap(c => [c.clientId, c.expertId]), ...threads.flatMap(t => [t.clientId, t.expertId])]);

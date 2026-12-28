@@ -1,6 +1,6 @@
 // Shared mode: looks like the local store to the screens, but every change is made by the server.
 import { createStore } from './store.js';
-const NAMES = ['saveProfile', 'addPortfolio', 'removePortfolio', 'addQual', 'removeQual', 'requestIdCheck', 'saveProject', 'closeProject', 'invite', 'placeBid', 'withdrawBid', 'markBid', 'openChatForBid', 'openChat', 'askTrial', 'cancelTrial', 'sendMessage', 'sendOffer', 'answerOffer', 'withdrawOffer', 'addMilestone', 'removeMilestone', 'fund', 'submitWork', 'askChanges', 'approve', 'refundByExpert', 'openDispute', 'closeContract', 'review', 'requestPayout', 'report'];
+const NAMES = ['saveProfile', 'addPortfolio', 'removePortfolio', 'addQual', 'removeQual', 'requestIdCheck', 'saveProject', 'closeProject', 'invite', 'placeBid', 'withdrawBid', 'markBid', 'openChatForBid', 'openChat', 'replyToPost', 'askTrial', 'cancelTrial', 'sendMessage', 'sendOffer', 'answerOffer', 'withdrawOffer', 'addMilestone', 'removeMilestone', 'fund', 'submitWork', 'askChanges', 'approve', 'refundByExpert', 'openDispute', 'closeContract', 'review', 'requestPayout', 'report'];
 const ADMIN = ['expert', 'review', 'qual', 'idCheck', 'settle', 'payout', 'project', 'suspend', 'reportDone', 'category', 'settings', 'newCode', 'resetPassword'];
 const SAVED = 'lancelon_session';
 
@@ -42,7 +42,7 @@ export function createRemote({ url, key, local, changed }) {
     async login(email, password) {
       const r = await web('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email.trim().toLowerCase(), password }) });
       if (r.status === 429) throw new Error('Too many tries. Wait a few minutes, then try again.'); if (!r.ok) throw new Error('The email or password is not correct.');
-      keep(await r.json()); try { await rpc('view'); } catch (e) { drop(); throw e; } if (!meId) { drop(); throw new Error('This login has no profile. Join with an invite link.'); }
+      keep(await r.json()); try { await rpc('view'); } catch (e) { drop(); throw e; } if (!meId) { drop(); throw new Error('This login has no profile. Create an account.'); }
     },
     async join(f) { await rpc('join', [f]); await db.login(f.email, f.password); }, async setup(f) { await rpc('setup', [f]); await db.login(f.email, f.password); },
     async logout() { const t = read()?.access; drop(); if (t) web('/auth/v1/logout?scope=local', { method: 'POST', headers: { Authorization: 'Bearer ' + t } }).catch(() => {}); await rpc('view'); },
